@@ -176,7 +176,7 @@ Function StageDesign()
   Self.ContractShip = AstroneerParent.AddContractShip(Mission)
 
   Actor player = Game.GetPlayer()
-  Self.RegisterForRemoteEvent(player as ScriptObject, "OnPlayerModifiedShip")
+  Self.RegisterForRemoteEvent(player, "OnPlayerModifiedShip")
 
   UpdateObjectiveValues()
 
@@ -191,7 +191,7 @@ Function StageCompleted()
   Trace("StageCompleted")
 
   Actor player = Game.GetPlayer()
-  Self.UnRegisterForRemoteEvent(player as ScriptObject, "OnPlayerModifiedShip")
+  Self.UnRegisterForRemoteEvent(player, "OnPlayerModifiedShip")
   Player.AddItem(GetSalvageForm(), GetSalvageRewardAmount(), False)
 
   ; Block activation for the pilot seat
@@ -208,7 +208,7 @@ Function StageFailed()
   Trace("StageFailed")
 
   Actor player = Game.GetPlayer()
-  Self.UnRegisterForRemoteEvent(player as ScriptObject, "OnPlayerModifiedShip")
+  Self.UnRegisterForRemoteEvent(player, "OnPlayerModifiedShip")
   Self.UnRegisterForRemoteEvent(ContractShip as ObjectReference, "OnUnload")
 
   (Self.GetAlias(22) as ReferenceAlias).GetReference().BlockActivation(False, False)
@@ -429,6 +429,6 @@ Bool Function UseReactorClass()
   return !AstroneerParent.DisableReactorClass
 EndFunction
 
-Function Trace(string message)
-  Debug.Trace((Self as String) + " " + message, 0)
+Function Trace(string asMessage)
+  Debug.Trace((Self as String) + " " + asMessage, 0)
 EndFunction

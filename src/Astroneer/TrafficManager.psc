@@ -13,7 +13,7 @@ Int EnemySpawnPercentage = 25 Const
 
 Event OnQuestInit()
   Trace("OnQuestInit")
-  Self.RegisterForRemoteEvent(PlayerShip as ScriptObject, "OnLocationChange")
+  Self.RegisterForRemoteEvent(PlayerShip, "OnLocationChange")
 EndEvent
 
 Event ReferenceAlias.OnLocationChange(ReferenceAlias source, Location akOldLoc, Location akNewLoc)
@@ -100,6 +100,6 @@ Function SpawnShip(Bool enemy)
   endif
 EndFunction
 
-Function Trace(string message)
-  Debug.Trace((Self as String) + " " + message, 0)
+Function Trace(string asMessage)
+  Debug.Trace((Self as String) + " " + asMessage, 0)
 EndFunction

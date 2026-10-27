@@ -7,6 +7,6 @@ Event OnActivate(ObjectReference akActionRef)
   ParentQuest.SceneMissionBoardIntro.Start()
 EndEvent
 
-Function Trace(string message)
-  Debug.Trace((Self as String) + " " + message, 0)
+Function Trace(string asMessage)
+  Debug.Trace((Self as String) + " " + asMessage, 0)
 EndFunction

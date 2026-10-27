@@ -5,47 +5,47 @@ Function DebugInit() global
 EndFunction
 
 Function PrintReactorClass() global
-  Astroneer:ParentQuest pq = Game.GetFormFromFile(33556493, "Astroneer.esm") as Astroneer:ParentQuest
+  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "Astroneer Reloaded.esm") as Astroneer:ParentQuest
   Astroneer:ShipContractMissionScript mission = pq.AstroneerMBQuests.GetAt(0) as Astroneer:ShipContractMissionScript
   Debug.Notification("Reactor Class " + mission.ContractShip.GetReactorClassKeyword())
 EndFunction
 
 Function EnableReactorClass() global
-  Astroneer:ParentQuest pq = Game.GetFormFromFile(33556493, "Astroneer.esm") as Astroneer:ParentQuest
+  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "Astroneer Reloaded.esm") as Astroneer:ParentQuest
   pq.DisableReactorClass = False
   Debug.Notification("Reactor Class Requirement Enabled")
 EndFunction
 
 Function DisableReactorClass() global
-  Astroneer:ParentQuest pq = Game.GetFormFromFile(33556493, "Astroneer.esm") as Astroneer:ParentQuest
+  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "Astroneer Reloaded.esm") as Astroneer:ParentQuest
   pq.DisableReactorClass = True
   Debug.Notification("Reactor Class Requirement Disabled")
 EndFunction
 
 Function DebugPlaceAria() global
-  Astroneer:ParentQuest pq = Game.GetFormFromFile(33556493, "Astroneer.esm") as Astroneer:ParentQuest
+  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "Astroneer Reloaded.esm") as Astroneer:ParentQuest
   pq.PlaceAria()
 EndFunction
 
 Function DebugInitAria() global
-  Astroneer:ParentQuest pq = Game.GetFormFromFile(33556493, "Astroneer.esm") as Astroneer:ParentQuest
+  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "Astroneer Reloaded.esm") as Astroneer:ParentQuest
   pq.InitAria()
 EndFunction
 
 Function DebugResetAria() global
-  Astroneer:ParentQuest pq = Game.GetFormFromFile(33556493, "Astroneer.esm") as Astroneer:ParentQuest
+  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "Astroneer Reloaded.esm") as Astroneer:ParentQuest
   pq.DeleteAria()
   pq.InitAria()
   Debug.Notification("Aria Reset")
 EndFunction
 
 Function DebugDeleteAria() global
-  Astroneer:ParentQuest pq = Game.GetFormFromFile(33556493, "Astroneer.esm") as Astroneer:ParentQuest
+  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "Astroneer Reloaded.esm") as Astroneer:ParentQuest
   pq.DeleteAria()
 EndFunction
 
 Function PrintCurrentShipObjectives() global
-  Astroneer:ParentQuest pq = Game.GetFormFromFile(33556493, "Astroneer.esm") as Astroneer:ParentQuest
+  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "Astroneer Reloaded.esm") as Astroneer:ParentQuest
   Astroneer:Pack consts = (pq as ScriptObject) as Astroneer:Pack
   spaceshipreference playerShip = Game.GetPlayerHomeSpaceShip()
 
@@ -106,18 +106,18 @@ EndFunction
 
 
 Function DebugPlaceShip() global
-  Astroneer:TrafficManager tm = Game.GetForm(0x020011D6) as Astroneer:TrafficManager
+  Astroneer:TrafficManager tm = Game.GetFormFromFile(0x000011D6, "Astroneer Reloaded.esm") as Astroneer:TrafficManager
   tm.SpawnShip(False)
 EndFunction
 
 Function DebugPlaceEnemyShip() global
-  Astroneer:TrafficManager tm = Game.GetForm(0x020011D6) as Astroneer:TrafficManager
+  Astroneer:TrafficManager tm = Game.GetFormFromFile(0x000011D6, "Astroneer Reloaded.esm") as Astroneer:TrafficManager
   tm.SpawnShip(True)
 EndFunction
 
 Function DebugRemoveShip() global
   sq_playershipscript playerShip = Game.GetForm(95394) as sq_playershipscript
-  Astroneer:ParentQuest pq = Game.GetForm(0x0200080d) as Astroneer:ParentQuest
+  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "Astroneer Reloaded.esm") as Astroneer:ParentQuest
 
   ObjectReference marker = pq.ContractShipLandingMarker
   ;TODO: Use a more specific keyword
@@ -125,10 +125,12 @@ Function DebugRemoveShip() global
 EndFunction
 
 Function DebugResetMissions() global
-  Astroneer:ParentQuest pq = Game.GetForm(0x0200080d) as Astroneer:ParentQuest
-  ForEach Form mission in pq.AstroneerMBQuests
-    (mission as Astroneer:ShipContractMissionScript).ResetAliases()
-  EndForEach
+  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "Astroneer Reloaded.esm") as Astroneer:ParentQuest
+  Int i = 0
+  While i < pq.AstroneerMBQuests.GetSize()
+    (pq.AstroneerMBQuests.GetAt(i) as Astroneer:ShipContractMissionScript).ResetAliases()
+    i += 1
+  EndWhile
   pq.ResetMissionBoard()
   pq.MB_Parent.DebugResetMissions()
 EndFunction

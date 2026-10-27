@@ -85,6 +85,6 @@ Astroneer:ShipContractMissionScript Function GetMission()
   return pq.AstroneerMBQuests.GetAt(0) as Astroneer:ShipContractMissionScript
 EndFunction
 
-Function Trace(string message)
-  Debug.Trace((Self as String) + " " + message, 0)
+Function Trace(string asMessage)
+  Debug.Trace((Self as String) + " " + asMessage, 0)
 EndFunction

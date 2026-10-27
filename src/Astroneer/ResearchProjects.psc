@@ -92,15 +92,17 @@ EndEvent
 
 Function AddShipParts(FormList shipParts)
   Actor Aria = GetAria()
-  ForEach form part in shipParts
-    Aria.AddKeyword(part as Keyword)
-  EndForEach
+  Int i = 0
+  While i < shipParts.GetSize()
+    Aria.AddKeyword(shipParts.GetAt(i) as Keyword)
+    i += 1
+  EndWhile
 EndFunction
 
 Actor Function GetAria()
   return (Self.GetAlias(0) as ReferenceAlias).GetActorReference()
 EndFunction
 
-Function Trace(string message)
-  Debug.Trace((Self as String) + " " + message, 0)
+Function Trace(string asMessage)
+  Debug.Trace((Self as String) + " " + asMessage, 0)
 EndFunction
