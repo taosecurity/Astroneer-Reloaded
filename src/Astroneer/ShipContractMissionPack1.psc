@@ -7,11 +7,14 @@ EndFunction
 
 Message Function GetRandomHabObjectiveExclude(FormList objectives, Message exclude) global
   Message[] filtered = new Message[0]
-  foreach(Form m in objectives)
+  int i = 0
+  while i < objectives.GetSize()
+    Form m = objectives.GetAt(i)
     if(m != exclude)
       filtered.Add(m as Message)
     endif
-  endforeach
+    i += 1
+  endwhile
 
   int index = Utility.RandomInt(0, filtered.Length - 1)
   return filtered[index]
@@ -19,11 +22,13 @@ EndFunction
 
 Message Function GetRandomMessage(Message[] messages, Message exclude) global
   Message[] filtered = new Message[0]
-  foreach(Message m in messages)
-    if(m != exclude)
-      filtered.Add(m)
+  int i = 0
+  while i < messages.Length
+    if(messages[i] != exclude)
+      filtered.Add(messages[i])
     endif
-  endforeach
+    i += 1
+  endwhile
 
   int index = Utility.RandomInt(0, filtered.Length - 1)
   return filtered[index]

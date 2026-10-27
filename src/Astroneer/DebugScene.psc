@@ -37,6 +37,6 @@ EndEvent
 Event OnPhaseEnd(Int phase)
 EndEvent
 
-Function Trace(string message)
-  Debug.Trace((Self as String) + " " + message, 0)
+Function Trace(string asMessage)
+  Debug.Trace((Self as String) + " " + asMessage, 0)
 EndFunction

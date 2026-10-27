@@ -94,7 +94,7 @@ Event OnQuestInit()
   Trace("OnQuestInit")
   Actor PlayerREF = Game.GetPlayer()
   Trace("Registering for events...")
-  Self.RegisterForRemoteEvent(PlayerREF as ScriptObject, "OnPlayerLoadGame")
+  Self.RegisterForRemoteEvent(PlayerREF, "OnPlayerLoadGame")
   Self.RegisterForRemoteEvent(PlayerREF as ObjectReference, "OnCellLoad")
   Self.RegisterForMenuOpenCloseEvent("SpaceshipEditorMenu")
 
@@ -111,9 +111,11 @@ Event OnMenuOpenCloseEvent(String menuName, Bool open)
   endif
 
   if menuName == "SpaceshipEditorMenu" && AtlasWorkshopMode && !open
-    ForEach spaceshipreference ship in BuilderDisabledShips
-      ship.RemoveKeyword(CannotBeModifiedShipKeyword)
-    EndForEach
+    Int i = 0
+    While i < BuilderDisabledShips.Length
+      BuilderDisabledShips[i].RemoveKeyword(CannotBeModifiedShipKeyword)
+      i += 1
+    EndWhile
     BuilderDisabledShips = new spaceshipreference[0]
 
     Game.GetPlayer().RemovePerk(AriaFullDiscountPerk)
@@ -202,12 +204,15 @@ EndFunction
 
 Function AddMissions()
   Trace("Adding ship contract missions...")
-  ForEach MissionParentScript:MissionType missionType in MB_Parent.MissionTypes
+  Int i = 0
+  While i < MB_Parent.MissionTypes.Length
+    MissionParentScript:MissionType missionType = MB_Parent.MissionTypes[i]
     if missionType.missionTypeKeyword == MissionTypeShipContract
       Trace("Mission Type already exists: " + missionType)
       return
     endif
-  EndForEach
+    i += 1
+  EndWhile
 
   MissionParentScript:MissionType shipContract = new MissionParentScript:MissionType
   shipContract.missionTypeKeyword = MissionTypeShipContract
@@ -217,10 +222,13 @@ Function AddMissions()
   Trace("Adding mission type... " + shipContract)
   MB_Parent.MissionTypes.Add(shipContract)
 
-  ForEach Form mission in AstroneerMBQuests
+  i = 0
+  While i < AstroneerMBQuests.GetSize()
+    Form mission = AstroneerMBQuests.GetAt(i)
     Trace("Adding mission... " + mission)
     MB_Parent.missionQuests.Add(mission as Astroneer:ShipContractMissionScript)
-  EndForEach
+    i += 1
+  EndWhile
 
   Trace("Loading mission packs...")
   LoadMissionPacks()
@@ -231,18 +239,19 @@ EndFunction
 Function LoadMissionPacks()
   Missions = new Astroneer:Pack:Mission[0]
   Astroneer:Pack consts = (Self as ScriptObject) as Astroneer:Pack
-  String[] missionPacks = new String[0]
-  missionPacks.Add("Astroneer:ShipContractMissionPack1")
 
-  ForEach String pack in missionPacks
-    Trace("Loading Mission Pack: " + pack)
-    Var[] args = new Var[0]
-    args.Add(consts)
-    Astroneer:Pack:Mission[] packMissions = Utility.CallGlobalFunction(pack, "Missions", args) as Astroneer:Pack:Mission[]
-    ForEach Astroneer:Pack:Mission m in packMissions
-      missions.Add(m)
-    EndForEach
-  EndForEach
+  ; Packs are called directly because the official compiler can't cast the Var
+  ; returned by Utility.CallGlobalFunction to a struct array. Add new packs here.
+  Trace("Loading Mission Pack: Astroneer:ShipContractMissionPack1")
+  AddPackMissions(Astroneer:ShipContractMissionPack1.Missions(consts))
+EndFunction
+
+Function AddPackMissions(Astroneer:Pack:Mission[] packMissions)
+  Int i = 0
+  While i < packMissions.Length
+    missions.Add(packMissions[i])
+    i += 1
+  EndWhile
 EndFunction
 
 ; Creates a ContractShip and adds it to the player's ship list
@@ -434,11 +443,14 @@ EndFunction
 
 Int Function GetNumHabsByType(spaceshipreference ship, FormList habType)
   Int count = 0
-  ForEach ObjectReference hab in ship.GetExteriorRefs(SBShip_Hab)
-    if habType.HasForm(hab.GetBaseObject())
+  ObjectReference[] habs = ship.GetExteriorRefs(SBShip_Hab)
+  Int i = 0
+  While i < habs.Length
+    if habType.HasForm(habs[i].GetBaseObject())
       count += 1
     endif
-  EndForEach
+    i += 1
+  EndWhile
   return count
 EndFunction
 
@@ -461,11 +473,13 @@ EndFunction
 Astroneer:Pack:Mission Function GenerateMission()
   Astroneer:Pack consts = (Self as ScriptObject) as Astroneer:Pack
   Astroneer:Pack:Mission[] filteredMissions = new Astroneer:Pack:Mission[0]
-  ForEach Astroneer:Pack:Mission m in missions
-    if m.MinLevel <= Game.GetPlayerLevel()
-      filteredMissions.Add(m)
+  Int i = 0
+  While i < missions.Length
+    if missions[i].MinLevel <= Game.GetPlayerLevel()
+      filteredMissions.Add(missions[i])
     endif
-  EndForEach
+    i += 1
+  EndWhile
   Astroneer:Pack:Mission mission = Astroneer:Pack.Copy(filteredMissions[Utility.RandomInt(0, filteredMissions.Length-1)]) 
 
   if mission.Title == None
@@ -517,6 +531,6 @@ ObjectReference Function GetLandingMarker()
   return ShipMarker.GetReference()
 EndFunction
 
-Function Trace(string message)
-  Debug.Trace((Self as String) + " " + message, 0)
+Function Trace(string asMessage)
+  Debug.Trace((Self as String) + " " + asMessage, 0)
 EndFunction
