@@ -27,6 +27,11 @@ Astroneer Reloaded is a modified version of [Astroneer](https://github.com/codeg
 - The plugin's data is fixed up for the current game with `tools/esm-fixup`, which fills fields the Creation Kit expects (dialogue topic subtypes, keyword defaults, quest alias counts, response data) and removes one stale property.
 - 29 more of the game's exterior habs count toward contracts (see `docs/hab_types.md`).
 - Scripts and Aria's voice ship in one archive, `Astroneer Reloaded - Main.ba2`.
+- The original's Makefile (a remote build over SSH with Caprica) is replaced by `build.ps1`.
+
+## Building from source
+
+With the Starfield Creation Kit installed from Steam, run `.\build.ps1` in PowerShell 7. It compiles `src\` with the Creation Kit's Papyrus compiler, packs the scripts and voice files with Archive2, and writes the release zip to `out\`. If Starfield isn't in the default Steam folder, pass `-GameDir <Starfield folder>`.
 
 ## Installation
 
@@ -34,10 +39,10 @@ The mod has two files: `Astroneer Reloaded.esm` (the plugin) and `Astroneer Relo
 
 **With a mod manager (recommended):** install the download with Vortex or Mod Organizer 2 and enable `Astroneer Reloaded.esm`. This also works for the Game Pass version.
 
-**Manually:**
+**Manually** (only if you don't use a mod manager, which rewrites this file itself):
 
 1. Copy both files into Starfield's `Data` folder (for Steam, `steamapps\common\Starfield\Data`).
-2. Open `%LOCALAPPDATA%\Starfield\Plugins.txt` (create it if it doesn't exist) and add this line. The `*` turns the plugin on:
+2. Signed in to the Windows account you play from, open `%LOCALAPPDATA%\Starfield\Plugins.txt` (create it if it doesn't exist) and add this line. Starfield only loads plugins listed in this file, and the `*` turns the plugin on:
    ```
    *Astroneer Reloaded.esm
    ```
