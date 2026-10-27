@@ -1,8 +1,10 @@
-### Astroneer: Become a Starship Designer
+### Astroneer Reloaded: Become a Starship Designer
 
 **Live your dream as a starship designer!**
 
-Welcome to **Astroneer**, a mod for Starfield that puts you in the shoes of a freelance ship designer. With this mod, you're not just exploring the galaxy – you're shaping it, one ship at a time.
+**Astroneer Reloaded** is an update of [Astroneer](https://github.com/codegangsta/Astroneer) by codegangsta for the current version of Starfield. The scripts build with the official Creation Kit compiler, the plugin's data is fixed up without the Creation Kit (see `tools/esm-fixup`), and more of the game's habs count toward contracts. It is a separate plugin (`Astroneer Reloaded.esm`), so don't install it alongside the original `Astroneer.esm`, and expect to start it fresh rather than continue an Astroneer save.
+
+Welcome to **Astroneer Reloaded**, a mod for Starfield that puts you in the shoes of a freelance ship designer. With this mod, you're not just exploring the galaxy – you're shaping it, one ship at a time.
 
 **Features:**
 
@@ -12,30 +14,42 @@ Welcome to **Astroneer**, a mod for Starfield that puts you in the shoes of a fr
 
 - **Progression System**: Your work pays off! Completing contracts earns you XP, Credits, and Salvage resources. Use salvage to complete over 25 new research projects for global upgrades, new ship parts, or discounts through Aria.
 
-- **Space Encounters**: Ever wondered what happens to your ships after they leave the dock? In Astroneer, you'll encounter your creations out in the vastness of space. Hail them, steal them, or engage in a little space piracy – the choice is yours!
+- **Space Encounters**: Ever wondered what happens to your ships after they leave the dock? In Astroneer Reloaded, you'll encounter your creations out in the vastness of space. Hail them, steal them, or engage in a little space piracy – the choice is yours!
 
-**Ready to take the helm of your shipbuilding career?** Download Astroneer now and start forging the future of space travel in Starfield!
+**Ready to take the helm of your shipbuilding career?** Download Astroneer Reloaded now and start forging the future of space travel in Starfield!
+
+## Changes from the original
+
+Astroneer Reloaded is a modified version of [Astroneer](https://github.com/codegangsta/Astroneer) by codegangsta. The changes are:
+
+- The plugin is renamed to `Astroneer Reloaded.esm`, and scripts look up its records under that name.
+- The scripts are ported from Caprica to standard Papyrus so they build with the official Creation Kit compiler (ForEach loops rewritten as While loops, plus `Trace` and `RegisterForRemoteEvent` fixes, and mission packs loaded directly).
+- The plugin's data is fixed up for the current game with `tools/esm-fixup`, which fills fields the Creation Kit expects (dialogue topic subtypes, keyword defaults, quest alias counts, response data) and removes one stale property.
+- 29 more of the game's exterior habs count toward contracts (see `docs/hab_types.md`).
+- Scripts and Aria's voice ship in one archive, `Astroneer Reloaded - Main.ba2`.
 
 ## Installation
-This mod requires Plugins.txt Enabler which also requires SFSE or ASIL (GamePass) because it was made in xEdit and is packaged as .ESM﻿ plugin file.
 
-Please read detailed instructions provided by SFSE and Plugins.txt Enabler if you have not used any ESM mods yet! Open their respective pages and the instructions are all there!
+The mod has two files: `Astroneer Reloaded.esm` (the plugin) and `Astroneer Reloaded - Main.ba2` (scripts and Aria's voice). It needs no script extender or other mods; Starfield loads the plugin itself, and loads the archive automatically with it.
 
-After you have requirements taken care of, please add the following lines to your Plugins.txt file, complete text file should look like this:
-﻿# This file is used by Starfield to keep track of your downloaded content.
-*Astroneer.esm
+**With a mod manager (recommended):** install the download with Vortex or Mod Organizer 2 and enable `Astroneer Reloaded.esm`. This also works for the Game Pass version.
 
-Save the file and start the game using sfse_loader.exe. (Or for GamePass follow instructions provided by Plugins.txt Enabler)
+**Manually:**
 
-Note that this mod should work just fine with GamePass version as well, please just make sure to follow Plugin.txt Enabler instructions specific for the GamePass modding and ASIL. I only have Steam version so can't provide any support unless you get the Plugins.exe Enabler and ASI Loader to work on your installation, as I have no experience with GamePass version.
+1. Copy both files into Starfield's `Data` folder (for Steam, `steamapps\common\Starfield\Data`).
+2. Open `%LOCALAPPDATA%\Starfield\Plugins.txt` (create it if it doesn't exist) and add this line. The `*` turns the plugin on:
+   ```
+   *Astroneer Reloaded.esm
+   ```
+3. Start the game normally.
 
 
 ## Common issues
 
-This mod is still in its infancy, and naturally there will be some bugs or conflicts with other mods that may crop up, here are some common issues and some ways to fix them:
+There may be bugs or conflicts with other mods. Here are some common issues and ways to fix them:
 
 ### Reactor Class Requirement not working properly
-If the reactor class is not being calculated properly, it is likely due to another mod that modifies the reactors in a certain way. Astroneer uses a Native Papyrus function to get the reactor class keyword, and if it doesn't return the proper keyword it is likey due to a mod changing it.
+If the reactor class is not being calculated properly, it is likely due to another mod that modifies the reactors in a certain way. Astroneer Reloaded uses a Native Papyrus function to get the reactor class keyword, and if it doesn't return the proper keyword it is likey due to a mod changing it.
 
 To fix this issue, and still keep using all your mods, you can disable the reactor class requirement via the console command:
 
@@ -46,7 +60,7 @@ cgf "Astroneer.DisableReactorClass"
 To enable it again, you can simply call:
 
 ```
-cgf "Astroneer.DisableReactorClass"
+cgf "Astroneer.EnableReactorClass"
 ```
 
 ### Aria not spawned/spawning in my ship.
@@ -57,10 +71,19 @@ cgf "Astroneer.DebugResetAria"
 ```
 
 ### Hab Calculations not working properly
-Any mods that add new habs or completely replace existing habs may cause problems with detecting the type of hab that it is. To fix this, there must be a patch for your mod and Astroneer. Feel free to give a detailed report of the mods in use and I can investigate the feasibility of adding a patch.
+Any mods that add new habs or completely replace existing habs may cause problems with detecting the type of hab that it is. To fix this, there must be a patch for your mod and Astroneer Reloaded. Report problems with this version on the Astroneer Reloaded page, with a detailed list of the mods in use, not to the original author.
 
 
 ## Credits
 
-- @codegangsta - Game design, scripting, narrative crafting
+Original mod: [Astroneer](https://github.com/codegangsta/Astroneer)
+
+- codegangsta (Jeremy Saenz) - Game design, scripting, narrative crafting
 - Elisabeth Saenz - Voice of Aria, narrative contributor
+- Astroneer Reloaded update - taosecurity
+
+## License
+
+Astroneer Reloaded is licensed under [Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/), like the original. The full text is in `LICENSE.md`. It is free and noncommercial: no paywalls, paid downloads or paid early access.
+
+Astroneer Reloaded is an unofficial update. It is not affiliated with or endorsed by codegangsta or the original Astroneer team.

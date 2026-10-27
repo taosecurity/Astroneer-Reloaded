@@ -61,7 +61,7 @@ begin
 	for i := 0 to Pred(FileCount) do // Iterate through all files
 	begin
 		fileI := FileByIndex(i);
-		if GetFileName(fileI) = 'Astroneer.esm' then
+		if GetFileName(fileI) = 'Astroneer Reloaded.esm' then
 			Result := GroupBySignature(fileI, signature);
 		if Assigned(Result) then
 			Break; // Record found

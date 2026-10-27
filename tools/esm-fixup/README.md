@@ -1,0 +1,40 @@
+# esm-fixup
+
+Applies data fixes to `records/Astroneer Reloaded.esm` with [Mutagen](https://github.com/Mutagen-Modding/Mutagen), so the plugin doesn't need to be opened in the Creation Kit.
+
+The plugin was built in xEdit before the Creation Kit existed. This tool fills in the fields that later versions of the game and xEdit's error check expect:
+
+| Fix | Records |
+|---|---|
+| Dialogue topic subtype name (`SNAM`), set to match the topic's subtype | 163 DIAL |
+| Start Scene Phase (`NAM0`), written by Mutagen | 286 INFO |
+| Next Alias ID (`ANAM`), recomputed from each quest's aliases | 3 QUST |
+| Keyword Color/Type/`FNAM`, set to the values plain vanilla keywords use | KYWD missing them |
+| Interior cell count (`INCC`) = 0 | file header |
+| Leftover `NewAtlantisSpaceport` value removed from the `Astroneer:ParentQuest` script | ParentQuest |
+| Player-buildable vanilla habs added to the hab-type lists: 6 Stroud storage, 1 Deimos armory, 2 Taiyo cargo, 20 All-in-One Berths (as Living Space) | 4 FLST |
+
+The hab additions came from tracing each ship-builder module (`SMS_Hab_*`) in `Starfield.esm` to the hab pack-ins it places, then comparing that set with the mod's lists. Corridors and structural pieces, `DONOTUSE` shells and interior variants are deliberately left out. The tool looks the habs up by editor ID in `Starfield.esm` and stops with an error if any are missing. `docs/hab_types.md` lists the same FormIDs.
+
+The tool keeps the original masters list and the header's Next Object ID. Each fix checks before it changes anything, so running the tool twice is harmless and produces a byte-identical file.
+
+## Usage
+
+Requires the .NET 9 SDK or later and a Starfield install; it reads the masters' flags from the game's `Data` folder.
+
+```
+dotnet run -c Release --project tools/esm-fixup -- "records/Astroneer Reloaded.esm" "C:\Program Files (x86)\Steam\steamapps\common\Starfield\Data" --dry-run
+dotnet run -c Release --project tools/esm-fixup -- "records/Astroneer Reloaded.esm" "C:\Program Files (x86)\Steam\steamapps\common\Starfield\Data"
+```
+
+Run it again after regenerating the plugin with the xEdit scripts in `records/`.
+
+## Checking the result
+
+Run xEdit's error check on the written plugin, for example with xDump: `xDump.exe -sf1 -q -check "-d:<Data>\" "<folder>\Astroneer Reloaded.esm"`. xDump looks for the masters next to the plugin, so put copies of `Starfield.esm` and `BlueprintShips-Starfield.esm` in the same folder.
+
+After the fixes, the check reports only items that need a decision rather than a default:
+
+- "Face Morph Phenotype [17] not found" on Aria. This is a false alarm: Aria is flagged Female, and phenotype 17 (`female_eu_yo1`) exists in the human race's female face data. xEdit checks it against the male list.
+- `RefScene` (a debug scene) has no parent quest and unresolved aliases.
+- `ShipContractMission` "has not been added to the story manager". Its node is under the vanilla mission branch, so this is probably a false alarm; check it in game.
