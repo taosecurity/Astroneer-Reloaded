@@ -8,9 +8,11 @@
 # sources). Everything is written under out\, which git ignores. Don't commit
 # or share out\papyrus-source: those are Bethesda's scripts.
 #
-# Usage (PowerShell 7): .\build.ps1 [-GameDir <Starfield folder>]
+# Usage (PowerShell 7): .\build.ps1 [-Version <x.y.z>] [-GameDir <Starfield folder>]
+# Output: out\AstroneerReloaded-<version>.zip
 
 param(
+    [string]$Version = '1.0.0',
     [string]$GameDir = 'C:\Program Files (x86)\Steam\steamapps\common\Starfield'
 )
 
@@ -77,7 +79,7 @@ if ($LASTEXITCODE -ne 0 -or -not (Test-Path $Ba2)) { throw "Archive2 failed ($LA
 Copy-Item (Join-Path $Root "records\$Name.esm") $Dist
 Copy-Item (Join-Path $Root 'README.md'), (Join-Path $Root 'LICENSE.md') $Dist
 
-$Zip = Join-Path $Out "$($Name -replace ' ', '').zip"
+$Zip = Join-Path $Out "$($Name -replace ' ', '')-$Version.zip"
 if (Test-Path $Zip) { Remove-Item $Zip }
 [IO.Compression.ZipFile]::CreateFromDirectory($Dist, $Zip)
 
