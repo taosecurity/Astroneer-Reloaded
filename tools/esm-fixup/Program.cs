@@ -62,6 +62,25 @@ foreach (var quest in mod.Quests.Where(q => q.EditorID == "ParentQuest"))
     }
 }
 
+// Upstream added the AriaLocation property to ParentQuest's script (2023-12-10) after the plugin's last sync,
+// so it was never filled: InitAria's PlaceAtMe ran on None and Aria never appeared. Any spaceport reference works,
+// because the script moves the wall to fixed coordinates; this is the persistent landing marker the script already uses.
+var ariaLocation = FormKey.Factory("2CFDE8:Starfield.esm"); // NewAtlantisShipLandingMarkerNPC01
+foreach (var quest in mod.Quests.Where(q => q.EditorID == "ParentQuest"))
+{
+    var script = quest.VirtualMachineAdapter?.Scripts.FirstOrDefault(s => s.Name == "Astroneer:ParentQuest");
+    if (script != null && !script.Properties.Any(p => p.Name == "AriaLocation"))
+    {
+        script.Properties.Add(new ScriptObjectProperty
+        {
+            Name = "AriaLocation",
+            Flags = ScriptProperty.Flag.Edited,
+            Object = new FormLink<IStarfieldMajorRecordGetter>(ariaLocation),
+        });
+        changes.Add("set ParentQuest script property AriaLocation to NewAtlantisShipLandingMarkerNPC01 (2CFDE8)");
+    }
+}
+
 // Player-buildable vanilla habs missing from the hab-type lists, found by tracing each ship-builder
 // module (SMS_Hab_*) to the hab pack-ins it places. Corridors, DONOTUSE shells and interiors stay out.
 var missingHabs = new Dictionary<string, string[]>
