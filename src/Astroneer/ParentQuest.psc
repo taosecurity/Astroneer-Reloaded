@@ -91,14 +91,17 @@ Astroneer:Pack:Mission[] Missions = None
 Bool InitAriaRunning = False
 Bool Property DisableReactorClass = False Auto
 
-; Finished contract ships wait for the player to leave the conversation before they take off.
+; Finished contract ships wait on the pad until the player walks up to them, then take off.
 spaceshipreference[] PendingTakeoffs = None
 Bool DialogueOpen = False
 Int TakeoffTimerID = 101
+Int TakeoffDistanceEventID = 102
 Float Property TakeoffDelay = 3.0 Auto Const
-{Seconds after the conversation ends before the finished ship takes off.}
-Float Property TakeoffMaxWait = 120.0 Auto Const
-{Take off anyway after this many seconds, in case the conversation-end event is missed.}
+{Seconds after the player comes near the finished ship before it takes off.}
+Float Property TakeoffApproachDistance = 50.0 Auto Const
+{The finished ship takes off once the player is this close (meters) after the conversation.}
+Float Property TakeoffMaxWait = 300.0 Auto Const
+{Take off anyway after this many seconds, in case the player never comes near the ship.}
 
 Event OnQuestInit()
   Trace("OnQuestInit")
@@ -121,7 +124,7 @@ Event OnMenuOpenCloseEvent(String menuName, Bool open)
   if menuName == "DialogueMenu"
     DialogueOpen = open
     if !open && PendingTakeoffs != None && PendingTakeoffs.Length > 0
-      StartTimer(TakeoffDelay, TakeoffTimerID)
+      WaitForPlayerNearShips()
     endif
     return
   endif
@@ -145,13 +148,41 @@ EndEvent
 
 Event OnTimer(Int aiTimerID)
   if aiTimerID == TakeoffTimerID && PendingTakeoffs != None
+    Actor player = Game.GetPlayer()
     Int i = 0
     While i < PendingTakeoffs.Length
       Trace("Contract ship " + PendingTakeoffs[i] + " taking off")
+      UnregisterForDistanceEvents(player, PendingTakeoffs[i], TakeoffDistanceEventID)
       PendingTakeoffs[i].DisableWithTakeoffOrLandingNoWait()
       i += 1
     EndWhile
     PendingTakeoffs = new spaceshipreference[0]
+  endif
+EndEvent
+
+; After the conversation: take off TakeoffDelay seconds after the player comes within TakeoffApproachDistance of a
+; finished ship (test 20261030b: 3 s after the conversation was too soon to see it), or after TakeoffMaxWait seconds.
+Function WaitForPlayerNearShips()
+  Actor player = Game.GetPlayer()
+  Int i = 0
+  While i < PendingTakeoffs.Length
+    Float distance = player.GetDistance(PendingTakeoffs[i])
+    if distance < TakeoffApproachDistance
+      Trace("Player is " + distance + " m from " + PendingTakeoffs[i] + "; taking off in " + TakeoffDelay + " s")
+      StartTimer(TakeoffDelay, TakeoffTimerID)
+      return
+    endif
+    Trace("Contract ship " + PendingTakeoffs[i] + " waits for the player (" + distance + " m away)")
+    RegisterForDistanceLessThanEvent(player, PendingTakeoffs[i], TakeoffApproachDistance, TakeoffDistanceEventID)
+    i += 1
+  EndWhile
+  StartTimer(TakeoffMaxWait, TakeoffTimerID)
+EndFunction
+
+Event OnDistanceLessThan(ObjectReference akObj1, ObjectReference akObj2, Float afDistance, Int aiEventID)
+  if aiEventID == TakeoffDistanceEventID && PendingTakeoffs != None && PendingTakeoffs.Length > 0
+    Trace("Player came within " + afDistance + " m of a finished ship; taking off in " + TakeoffDelay + " s")
+    StartTimer(TakeoffDelay, TakeoffTimerID)
   endif
 EndEvent
 
@@ -264,7 +295,7 @@ Event Actor.OnPlayerLoadGame(Actor akActor)
   InitAriaRunning = False
   DialogueOpen = False
   if PendingTakeoffs != None && PendingTakeoffs.Length > 0
-    StartTimer(TakeoffDelay, TakeoffTimerID)
+    WaitForPlayerNearShips()
   endif
   AddMissions()
   AddModHabs()
@@ -413,16 +444,16 @@ Function RemoveContractShip(spaceshipreference ship, Bool addToCollection)
   ship.SetLinkedRef(None, PlayerShipQuest.LandingMarkerKeyword, False)
   PlayerShipQuest.RemovePlayerShip(ship)
   ; Turning a ship in happens in conversation with Aria; taking off at once meant the player never saw
-  ; it leave (test 20261030a). Take off TakeoffDelay seconds after the conversation ends instead.
+  ; it leave (test 20261030a). It waits for the player to walk up to it instead (WaitForPlayerNearShips).
   if PendingTakeoffs == None
     PendingTakeoffs = new spaceshipreference[0]
   endif
   PendingTakeoffs.Add(ship)
   if DialogueOpen
-    Trace("RemoveContractShip: " + ship + " takes off after the conversation")
+    Trace("RemoveContractShip: " + ship + " waits until the conversation ends")
     StartTimer(TakeoffMaxWait, TakeoffTimerID)
   else
-    StartTimer(TakeoffDelay, TakeoffTimerID)
+    WaitForPlayerNearShips()
   endif
 
   ResetLandingMarker()

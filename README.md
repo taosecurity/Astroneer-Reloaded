@@ -28,7 +28,7 @@ Astroneer Reloaded is a modified version of [Astroneer](https://github.com/codeg
 - 29 more of the game's exterior habs count toward contracts (see `docs/hab_types.md`).
 - Habs from Graf's Nova Galactic 1x1 habs (`GrafsHabs-Nova1x1.esm`) count toward contracts when that mod is installed. It isn't a master; its habs are added to the hab lists at runtime.
 - The contract updates as soon as you close the ship builder, so you can hand the ship to Aria without leaving the conversation first.
-- A finished contract ship takes off 3 seconds after the conversation with Aria ends, instead of at once.
+- A finished contract ship waits on its landing pad until you walk within 50 m of it, then takes off 3 seconds later (or after 5 minutes if you never go to it), so you can watch it leave.
 - After Aria's introduction, a message explains how contracts start: pick a ship-building contract from a mission board, then talk to her.
 - Script log lines start with `[astroneer]` in the Papyrus log (enable Papyrus logging in `StarfieldCustom.ini`).
 - Scripts and Aria's voice ship in one archive, `Astroneer Reloaded - Main.ba2`.
