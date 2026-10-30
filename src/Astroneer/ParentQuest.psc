@@ -72,6 +72,19 @@ Group Forms
   ObjectReference Property AriaLocation Auto Mandatory
 EndGroup
 
+Group ContractBoard
+  Quest Property BoardQuest Auto Const
+  {Astroneer_ContractBoard: "Pick a ship-building contract from a mission board", marker on the nearest New Atlantis board.}
+  Quest Property ContractMission Auto Const
+  {ShipContractMission, to tell whether a contract is in progress.}
+EndGroup
+
+; MissionBoardConsole 1DF5BC (New Atlantis), the board nearest Aria. It isn't a persistent reference, so the
+; objective points at a persistent marker placed at its position.
+Float BoardX = -107.44 Const
+Float BoardY = 1.88 Const
+Float BoardZ = 79.49 Const
+
 Group DialogueData
   Int Property DialogueIntroComplete = 0 Auto Conditional
   Int Property DialogueReflectComplete = 0 Auto Conditional
@@ -96,8 +109,11 @@ spaceshipreference[] PendingTakeoffs = None
 Bool DialogueOpen = False
 Int TakeoffTimerID = 101
 Int TakeoffDistanceEventID = 102
-Float Property TakeoffDelay = 3.0 Auto Const
-{Seconds after the player comes near the finished ship before it takes off.}
+Int TakeoffAboardTimerID = 103
+Float Property TakeoffDelay = 60.0 Auto Const
+{Seconds after the player comes near the finished ship (or leaves it) before it takes off.}
+Float Property TakeoffAboardCheck = 5.0 Auto Const
+{While the player is aboard a finished ship, how often to check whether they have left.}
 Float Property TakeoffApproachDistance = 50.0 Auto Const
 {The finished ship takes off once the player is this close (meters) after the conversation.}
 Float Property TakeoffMaxWait = 300.0 Auto Const
@@ -147,6 +163,22 @@ Event OnMenuOpenCloseEvent(String menuName, Bool open)
 EndEvent
 
 Event OnTimer(Int aiTimerID)
+  if (aiTimerID == TakeoffTimerID || aiTimerID == TakeoffAboardTimerID) && PendingTakeoffs != None && PendingTakeoffs.Length > 0
+    ; Test 20261030c: hold the takeoff while the player is aboard, then take off TakeoffDelay seconds after they leave.
+    spaceshipreference aboard = Game.GetPlayer().GetCurrentShipRef()
+    if aboard != None && PendingTakeoffs.Find(aboard) >= 0
+      if aiTimerID == TakeoffTimerID
+        Trace("Player is aboard finished ship " + aboard + "; holding the takeoff")
+      endif
+      StartTimer(TakeoffAboardCheck, TakeoffAboardTimerID)
+      return
+    endif
+    if aiTimerID == TakeoffAboardTimerID
+      Trace("Player left the finished ship; taking off in " + TakeoffDelay + " s")
+      StartTimer(TakeoffDelay, TakeoffTimerID)
+      return
+    endif
+  endif
   if aiTimerID == TakeoffTimerID && PendingTakeoffs != None
     Actor player = Game.GetPlayer()
     Int i = 0
@@ -457,6 +489,49 @@ Function RemoveContractShip(spaceshipreference ship, Bool addToCollection)
   endif
 
   ResetLandingMarker()
+EndFunction
+
+; After Aria's intro (and when the player asks her for other contracts): mark the nearest mission board.
+Function ShowBoardObjective()
+  if BoardQuest == None || ContractInProgress()
+    return
+  endif
+  if !BoardQuest.IsRunning()
+    BoardQuest.Start()
+  endif
+  ReferenceAlias boardMarker = BoardQuest.GetAlias(0) as ReferenceAlias
+  if boardMarker.GetReference() == None
+    ObjectReference marker = ContractShipLandingMarker.PlaceAtMe(ShipMarkerForm, 1, True, False, False, None, None, True)
+    marker.SetPosition(BoardX, BoardY, BoardZ)
+    boardMarker.ForceRefTo(marker)
+  endif
+  BoardQuest.SetObjectiveCompleted(10, False)
+  BoardQuest.SetObjectiveDisplayed(10, True, True)
+  Trace("Mission board objective shown")
+EndFunction
+
+; Once a contract is accepted, ShipContractMission's "Speak with Aria Collins" takes over.
+Function HideBoardObjective()
+  if BoardQuest == None || !BoardQuest.IsRunning()
+    return
+  endif
+  BoardQuest.SetObjectiveCompleted(10, True)
+  ReferenceAlias boardMarker = BoardQuest.GetAlias(0) as ReferenceAlias
+  ObjectReference marker = boardMarker.GetReference()
+  boardMarker.Clear()
+  if marker != None
+    marker.Delete()
+  endif
+  BoardQuest.Stop()
+  Trace("Mission board objective done")
+EndFunction
+
+Bool Function ContractInProgress()
+  if ContractMission == None || !ContractMission.IsRunning()
+    return False
+  endif
+  Int stage = ContractMission.GetStage()
+  return stage >= 10 && stage < 100
 EndFunction
 
 Function ResetLandingMarker()

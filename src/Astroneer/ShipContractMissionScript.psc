@@ -147,6 +147,7 @@ EndFunction
 
 Function StageAccepted()
   Trace("StageAccepted")
+  AstroneerParent.HideBoardObjective()
   Self.SetObjectiveDisplayedAtTop(0)
 
   if UseReactorClass()
@@ -249,6 +250,7 @@ Event Actor.OnPlayerModifiedShip(Actor akActor, spaceshipreference akShip)
     Trace("OnPlayerModifiedShip")
     EnableShip(False)
     EvaluateShip()
+    ShowRequirements()
   endif
 EndEvent
 
@@ -261,6 +263,47 @@ Event OnMenuOpenCloseEvent(String menuName, Bool open)
     EvaluateShip()
   endif
 EndEvent
+
+; Test 20261030c: the objective pop-ups the game shows after a ship change only list the values that changed.
+; Show every requirement again (current value / target, done or not) plus a one-line summary.
+Function ShowRequirements()
+  Int total = 0
+  Int met = 0
+  Int[] objectives = new Int[0]
+  if UseReactorClass()
+    objectives.Add(ShipObjective_ReactorClass)
+  endif
+  if Mission.Objective01 != None
+    objectives.Add(ShipObjective_01)
+  endif
+  if Mission.Objective02 != None
+    objectives.Add(ShipObjective_02)
+  endif
+  if Mission.Objective03 != None
+    objectives.Add(ShipObjective_03)
+  endif
+  if Mission.Objective04 != None
+    objectives.Add(ShipObjective_04)
+  endif
+  if Mission.Objective05 != None
+    objectives.Add(ShipObjective_05)
+  endif
+  Int i = 0
+  While i < objectives.Length
+    SetObjectiveDisplayed(objectives[i], True, True)
+    total += 1
+    if IsObjectiveCompleted(objectives[i])
+      met += 1
+    endif
+    i += 1
+  EndWhile
+  String summary = "Contract requirements met: " + met + " of " + total
+  if met == total
+    summary += " - return to Aria"
+  endif
+  Debug.Notification(summary)
+  Trace(summary)
+EndFunction
 
 Function EvaluateShip()
   UpdateObjectiveValues()

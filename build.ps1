@@ -77,7 +77,10 @@ $Ba2 = Join-Path $Dist "$Name - Main.ba2"
 if ($LASTEXITCODE -ne 0 -or -not (Test-Path $Ba2)) { throw "Archive2 failed ($LASTEXITCODE)" }
 
 Copy-Item (Join-Path $Root "records\$Name.esm") $Dist
-Copy-Item (Join-Path $Root 'README.md'), (Join-Path $Root 'LICENSE.md') $Dist
+# Root .md files carry the mod name so they don't overwrite other mods' README.md/LICENSE.md in Data.
+$Short = $Name -replace ' ', ''
+Copy-Item (Join-Path $Root 'README.md') (Join-Path $Dist "README-$Short.md")
+Copy-Item (Join-Path $Root 'LICENSE.md') (Join-Path $Dist "LICENSE-$Short.md")
 
 $Zip = Join-Path $Out "$($Name -replace ' ', '')-$Version.zip"
 if (Test-Path $Zip) { Remove-Item $Zip }

@@ -134,6 +134,125 @@ using (var starfield = StarfieldMod.CreateFromBinaryOverlay(Path.Combine(dataFol
     }
 }
 
+// ---- 1.0.3 (in-game test 20261030c) ---------------------------------------------------------------
+var parentQuest = mod.Quests.Single(q => q.EditorID == "ParentQuest");
+var contractQuest = mod.Quests.Single(q => q.EditorID == "ShipContractMission");
+DialogResponses InfoById(uint id) =>
+    parentQuest.DialogTopics.SelectMany(t => t.Responses).Single(r => r.FormKey.ID == id);
+void SetText(DialogResponses info, int index, string text, string what)
+{
+    if (info.Responses[index].ResponseText?.String == text) return;
+    info.Responses[index].ResponseText = text;
+    changes.Add(what);
+}
+
+// Subtitle fixes in Aria's intro (the recordings already say this).
+SetText(InfoById(0x001256), 0, "There's the captain everyone's been talking about! I'm Aria. I'll be your design lead for all ship contracts here at Atlas.",
+    "intro line: \"I'm Aria. I'll be your design lead ... here at Atlas.\"");
+SetText(InfoById(0x001256), 3, "Currently, our parts bin isn't exactly a treasure trove. But hey, help us with some research projects, and we'll get you the shiny stuff.",
+    "intro line: \"help us with some research projects\"");
+
+// The player's line after taking a contract (9 random variants) says where the contract came from.
+var acceptTopic = parentQuest.DialogTopics.Single(t => t.FormKey.ID == 0x001264);
+foreach (var info in acceptTopic.Responses)
+    SetText(info, 0, "I just picked up a mission board contract.", $"accept-contract player line {info.FormKey.ID:X6}");
+
+// "What do you think of this ship?" during the design stage: Aria checks the contract ship right away
+// (Astroneer:Dialogue.CheckContractShip) and the hub menu comes back, so a finished ship can be handed in
+// without leaving the conversation.
+if (!parentQuest.DialogTopics.Any(t => t.EditorID == "MAIN_PlayerCheckContractShip"))
+{
+    DialogTopic CopyTopic(uint id, string editorId)
+    {
+        var source = parentQuest.DialogTopics.Single(t => t.FormKey.ID == id);
+        var topic = new DialogTopic(mod.GetNextFormKey(), StarfieldRelease.Starfield)
+        {
+            EditorID = editorId, Quest = parentQuest.ToNullableLink<IQuestGetter>(), Name = source.Name?.String,
+            Category = source.Category, Subtype = source.Subtype, SubtypeName = source.SubtypeName, Priority = source.Priority,
+        };
+        parentQuest.DialogTopics.Add(topic);
+        return topic;
+    }
+    DialogResponses CopyInfo(uint id, DialogTopic topic, string editorId, string text)
+    {
+        var info = (DialogResponses)InfoById(id).Duplicate(mod.GetNextFormKey());
+        info.EditorID = editorId;
+        info.Responses.RemoveRange(1, info.Responses.Count - 1);
+        info.Responses[0].ResponseText = text;
+        info.Responses[0].WEMFile = 0; // no recording for these lines
+        topic.Responses.Add(info);
+        (topic.TopicInfoList ??= new()).Add(info.ToLink<IDialogResponsesGetter>());
+        return info;
+    }
+    var ask = CopyTopic(0x001207, "MAIN_PlayerCheckContractShip");
+    CopyInfo(0x001208, ask, "MAIN_PlayerCheckContractShip01", "What do you think of this ship?"); // keeps the design-stage condition
+    var answer = CopyTopic(0x00120B, "MAIN_AriaCheckContractShipResponse");
+    var reply = CopyInfo(0x00120C, answer, "MAIN_AriaCheckContractShipResponse01", "Let me take a look."); // keeps the loop back to the hub
+    var fragments = reply.VirtualMachineAdapter?.ScriptFragments;
+    foreach (var fragment in new[] { fragments?.OnBegin, fragments?.OnEnd })
+        if (fragment != null && fragment.FragmentName == "ModifyContractShip") fragment.FragmentName = "CheckContractShip";
+    var hub = parentQuest.Scenes.Single(sc => sc.EditorID == "MAIN_topics").Actions.OfType<PlayerDialogueSceneAction>().First();
+    hub.DialogueList.Add(new PlayerDialogueSceneActionItem
+    {
+        PlayerChoice = ask.ToNullableLink<IDialogTopicGetter>(),
+        NpcResponse = answer.ToNullableLink<IDialogTopicGetter>(),
+    });
+    changes.Add("added \"What do you think of this ship?\" to Aria's hub (design stage)");
+}
+
+// "[Atlas] Ship Contracts": after Aria's intro, a quest marker on the nearest New Atlantis mission board
+// (MissionBoardConsole 1DF5BC; it isn't persistent, so ParentQuest places a persistent marker at its position).
+// ParentQuest starts and stops it; ShipContractMission's own "Speak with Aria Collins" takes over once a contract is accepted.
+var boardQuest = mod.Quests.SingleOrDefault(q => q.EditorID == "Astroneer_ContractBoard");
+if (boardQuest == null)
+{
+    var template = mod.Quests.Single(q => q.EditorID == "Astroneer_TrafficManager");
+    boardQuest = (Quest)template.Duplicate(mod.GetNextFormKey());
+    mod.Quests.Add(boardQuest);
+    boardQuest.EditorID = "Astroneer_ContractBoard";
+    boardQuest.Name = "[Atlas] Ship Contracts";
+    boardQuest.VirtualMachineAdapter = null;
+    boardQuest.Data!.Flags = 0;
+    boardQuest.Stages.Clear();
+    var marker = (QuestReferenceAlias)parentQuest.Aliases.OfType<IQuestReferenceAliasGetter>().Single(a => a.Name == "ShipMarker").DeepCopy();
+    marker.ID = 0;
+    marker.Name = "MissionBoardMarker";
+    boardQuest.Aliases.Clear();
+    boardQuest.Aliases.Add(marker);
+    var objective = contractQuest.Objectives.Single(o => o.Index == 0).DeepCopy();
+    objective.Index = 10;
+    objective.DisplayText = "Pick a ship-building contract from a mission board";
+    foreach (var target in objective.Targets) target.AliasID = 0;
+    boardQuest.Objectives.Clear();
+    boardQuest.Objectives.Add(objective);
+    changes.Add($"added quest Astroneer_ContractBoard {boardQuest.FormKey}");
+}
+var parentScript = parentQuest.VirtualMachineAdapter!.Scripts.Single(sc => sc.Name == "Astroneer:ParentQuest");
+foreach (var (name, target) in new[] { ("BoardQuest", boardQuest.FormKey), ("ContractMission", contractQuest.FormKey) })
+{
+    if (parentScript.Properties.Any(p => p.Name == name)) continue;
+    parentScript.Properties.Add(new ScriptObjectProperty
+    {
+        Name = name, Flags = ScriptProperty.Flag.Edited, Object = new FormLink<IStarfieldMajorRecordGetter>(target),
+    });
+    changes.Add($"set ParentQuest script property {name}");
+}
+
+// BlueprintShips-Starfield.esm was a master, but nothing in the plugin uses it (user request, 2026-10-30).
+var keepMasters = mod.ModHeader.MasterReferences.Select(m => m.Master)
+    .Where(m => !m.FileName.String.StartsWith("BlueprintShips", StringComparison.OrdinalIgnoreCase)).ToArray();
+if (keepMasters.Length != mod.ModHeader.MasterReferences.Count)
+{
+    if (mod.EnumerateFormLinks().Any(l => l.FormKey.ModKey.FileName.String.StartsWith("BlueprintShips", StringComparison.OrdinalIgnoreCase)))
+    {
+        Console.Error.WriteLine("BlueprintShips-Starfield.esm is still referenced; not dropping it");
+        return 1;
+    }
+    // Also out of the header, which the write uses as its load order (BlueprintShips isn't in the Data folder).
+    mod.ModHeader.MasterReferences.RemoveAll(m => !keepMasters.Contains(m.Master));
+    changes.Add("dropped the unused BlueprintShips-Starfield.esm master (own FormIDs move from 02 to 01 in the file)");
+}
+
 // Writing also fills required fields Mutagen always emits: INFO NAM0 (Start Scene Phase)
 // and QUST ANAM (Next Alias ID, recomputed from the quest's aliases).
 changes.Add("rewrote plugin (adds missing INFO NAM0 and recomputes QUST ANAM)");
@@ -154,8 +273,8 @@ try
         .ToPath(tempPath)
         .WithLoadOrderFromHeaderMasters()
         .WithDataFolder(dataFolder)
-        // Keep the original masters; by default Mutagen drops unreferenced ones and renumbers the plugin's own FormIDs.
-        .WithExplicitOverridingMasterList(mod.ModHeader.MasterReferences.Select(m => m.Master).ToArray())
+        // Keep the masters explicitly (all but the unused BlueprintShips); by default Mutagen drops unreferenced ones.
+        .WithExplicitOverridingMasterList(keepMasters)
         // Keep the header's Next Object ID; recomputing it can lower it and let editors reuse a retired FormID.
         .NoNextFormIDProcessing()
         .Write();

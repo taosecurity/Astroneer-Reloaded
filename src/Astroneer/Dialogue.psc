@@ -45,6 +45,19 @@ Function CompleteIntro(ObjectReference speaker)
   ; contract yet, which was confusing. Say how contracts start.
   Debug.MessageBox("Ship contracts: pick a ship-building contract from any mission board, then come back and talk to Aria to start building.")
   Debug.Trace("[astroneer] intro complete; contract how-to shown")
+  ; Test 20261030c: a quest marker on the nearest mission board, until a contract is accepted.
+  pq.ShowBoardObjective()
+EndFunction
+
+; "What do you think of this ship?" (test 20261030c): check the contract ship without leaving the conversation.
+; If it meets every requirement, the turn-in line appears when her menu comes back.
+Function CheckContractShip(ObjectReference speaker)
+  Trace("CheckContractShip")
+  Astroneer:ShipContractMissionScript mission = GetMission()
+  if mission.ContractShip != None
+    mission.EvaluateShip()
+    mission.ShowRequirements()
+  endif
 EndFunction
 
 Function CompleteDialogueReflect(ObjectReference speaker)
@@ -73,11 +86,13 @@ Function AbandonContract(ObjectReference speaker)
   GetMission().Reset()
   Astroneer:ParentQuest pq = GetOwningQuest() as Astroneer:ParentQuest
   pq.ResetMissionBoard()
+  pq.ShowBoardObjective()
 EndFunction
 
 Function ResetMissions(ObjectReference speaker)
   Astroneer:ParentQuest pq = GetOwningQuest() as Astroneer:ParentQuest
   pq.ResetMissionBoard()
+  pq.ShowBoardObjective()
 EndFunction
 
 Actor Function GetAria()

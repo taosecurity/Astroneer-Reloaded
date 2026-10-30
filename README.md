@@ -28,8 +28,13 @@ Astroneer Reloaded is a modified version of [Astroneer](https://github.com/codeg
 - 29 more of the game's exterior habs count toward contracts (see `docs/hab_types.md`).
 - Habs from Graf's Nova Galactic 1x1 habs (`GrafsHabs-Nova1x1.esm`) count toward contracts when that mod is installed. It isn't a master; its habs are added to the hab lists at runtime.
 - The contract updates as soon as you close the ship builder, so you can hand the ship to Aria without leaving the conversation first.
-- A finished contract ship waits on its landing pad until you walk within 50 m of it, then takes off 3 seconds later (or after 5 minutes if you never go to it), so you can watch it leave.
-- After Aria's introduction, a message explains how contracts start: pick a ship-building contract from a mission board, then talk to her.
+- A finished contract ship waits on its landing pad until you walk within 50 m of it, then takes off 60 seconds later (or after 5 minutes if you never go to it), so you can watch it leave. While you're aboard it, it waits; it takes off 60 seconds after you leave.
+- After Aria's introduction, a message explains how contracts start, and a quest, *[Atlas] Ship Contracts*, marks the nearest New Atlantis mission board until you accept a contract (then the contract's own "Speak with Aria Collins" takes over). The marker comes back when you ask Aria for different contracts or abandon one.
+- While you build a contract ship, every saved change shows all the contract's requirements (current value and target) and a "Contract requirements met: N of M" line.
+- "What do you think of this ship?" in Aria's menu checks the contract ship right away; if it's done, the hand-in line is there when her menu comes back.
+- Your line after taking a contract is now "I just picked up a mission board contract."
+- Subtitle fixes in Aria's introduction ("I'm Aria. I'll be your design lead…", "help us with some research projects").
+- The unused `BlueprintShips-Starfield.esm` master is removed; `Starfield.esm` is the only master.
 - Script log lines start with `[astroneer]` in the Papyrus log (enable Papyrus logging in `StarfieldCustom.ini`).
 - Scripts and Aria's voice ship in one archive, `Astroneer Reloaded - Main.ba2`.
 - The original's Makefile (a remote build over SSH with Caprica) is replaced by `build.ps1`.
