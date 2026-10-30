@@ -91,6 +91,15 @@ Astroneer:Pack:Mission[] Missions = None
 Bool InitAriaRunning = False
 Bool Property DisableReactorClass = False Auto
 
+; Finished contract ships wait for the player to leave the conversation before they take off.
+spaceshipreference[] PendingTakeoffs = None
+Bool DialogueOpen = False
+Int TakeoffTimerID = 101
+Float Property TakeoffDelay = 3.0 Auto Const
+{Seconds after the conversation ends before the finished ship takes off.}
+Float Property TakeoffMaxWait = 120.0 Auto Const
+{Take off anyway after this many seconds, in case the conversation-end event is missed.}
+
 Event OnQuestInit()
   Trace("OnQuestInit")
   Actor PlayerREF = Game.GetPlayer()
@@ -98,14 +107,24 @@ Event OnQuestInit()
   Self.RegisterForRemoteEvent(PlayerREF, "OnPlayerLoadGame")
   Self.RegisterForRemoteEvent(PlayerREF as ObjectReference, "OnCellLoad")
   Self.RegisterForMenuOpenCloseEvent("SpaceshipEditorMenu")
+  Self.RegisterForMenuOpenCloseEvent("DialogueMenu")
 
   AddMissions()
+  AddModHabs()
   InitAria()
   AddPerks()
 EndEvent
 
 Event OnMenuOpenCloseEvent(String menuName, Bool open)
   Trace("OnMenuOpenCloseEvent " + menuName + " " + open)
+
+  if menuName == "DialogueMenu"
+    DialogueOpen = open
+    if !open && PendingTakeoffs != None && PendingTakeoffs.Length > 0
+      StartTimer(TakeoffDelay, TakeoffTimerID)
+    endif
+    return
+  endif
 
   if menuName == "SpaceshipEditorMenu" && AtlasWorkshopMode && open
     Game.GetPlayer().AddPerk(AriaFullDiscountPerk, False)
@@ -121,6 +140,18 @@ Event OnMenuOpenCloseEvent(String menuName, Bool open)
 
     Game.GetPlayer().RemovePerk(AriaFullDiscountPerk)
     AtlasWorkshopMode = False
+  endif
+EndEvent
+
+Event OnTimer(Int aiTimerID)
+  if aiTimerID == TakeoffTimerID && PendingTakeoffs != None
+    Int i = 0
+    While i < PendingTakeoffs.Length
+      Trace("Contract ship " + PendingTakeoffs[i] + " taking off")
+      PendingTakeoffs[i].DisableWithTakeoffOrLandingNoWait()
+      i += 1
+    EndWhile
+    PendingTakeoffs = new spaceshipreference[0]
   endif
 EndEvent
 
@@ -231,15 +262,62 @@ EndFunction
 Event Actor.OnPlayerLoadGame(Actor akActor)
   ; A save made while InitAria ran would otherwise keep the lock forever.
   InitAriaRunning = False
+  DialogueOpen = False
+  if PendingTakeoffs != None && PendingTakeoffs.Length > 0
+    StartTimer(TakeoffDelay, TakeoffTimerID)
+  endif
   AddMissions()
+  AddModHabs()
   InitAria()
   AddPerks()
   Self.UnregisterForAllMenuOpenCloseEvents()
   Self.RegisterForMenuOpenCloseEvent("SpaceshipEditorMenu")
+  Self.RegisterForMenuOpenCloseEvent("DialogueMenu")
   Self.UnRegisterForRemoteEvent(Game.GetPlayer() as ObjectReference, "OnCellLoad")
   Self.RegisterForRemoteEvent(Game.GetPlayer() as ObjectReference, "OnCellLoad")
   ((Self as ScriptObject) as Astroneer:ResearchProjects).RegisterEvents()
 EndEvent
+
+; Hab modules from other mods use their own records, so contracts never counted them (test 20261030a:
+; a Nova Galactic 1x1 Engineering bay did not qualify). When such a mod is installed, its habs are added to
+; the matching hab-type lists at runtime. It is not a master; nothing in it is edited.
+Function AddModHabs()
+  Astroneer:Pack consts = (Self as ScriptObject) as Astroneer:Pack
+  String nova = "GrafsHabs-Nova1x1.esm" ; Graf's Nova Galactic 1x1 habs
+  If Game.IsPluginInstalled(nova)
+    Int added = 0
+    ; Each pair: the exterior module, then its interior variant.
+    added += AddModHab(consts.HabTypeEngineering, nova, 0x825) + AddModHab(consts.HabTypeEngineering, nova, 0x824)
+    added += AddModHab(consts.HabTypeBrig, nova, 0x817) + AddModHab(consts.HabTypeBrig, nova, 0x818)
+    added += AddModHab(consts.HabTypeInfirmary, nova, 0x81D) + AddModHab(consts.HabTypeInfirmary, nova, 0x81C)
+    added += AddModHab(consts.HabTypeBattleStations, nova, 0xBC1) + AddModHab(consts.HabTypeBattleStations, nova, 0x81A)
+    added += AddModHab(consts.HabTypeScienceLab, nova, 0x831) + AddModHab(consts.HabTypeScienceLab, nova, 0x830)
+    added += AddModHab(consts.HabTypeCaptainsQuarters, nova, 0x813) + AddModHab(consts.HabTypeCaptainsQuarters, nova, 0x812)
+    added += AddModHab(consts.HabTypeCaptainsQuarters, nova, 0x82B) + AddModHab(consts.HabTypeCaptainsQuarters, nova, 0x82A)
+    added += AddModHab(consts.HabTypeCargo, nova, 0x829) + AddModHab(consts.HabTypeCargo, nova, 0x828)
+    added += AddModHab(consts.HabTypeLivingSpace, nova, 0x821) + AddModHab(consts.HabTypeLivingSpace, nova, 0x820)
+    added += AddModHab(consts.HabTypeLivingSpace, nova, 0x811) + AddModHab(consts.HabTypeLivingSpace, nova, 0x810)
+    added += AddModHab(consts.HabTypeLivingSpace, nova, 0x83C) + AddModHab(consts.HabTypeLivingSpace, nova, 0x836)
+    added += AddModHab(consts.HabTypeComputerCore, nova, 0x82D) + AddModHab(consts.HabTypeComputerCore, nova, 0x82C)
+    added += AddModHab(consts.HabTypeWorkshop, nova, 0xAF6) + AddModHab(consts.HabTypeWorkshop, nova, 0x816)
+    added += AddModHab(consts.HabTypeMessHall, nova, 0x823) + AddModHab(consts.HabTypeMessHall, nova, 0x822)
+    added += AddModHab(consts.HabTypeArmory, nova, 0xA34) + AddModHab(consts.HabTypeArmory, nova, 0xB80)
+    Trace("AddModHabs: " + nova + " installed, " + added + " habs added to the hab-type lists")
+  EndIf
+EndFunction
+
+; Returns 1 if the hab was added, 0 if it was already listed or not found.
+Int Function AddModHab(FormList habType, String plugin, Int formID)
+  Form hab = Game.GetFormFromFile(formID, plugin)
+  If hab == None
+    Trace("AddModHab: " + plugin + " has no form " + formID)
+    Return 0
+  ElseIf habType.HasForm(hab)
+    Return 0
+  EndIf
+  habType.AddForm(hab)
+  Return 1
+EndFunction
 
 Function AddPerks()
   Actor player = Game.GetPlayer()
@@ -332,9 +410,20 @@ Function RemoveContractShip(spaceshipreference ship, Bool addToCollection)
   ship.SetValue(SpaceshipRegistration, 0.0)
   ; Remove landing marker ref
 
-  ship.DisableWithTakeoffOrLandingNoWait()
   ship.SetLinkedRef(None, PlayerShipQuest.LandingMarkerKeyword, False)
   PlayerShipQuest.RemovePlayerShip(ship)
+  ; Turning a ship in happens in conversation with Aria; taking off at once meant the player never saw
+  ; it leave (test 20261030a). Take off TakeoffDelay seconds after the conversation ends instead.
+  if PendingTakeoffs == None
+    PendingTakeoffs = new spaceshipreference[0]
+  endif
+  PendingTakeoffs.Add(ship)
+  if DialogueOpen
+    Trace("RemoveContractShip: " + ship + " takes off after the conversation")
+    StartTimer(TakeoffMaxWait, TakeoffTimerID)
+  else
+    StartTimer(TakeoffDelay, TakeoffTimerID)
+  endif
 
   ResetLandingMarker()
 EndFunction

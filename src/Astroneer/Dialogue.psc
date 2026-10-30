@@ -41,6 +41,10 @@ EndFunction
 Function CompleteIntro(ObjectReference speaker)
   Astroneer:ParentQuest pq = GetOwningQuest() as Astroneer:ParentQuest
   pq.DialogueIntroComplete = 1
+  ; Test 20261030a: after the intro, Aria's menu offered mission-board and ship options with no
+  ; contract yet, which was confusing. Say how contracts start.
+  Debug.MessageBox("Ship contracts: pick a ship-building contract from any mission board, then come back and talk to Aria to start building.")
+  Debug.Trace("[astroneer] intro complete; contract how-to shown")
 EndFunction
 
 Function CompleteDialogueReflect(ObjectReference speaker)

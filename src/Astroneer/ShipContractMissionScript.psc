@@ -177,6 +177,7 @@ Function StageDesign()
 
   Actor player = Game.GetPlayer()
   Self.RegisterForRemoteEvent(player, "OnPlayerModifiedShip")
+  Self.RegisterForMenuOpenCloseEvent("SpaceshipEditorMenu")
 
   UpdateObjectiveValues()
 
@@ -192,6 +193,7 @@ Function StageCompleted()
 
   Actor player = Game.GetPlayer()
   Self.UnRegisterForRemoteEvent(player, "OnPlayerModifiedShip")
+  Self.UnregisterForMenuOpenCloseEvent("SpaceshipEditorMenu")
   Player.AddItem(GetSalvageForm(), GetSalvageRewardAmount(), False)
 
   ; Block activation for the pilot seat
@@ -209,6 +211,7 @@ Function StageFailed()
 
   Actor player = Game.GetPlayer()
   Self.UnRegisterForRemoteEvent(player, "OnPlayerModifiedShip")
+  Self.UnregisterForMenuOpenCloseEvent("SpaceshipEditorMenu")
   Self.UnRegisterForRemoteEvent(ContractShip as ObjectReference, "OnUnload")
 
   (Self.GetAlias(22) as ReferenceAlias).GetReference().BlockActivation(False, False)
@@ -243,22 +246,38 @@ EndFunction
 
 Event Actor.OnPlayerModifiedShip(Actor akActor, spaceshipreference akShip)
   if(akShip == Self.ContractShip)
+    Trace("OnPlayerModifiedShip")
     EnableShip(False)
-    UpdateObjectiveValues()
-
-    if AllShipObjectivesComplete()
-      SetObjectiveDisplayedAtTop(CompleteObjective)
-      if GetCurrentStageID() != TurnInStage
-        SetStage(TurnInStage)
-      endif
-    else
-      SetObjectiveDisplayed(CompleteObjective, False, False)
-      if GetCurrentStageID() != DesignStage
-        SetStage(DesignStage)
-      endif
-    endif
+    EvaluateShip()
   endif
 EndEvent
+
+; OnPlayerModifiedShip only arrives after the conversation with Aria ends, so the quest didn't update
+; while the player was still talking to her (test 20261030a). Checking when the ship builder closes
+; updates it right away; OnPlayerModifiedShip still runs afterwards and gives the same result.
+Event OnMenuOpenCloseEvent(String menuName, Bool open)
+  if menuName == "SpaceshipEditorMenu" && !open && Self.ContractShip != None
+    Trace("Ship builder closed; checking the contract ship")
+    EvaluateShip()
+  endif
+EndEvent
+
+Function EvaluateShip()
+  UpdateObjectiveValues()
+
+  if AllShipObjectivesComplete()
+    Trace("All ship objectives complete; turn-in stage")
+    SetObjectiveDisplayedAtTop(CompleteObjective)
+    if GetCurrentStageID() != TurnInStage
+      SetStage(TurnInStage)
+    endif
+  else
+    SetObjectiveDisplayed(CompleteObjective, False, False)
+    if GetCurrentStageID() != DesignStage
+      SetStage(DesignStage)
+    endif
+  endif
+EndFunction
 
 Function EnableShip(Bool withLanding)
   Trace("EnableShip")
