@@ -88,6 +88,7 @@ spaceshipreference[] Property BuilderDisabledShips Auto
 
 Bool Property AtlasWorkshopMode = False auto
 Astroneer:Pack:Mission[] Missions = None
+Bool InitAriaRunning = False
 Bool Property DisableReactorClass = False Auto
 
 Event OnQuestInit()
@@ -138,6 +139,50 @@ EndFunction
 
 Function InitAria()
   Trace("InitAria")
+  ; OnQuestInit and OnCellLoad can both call this at once; without the lock each
+  ; spawns its own wall and Aria. Check and set happen before any latent call.
+  if InitAriaRunning
+    Trace("InitAria already running")
+    return
+  endif
+  InitAriaRunning = True
+  InitAriaUnlocked()
+  RemoveExtraArias()
+  InitAriaRunning = False
+EndFunction
+
+; Deletes script-placed Arias and walls within 20 m that no alias holds
+; (left in saves by the old double spawn).
+Function RemoveExtraArias()
+  ObjectReference wallRef = AriaWall.GetReference()
+  if wallRef == None || !wallRef.Is3DLoaded()
+    return
+  endif
+
+  ObjectReference[] extras = wallRef.FindAllReferencesOfType(AriaForm, 20.0)
+  Int i = 0
+  While i < extras.Length
+    if extras[i] != Aria.GetReference() && extras[i].IsCreated()
+      Trace("Removing extra Aria " + extras[i])
+      extras[i].Disable()
+      extras[i].Delete()
+    endif
+    i += 1
+  EndWhile
+
+  extras = wallRef.FindAllReferencesOfType(WallForm, 20.0)
+  i = 0
+  While i < extras.Length
+    if extras[i] != wallRef && extras[i].IsCreated()
+      Trace("Removing extra wall " + extras[i])
+      extras[i].Disable()
+      extras[i].Delete()
+    endif
+    i += 1
+  EndWhile
+EndFunction
+
+Function InitAriaUnlocked()
   Cell spaceport = Game.GetForm(0x00014cb3) as Cell
 
   if (spaceport != None)
@@ -184,6 +229,8 @@ Function PlaceAria()
 EndFunction
 
 Event Actor.OnPlayerLoadGame(Actor akActor)
+  ; A save made while InitAria ran would otherwise keep the lock forever.
+  InitAriaRunning = False
   AddMissions()
   InitAria()
   AddPerks()
