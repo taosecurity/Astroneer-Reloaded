@@ -79,11 +79,14 @@ Group ContractBoard
   {ShipContractMission, to tell whether a contract is in progress.}
 EndGroup
 
-; MissionBoardConsole 1DF5BC (New Atlantis), the board nearest Aria. It isn't a persistent reference, so the
-; objective points at a persistent marker placed at its position.
-Float BoardX = -107.44 Const
-Float BoardY = 1.88 Const
-Float BoardZ = 79.49 Const
+; MissionBoardConsole 31C072 in the spaceport cell, straight ahead of the landing pad (105 m). Test 20261030f: the
+; 1.0.3 marker was placed with SetPosition at record coordinates, which Papyrus doesn't share, and ended up in the
+; wilderness. The objective now points at the board itself; if it isn't loaded, a stand-in marker is placed at the
+; same offset from the landing pad (record offset 2CFDE8 -> 31C072) until the board can be used.
+Int BoardRefID = 0x0031C072 Const
+Float BoardOffsetX = -0.43 Const
+Float BoardOffsetY = 105.18 Const
+Float BoardOffsetZ = -0.14 Const
 
 Group DialogueData
   Int Property DialogueIntroComplete = 0 Auto Conditional
@@ -221,6 +224,7 @@ EndEvent
 Event ObjectReference.OnCellLoad(ObjectReference akRef)
   Trace("OnCellLoad")
   InitAria()
+  UpdateBoardMarker()
 EndEvent
 
 Function DeleteAria()
@@ -332,6 +336,7 @@ Event Actor.OnPlayerLoadGame(Actor akActor)
   AddMissions()
   AddModHabs()
   InitAria()
+  UpdateBoardMarker()
   AddPerks()
   Self.UnregisterForAllMenuOpenCloseEvents()
   Self.RegisterForMenuOpenCloseEvent("SpaceshipEditorMenu")
@@ -499,12 +504,7 @@ Function ShowBoardObjective()
   if !BoardQuest.IsRunning()
     BoardQuest.Start()
   endif
-  ReferenceAlias boardMarker = BoardQuest.GetAlias(0) as ReferenceAlias
-  if boardMarker.GetReference() == None
-    ObjectReference marker = ContractShipLandingMarker.PlaceAtMe(ShipMarkerForm, 1, True, False, False, None, None, True)
-    marker.SetPosition(BoardX, BoardY, BoardZ)
-    boardMarker.ForceRefTo(marker)
-  endif
+  UpdateBoardMarker()
   BoardQuest.SetObjectiveCompleted(10, False)
   BoardQuest.SetObjectiveDisplayed(10, True, True)
   Trace("Mission board objective shown")
@@ -519,11 +519,41 @@ Function HideBoardObjective()
   ReferenceAlias boardMarker = BoardQuest.GetAlias(0) as ReferenceAlias
   ObjectReference marker = boardMarker.GetReference()
   boardMarker.Clear()
-  if marker != None
-    marker.Delete()
-  endif
+  DeleteBoardStandIn(marker)
   BoardQuest.Stop()
   Trace("Mission board objective done")
+EndFunction
+
+; Points the board objective at the board, or at a stand-in marker while the board isn't loaded. Also repairs
+; saves made with 1.0.3, whose marker sits in the wilderness.
+Function UpdateBoardMarker()
+  if BoardQuest == None || !BoardQuest.IsRunning()
+    return
+  endif
+  ReferenceAlias boardMarker = BoardQuest.GetAlias(0) as ReferenceAlias
+  ObjectReference current = boardMarker.GetReference()
+  ObjectReference board = Game.GetForm(BoardRefID) as ObjectReference
+  if board != None
+    if current != board
+      boardMarker.ForceRefTo(board)
+      DeleteBoardStandIn(current)
+      Trace("Board objective on board " + board + " at " + board.GetPositionX() + ", " + board.GetPositionY() + ", " + board.GetPositionZ() + "; landing pad at " + ContractShipLandingMarker.GetPositionX() + ", " + ContractShipLandingMarker.GetPositionY() + ", " + ContractShipLandingMarker.GetPositionZ())
+    endif
+  elseif current == None || current.GetBaseObject() == ShipMarkerForm
+    ; The 1.0.3 marker is replaced too: it was placed at the wrong position.
+    ObjectReference marker = ContractShipLandingMarker.PlaceAtMe(ShipMarkerForm, 1, True, False, False, None, None, False)
+    marker.MoveTo(ContractShipLandingMarker, BoardOffsetX, BoardOffsetY, BoardOffsetZ, False, False)
+    boardMarker.ForceRefTo(marker)
+    DeleteBoardStandIn(current)
+    Trace("Board not loaded; stand-in marker at " + marker.GetPositionX() + ", " + marker.GetPositionY() + ", " + marker.GetPositionZ())
+  endif
+EndFunction
+
+; Deletes a stand-in marker this script placed; never the board itself.
+Function DeleteBoardStandIn(ObjectReference marker)
+  if marker != None && marker.GetBaseObject() == ShipMarkerForm
+    marker.Delete()
+  endif
 EndFunction
 
 Bool Function ContractInProgress()

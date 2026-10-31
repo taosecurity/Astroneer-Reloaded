@@ -251,13 +251,199 @@ Event Actor.OnPlayerModifiedShip(Actor akActor, spaceshipreference akShip)
     EnableShip(False)
     EvaluateShip()
     ShowRequirements()
+    if BuilderOpen
+      ShowBuilderRequirements()
+    endif
   endif
 EndEvent
+
+; Test 20261030f: objective pop-ups and notifications aren't drawn while the ship builder is open, so the
+; requirements were only visible after leaving it. While the builder is open, every ship change that alters
+; the list shows it in a message box (unchanged lists aren't shown again).
+Bool BuilderOpen = False
+String LastBuilderReport = ""
+
+Function ShowBuilderRequirements()
+  String report = RequirementsReport()
+  if report == LastBuilderReport
+    return
+  endif
+  LastBuilderReport = report
+  Trace("Builder requirements box:\n" + report)
+  Debug.MessageBox(report)
+EndFunction
+
+String Function RequirementsReport()
+  Int total = 0
+  Int met = 0
+  String lines = ""
+  if UseReactorClass()
+    lines += ReportLine("Reactor class " + ReactorClassName(), "", ShipObjective_ReactorClass)
+    total += 1
+    if IsObjectiveCompleted(ShipObjective_ReactorClass)
+      met += 1
+    endif
+  endif
+  Message[] types = new Message[5]
+  types[0] = Mission.Objective01
+  types[1] = Mission.Objective02
+  types[2] = Mission.Objective03
+  types[3] = Mission.Objective04
+  types[4] = Mission.Objective05
+  Float[] targets = new Float[5]
+  targets[0] = Mission.ObjectiveTarget01
+  targets[1] = Mission.ObjectiveTarget02
+  targets[2] = Mission.ObjectiveTarget03
+  targets[3] = Mission.ObjectiveTarget04
+  targets[4] = Mission.ObjectiveTarget05
+  Int i = 0
+  While i < types.Length
+    if types[i] != None
+      Float val = AstroneerParent.GetObjectiveValue(ContractShip, types[i])
+      lines += ReportLine(ObjectiveName(types[i]), FormatNumber(val) + " / " + FormatNumber(targets[i]), ShipObjective_01 + i)
+      total += 1
+      if IsObjectiveCompleted(ShipObjective_01 + i)
+        met += 1
+      endif
+    endif
+    i += 1
+  EndWhile
+  String summary = "Contract requirements met: " + met + " of " + total
+  if met == total
+    summary += "\nAll done: leave the builder and talk to Aria."
+  endif
+  return summary + "\n" + lines
+EndFunction
+
+String Function ReportLine(String label, String values, Int objective)
+  String mark = "[ ] "
+  if IsObjectiveCompleted(objective)
+    mark = "[x] "
+  endif
+  if values != ""
+    return "\n" + mark + label + ": " + values
+  endif
+  return "\n" + mark + label
+EndFunction
+
+; Whole numbers as is, anything else with one decimal (grav jump range).
+String Function FormatNumber(Float value)
+  Int tenths = Math.Round(value * 10)
+  Int whole = tenths / 10
+  Int rest = tenths % 10
+  if rest == 0
+    return whole as String
+  elseif rest < 0
+    rest = -rest
+  endif
+  return whole + "." + rest
+EndFunction
+
+String Function ReactorClassName()
+  Keyword target = GetObjectiveReactorClass()
+  if target == ShipModuleClassA
+    return "A"
+  elseif target == ShipModuleClassB
+    return "B"
+  elseif target == ShipModuleClassC
+    return "C"
+  elseif target == ShipModuleClassM
+    return "M"
+  endif
+  return "?"
+EndFunction
+
+; The names of the objective Message records, as the quest objectives show them.
+String Function ObjectiveName(Message objectiveType)
+  Astroneer:Pack c = (AstroneerParent as ScriptObject) as Astroneer:Pack
+  if objectiveType == c.ObjectiveCargo
+    return "Min Cargo"
+  elseif objectiveType == c.ObjectivePassengerSlots
+    return "Min Passenger Slots"
+  elseif objectiveType == c.ObjectiveEnginePower
+    return "Min Engine Power"
+  elseif objectiveType == c.ObjectiveFuel
+    return "Min Fuel"
+  elseif objectiveType == c.ObjectiveGravJumpRange
+    return "Grav Jump Range"
+  elseif objectiveType == c.ObjectiveHabs
+    return "Min Habs"
+  elseif objectiveType == c.ObjectiveHull
+    return "Min Hull"
+  elseif objectiveType == c.ObjectiveMass
+    return "Max Mass"
+  elseif objectiveType == c.ObjectiveReactorPower
+    return "Min Reactor Power"
+  elseif objectiveType == c.ObjectiveShieldHealth
+    return "Min Shield"
+  elseif objectiveType == c.ObjectiveShieldPower
+    return "Min Shield Power"
+  elseif objectiveType == c.ObjectiveShieldedCargo
+    return "Min Shielded Cargo"
+  elseif objectiveType == c.ObjectiveThrust
+    return "Min Thrust"
+  elseif objectiveType == c.ObjectiveTopSpeed
+    return "Min Top Speed"
+  elseif objectiveType == c.ObjectiveTotalWeaponPower
+    return "Total Weapon Power"
+  elseif objectiveType == c.ObjectiveWeaponPowerBallistic
+    return "Ballistic Weapon Power"
+  elseif objectiveType == c.ObjectiveWeaponPowerContinuousBeam
+    return "Continuous Beam Weapon Power"
+  elseif objectiveType == c.ObjectiveWeaponPowerEM
+    return "EM Weapon Power"
+  elseif objectiveType == c.ObjectiveWeaponPowerEnergy
+    return "Energy Weapon Power"
+  elseif objectiveType == c.ObjectiveWeaponPowerMissile
+    return "Missile Weapon Power"
+  elseif objectiveType == c.ObjectiveWeaponPowerParticle
+    return "Particle Weapon Power"
+  elseif objectiveType == c.ObjectiveWeaponPowerPlasma
+    return "Plasma Weapon Power"
+  elseif objectiveType == c.ObjectiveWindows
+    return "Min Windows"
+  elseif objectiveType == c.ObjectiveMobility
+    return "Min Mobility"
+  elseif objectiveType == c.ObjectiveHabArmory
+    return "Armory"
+  elseif objectiveType == c.ObjectiveHabBattleStations
+    return "Battle Stations"
+  elseif objectiveType == c.ObjectiveHabBrig
+    return "Brig"
+  elseif objectiveType == c.ObjectiveHabCaptainsQuarters
+    return "Captain's Quarters"
+  elseif objectiveType == c.ObjectiveHabCargo
+    return "Cargo Bay"
+  elseif objectiveType == c.ObjectiveHabComputerCore
+    return "Computer Core"
+  elseif objectiveType == c.ObjectiveHabControl
+    return "Control Station"
+  elseif objectiveType == c.ObjectiveHabEngineering
+    return "Engineering Bay"
+  elseif objectiveType == c.ObjectiveHabInfirmary
+    return "Infirmary"
+  elseif objectiveType == c.ObjectiveHabLivingSpace
+    return "Living Space"
+  elseif objectiveType == c.ObjectiveHabMessHall
+    return "Mess Hall"
+  elseif objectiveType == c.ObjectiveHabScienceLab
+    return "Science Lab"
+  elseif objectiveType == c.ObjectiveHabStorage
+    return "Storeroom"
+  elseif objectiveType == c.ObjectiveHabWorkshop
+    return "Workshop"
+  endif
+  return "Requirement"
+EndFunction
 
 ; OnPlayerModifiedShip only arrives after the conversation with Aria ends, so the quest didn't update
 ; while the player was still talking to her (test 20261030a). Checking when the ship builder closes
 ; updates it right away; OnPlayerModifiedShip still runs afterwards and gives the same result.
 Event OnMenuOpenCloseEvent(String menuName, Bool open)
+  if menuName == "SpaceshipEditorMenu"
+    BuilderOpen = open
+    LastBuilderReport = ""
+  endif
   if menuName == "SpaceshipEditorMenu" && !open && Self.ContractShip != None
     Trace("Ship builder closed; checking the contract ship")
     EvaluateShip()
