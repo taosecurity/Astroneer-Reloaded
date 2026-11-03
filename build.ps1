@@ -81,6 +81,7 @@ Copy-Item (Join-Path $Root "records\$Name.esm") $Dist
 $Short = $Name -replace ' ', ''
 Copy-Item (Join-Path $Root 'README.md') (Join-Path $Dist "README-$Short.md")
 Copy-Item (Join-Path $Root 'LICENSE.md') (Join-Path $Dist "LICENSE-$Short.md")
+Copy-Item (Join-Path $Root "FEATURES-$Short.md") (Join-Path $Dist "FEATURES-$Short.md")
 
 $Zip = Join-Path $Out "$($Name -replace ' ', '')-$Version.zip"
 if (Test-Path $Zip) { Remove-Item $Zip }

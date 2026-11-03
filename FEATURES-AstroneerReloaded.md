@@ -1,0 +1,81 @@
+# Astroneer Reloaded
+
+Version: 1.0.6
+Category: Ships
+Also fits: Gameplay
+Why: It's a ship-design career: contracts, research and Aria are all about building ships.
+
+## Short description
+
+Become a freelance starship designer. Take ship contracts from the mission board, design Explorers, Fighters, Haulers, Luxury ships and Interceptors with Aria Collins of Atlas Astronautics, earn salvage for 25+ research projects, and meet your creations in space. An update of codegangsta's Astroneer for current Starfield.
+
+## Full description
+
+**Live your dream as a starship designer!** Astroneer Reloaded puts you in the shoes of a freelance ship designer. You're not just exploring the galaxy: you're shaping it, one ship at a time.
+
+It's an update of [Astroneer](https://github.com/codegangsta/Astroneer) by codegangsta for the current version of Starfield. It's a separate plugin (`Astroneer Reloaded.esm`), so don't install it alongside the original `Astroneer.esm`, and start it fresh rather than continue an Astroneer save.
+
+### Features
+
+- **Ship contracts:** a variety of contracts from the mission board, each for a type of vessel (Explorers, Fighters, Haulers, Luxury ships and Interceptors), each with its own requirements.
+- **Meet Aria Collins:** your guide and collaborator from Atlas Astronautics, a witty, hands-on ship designer who works with you on every project.
+- **Progression:** contracts earn XP, Credits and Salvage. Use salvage on over 25 research projects for global upgrades, new ship parts or discounts through Aria.
+- **Space encounters:** meet your creations out in space. Hail them, steal them, or try a little piracy.
+
+### What's new in Reloaded
+
+- The scripts build with the official Creation Kit compiler, and the plugin's data is fixed up for the current game.
+- 29 more of the game's exterior habs count toward contracts, and Graf's Nova Galactic 1x1 habs count when that mod is installed (it isn't a master).
+- While you build a contract ship, a message box in the ship builder lists every requirement (current value / target, [x] when met) after each change.
+- The contract updates as soon as you close the ship builder, and "What do you think of this ship?" checks it right away.
+- After Aria's introduction, a quest marker points to the mission board next to the New Atlantis landing pad until you accept a contract.
+- A finished contract ship waits on its pad until you walk near it, then takes off a minute later, so you can watch it leave.
+- Subtitle fixes, and the unused `BlueprintShips-Starfield.esm` master is removed.
+
+### Install
+
+Install the download with Vortex or Mod Organizer 2 and enable `Astroneer Reloaded.esm`. It has two files: the plugin and `Astroneer Reloaded - Main.ba2` (scripts and Aria's voice).
+
+### Common issues
+
+- **Reactor class requirement wrong:** another mod probably changes reactors. Turn the requirement off with `cgf "Astroneer.DisableReactorClass"` (and back on with `cgf "Astroneer.EnableReactorClass"`).
+- **Aria missing:** reset her with `cgf "Astroneer.DebugResetAria"`.
+- **Habs not counted:** mods that add or replace habs need a patch. Please report problems on the Astroneer Reloaded page, not to the original author.
+
+### Logging
+
+For a full log, add these lines to `Documents\My Games\Starfield\StarfieldCustom.ini` and restart the game:
+
+```ini
+[Papyrus]
+bEnableLogging=1
+bEnableTrace=1
+bLoadDebugInformation=1
+```
+
+The log is `Documents\My Games\Starfield\Logs\Script\Papyrus.0.log`. Astroneer Reloaded's lines start with `[astroneer]`.
+
+## Requirements
+
+None beyond the base game (`Starfield.esm`). No SFSE. Graf's Nova Galactic 1x1 habs are optional.
+
+## Tested game version
+
+Starfield 1.16.244 (Steam): versions up to 1.0.3 passed in game. TBD: 1.0.6 not yet tested in game; fill in after the in-game test.
+
+## Source code
+
+[github.com/taosecurity/Astroneer-Reloaded](https://github.com/taosecurity/Astroneer-Reloaded). TBD: the 1.0.6 changes are on branch `reloaded` and not pushed yet.
+
+## License
+
+[Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/), like the original (`LICENSE-AstroneerReloaded.md` in the zip). It's free and noncommercial: no paywalls, paid downloads or paid early access. Astroneer Reloaded is an unofficial update, not affiliated with or endorsed by codegangsta or the original Astroneer team.
+
+## Credits and thank yous
+
+- **codegangsta** (Jeremy Saenz), for the original [Astroneer](https://github.com/codegangsta/Astroneer): game design, scripting and narrative.
+- **Elisabeth Saenz**, the voice of Aria and narrative contributor.
+- **Graf**, for Nova Galactic 1x1 habs, supported without a patch.
+- **[Mutagen](https://github.com/Mutagen-Modding/Mutagen)** (the Mutagen team), used to fix up the plugin.
+- **Bethesda Game Studios** for [Starfield](https://bethesda.net/en/game/starfield) and the [Creation Kit](https://store.steampowered.com/app/2722710/Starfield_Creation_Kit/)'s Papyrus compiler.
+- **[Claude](https://www.anthropic.com/claude)** (Anthropic's AI model, Claude Opus 5.5, in [Claude Code](https://claude.com/claude-code)), which helped program and test the mod.
