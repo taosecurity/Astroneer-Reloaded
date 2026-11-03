@@ -22,7 +22,7 @@ Function ModifyContractShip(ObjectReference speaker)
   Int i = 0
   While i < ships.GetCount()
     spaceshipreference ship = ships.GetAt(i) as spaceshipreference
-    if ship != mission.ContractShip && ship.HasKeyword(pq.CannotBeModifiedShipKeyword) == False
+    if ship != mission.ContractShip && !ship.HasKeyword(pq.CannotBeModifiedShipKeyword)
       ship.AddKeyword(pq.CannotBeModifiedShipKeyword)
       pq.BuilderDisabledShips.Add(ship)
     endif

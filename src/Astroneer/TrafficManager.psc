@@ -93,7 +93,7 @@ Function SpawnShip(Bool enemy)
   Form XMarker = Game.GetFormFromFile(59, "Starfield.esm")
   ObjectReference targetMarker = pShip.PlaceAtMe(XMarker, 1, False, False, True, None, None, True)
   targetMarker.MoveNear(pShip, pShip.CONST_NearPosition_Random, pShip.CONST_NearDistance_VeryLong, pShip.CONST_NearFacing_TotallyRandom)
-  if enemy == false
+  if !enemy
     ship.SetLinkedRef(targetMarker, None, False)
     ship.EvaluatePackage(True)
     ship.SetForwardVelocity(0.1)
