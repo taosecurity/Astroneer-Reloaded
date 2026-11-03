@@ -628,6 +628,9 @@ Keyword Function GetObjectiveReactorClass()
   elseif Mission.Difficulty == consts.DifficultyClassM
     return ShipModuleClassM
   endif
+  ; Unknown difficulty: use Class A, the default ParentQuest gives a mission without one.
+  Trace("GetObjectiveReactorClass: unknown difficulty " + Mission.Difficulty + ", using Class A")
+  return ShipModuleClassA
 EndFunction
 
 Int Function GetSalvageRewardAmount()
@@ -641,6 +644,8 @@ Int Function GetSalvageRewardAmount()
   elseif Mission.Difficulty == consts.DifficultyClassM
     return 11
   endif
+  Trace("GetSalvageRewardAmount: unknown difficulty " + Mission.Difficulty + ", using Class A")
+  return 3
 EndFunction
 
 Form Function GetSalvageForm()
@@ -656,6 +661,9 @@ Form Function GetSalvageForm()
   elseif Mission.ShipType == consts.ShipTypeLuxury
     return SalvageLuxury
   endif
+  ; Unknown ship type: use Fighter, the default ParentQuest gives a mission without one.
+  Trace("GetSalvageForm: unknown ship type " + Mission.ShipType + ", using Fighter")
+  return SalvageFighter
 EndFunction
 
 Int Function GetShipType()
@@ -671,6 +679,8 @@ Int Function GetShipType()
   elseif(Mission.ShipType == consts.ShipTypeLuxury)
     return 4
   endif
+  Trace("GetShipType: unknown ship type " + Mission.ShipType + ", using Fighter")
+  return 0
 EndFunction
 
 Bool Function UseReactorClass()
