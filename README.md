@@ -23,7 +23,7 @@ Welcome to **Astroneer Reloaded**, a mod for Starfield that puts you in the shoe
 Astroneer Reloaded is a modified version of [Astroneer](https://github.com/codegangsta/Astroneer) by codegangsta. The changes are:
 
 - The plugin is renamed to `Astroneer Reloaded.esm`, and scripts look up its records under that name.
-- Since 1.1.0 it's a **light plugin** (no load-order slot). `tools/esm-fixup` moved the 677 records outside 0x800-0xFFF to free IDs and keeps the map in `records/light-formids.tsv`, so the IDs stay the same if the plugin is regenerated. Use it on new saves only.
+- Since 1.1.0 it's a **light plugin** (no load-order slot). `tools/esm-fixup` moved the 677 records outside 0x800-0xFFF to free IDs and keeps the map in `records/light-formids.tsv`, so the IDs stay the same if the plugin is regenerated. A save that had 1.0.6 or the original can't switch to it; adding it to a save that never had Astroneer is fine.
 - The scripts are ported from Caprica to standard Papyrus so they build with the official Creation Kit compiler (ForEach loops rewritten as While loops, plus `Trace` and `RegisterForRemoteEvent` fixes, and mission packs loaded directly).
 - The plugin's data is fixed up for the current game with `tools/esm-fixup`, which fills fields the Creation Kit expects (dialogue topic subtypes, keyword defaults, quest alias counts, response data) and removes one stale property.
 - 29 more of the game's exterior habs count toward contracts (see `docs/hab_types.md`).

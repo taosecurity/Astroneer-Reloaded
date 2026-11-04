@@ -269,7 +269,7 @@ if (keepMasters.Length != mod.ModHeader.MasterReferences.Count)
 }
 
 // ---- light plugin (1.1.0, 2026-11-04) ------------------------------------------------------------
-// The user plays new versions on new saves only, so the plugin becomes light: every record outside
+// The plugin becomes light (a save that had 1.0.6 or the original can't switch; any other save is fine): every record outside
 // 0x800-0xFFF moves to a free ID (the same one as last time if records\light-formids.tsv has it), every link
 // (script properties, topic info lists, scene actions) is remapped, and the header gets the Light flag.
 // Scripts that look a form up by ID (Astroneer.psc: TrafficManager) must use the new ID from the TSV.
