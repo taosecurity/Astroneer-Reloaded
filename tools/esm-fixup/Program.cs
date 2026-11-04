@@ -27,6 +27,21 @@ var mod = StarfieldMod.Create(StarfieldRelease.Starfield)
 
 var changes = new List<string>();
 
+// Light plugin (1.1.0, 2026-11-04): records outside 0x800-0xFFF are renumbered at the end of this tool, and
+// records\light-formids.tsv keeps the old -> new IDs. Lookups below use the ORIGINAL IDs through Id(), so the
+// tool still works on an already-renumbered plugin, and a plugin regenerated from the xEdit scripts gets the
+// same new IDs again.
+var lightMapPath = Path.Combine(Path.GetDirectoryName(pluginPath)!, "light-formids.tsv");
+var lightMap = new Dictionary<uint, uint>();
+if (File.Exists(lightMapPath))
+    foreach (var line in File.ReadAllLines(lightMapPath).Where(l => l.Length > 0 && !l.StartsWith('#')))
+    {
+        var cols = line.Split('\t');
+        lightMap[Convert.ToUInt32(cols[0], 16)] = Convert.ToUInt32(cols[1], 16);
+    }
+var alreadyLight = mod.EnumerateMajorRecords().Where(r => r.FormKey.ModKey == mod.ModKey).All(r => r.FormKey.ID is >= 0x800 and <= 0xFFF);
+uint Id(uint original) => alreadyLight && lightMap.TryGetValue(original, out var renumbered) ? renumbered : original;
+
 // The plugin was built in xEdit before the Creation Kit, so its dialogue topics have no SNAM.
 // Mutagen would otherwise write a blank one; vanilla uses the code matching the topic's subtype.
 var topics = mod.EnumerateMajorRecords().OfType<IDialogTopic>().Where(t => t.SubtypeName == 0).ToList();
@@ -138,7 +153,7 @@ using (var starfield = StarfieldMod.CreateFromBinaryOverlay(Path.Combine(dataFol
 var parentQuest = mod.Quests.Single(q => q.EditorID == "ParentQuest");
 var contractQuest = mod.Quests.Single(q => q.EditorID == "ShipContractMission");
 DialogResponses InfoById(uint id) =>
-    parentQuest.DialogTopics.SelectMany(t => t.Responses).Single(r => r.FormKey.ID == id);
+    parentQuest.DialogTopics.SelectMany(t => t.Responses).Single(r => r.FormKey.ID == Id(id));
 void SetText(DialogResponses info, int index, string text, string what)
 {
     if (info.Responses[index].ResponseText?.String == text) return;
@@ -153,7 +168,7 @@ SetText(InfoById(0x001256), 3, "Currently, our parts bin isn't exactly a treasur
     "intro line: \"help us with some research projects\"");
 
 // The player's line after taking a contract (9 random variants) says where the contract came from.
-var acceptTopic = parentQuest.DialogTopics.Single(t => t.FormKey.ID == 0x001264);
+var acceptTopic = parentQuest.DialogTopics.Single(t => t.FormKey.ID == Id(0x001264));
 foreach (var info in acceptTopic.Responses)
     SetText(info, 0, "I just picked up a mission board contract.", $"accept-contract player line {info.FormKey.ID:X6}");
 
@@ -164,7 +179,7 @@ if (!parentQuest.DialogTopics.Any(t => t.EditorID == "MAIN_PlayerCheckContractSh
 {
     DialogTopic CopyTopic(uint id, string editorId)
     {
-        var source = parentQuest.DialogTopics.Single(t => t.FormKey.ID == id);
+        var source = parentQuest.DialogTopics.Single(t => t.FormKey.ID == Id(id));
         var topic = new DialogTopic(mod.GetNextFormKey(), StarfieldRelease.Starfield)
         {
             EditorID = editorId, Quest = parentQuest.ToNullableLink<IQuestGetter>(), Name = source.Name?.String,
@@ -251,6 +266,67 @@ if (keepMasters.Length != mod.ModHeader.MasterReferences.Count)
     // Also out of the header, which the write uses as its load order (BlueprintShips isn't in the Data folder).
     mod.ModHeader.MasterReferences.RemoveAll(m => !keepMasters.Contains(m.Master));
     changes.Add("dropped the unused BlueprintShips-Starfield.esm master (own FormIDs move from 02 to 01 in the file)");
+}
+
+// ---- light plugin (1.1.0, 2026-11-04) ------------------------------------------------------------
+// The user plays new versions on new saves only, so the plugin becomes light: every record outside
+// 0x800-0xFFF moves to a free ID (the same one as last time if records\light-formids.tsv has it), every link
+// (script properties, topic info lists, scene actions) is remapped, and the header gets the Light flag.
+// Scripts that look a form up by ID (Astroneer.psc: TrafficManager) must use the new ID from the TSV.
+{
+    var own = mod.EnumerateMajorRecords().Where(r => r.FormKey.ModKey == mod.ModKey).ToList();
+    var used = own.Select(r => r.FormKey.ID).Where(i => i is >= 0x800 and <= 0xFFF).ToHashSet();
+    used.UnionWith(lightMap.Values);
+    var toMove = own.Where(r => r.FormKey.ID is < 0x800 or > 0xFFF).OrderBy(r => r.FormKey.ID).ToList();
+    var remap = new Dictionary<FormKey, FormKey>();
+    uint nextId = 0x800;
+    foreach (var rec in toMove)
+    {
+        if (!lightMap.TryGetValue(rec.FormKey.ID, out var newId))
+        {
+            while (used.Contains(nextId)) nextId++;
+            if (nextId > 0xFFF) throw new Exception("no free light-plugin FormIDs left");
+            newId = nextId;
+            used.Add(newId);
+            lightMap[rec.FormKey.ID] = newId;
+        }
+        remap[rec.FormKey] = new FormKey(mod.ModKey, newId);
+    }
+    foreach (var rec in toMove)
+    {
+        var newKey = remap[rec.FormKey];
+        IGroup? group = null;
+        try { group = mod.GetTopLevelGroup(rec.Registration.GetterType); } catch (Exception) { }
+        if (group != null && group.ContainsKey(rec.FormKey))
+        {
+            mod.Remove(rec.FormKey, rec.Registration.GetterType);
+            ((IMajorRecordInternal)rec).FormKey = newKey;
+            group.AddUntyped(rec);
+        }
+        else ((IMajorRecordInternal)rec).FormKey = newKey; // nested: topics, infos, scenes inside their quest
+    }
+    if (remap.Count > 0)
+    {
+        mod.RemapLinks(remap);
+        var stale = mod.EnumerateMajorRecords().Where(r => r.EnumerateFormLinks().Any(l => remap.ContainsKey(l.FormKey)))
+            .Select(r => r.EditorID ?? r.FormKey.ToString()).ToList();
+        if (stale.Count > 0) throw new Exception($"links to old IDs remain in: {string.Join(", ", stale)}");
+        changes.Add($"light plugin: renumbered {remap.Count} records into 0x800-0xFFF (map: {Path.GetFileName(lightMapPath)})");
+    }
+    if (!mod.ModHeader.Flags.HasFlag(StarfieldModHeader.HeaderFlag.Light))
+    {
+        mod.ModHeader.Flags |= StarfieldModHeader.HeaderFlag.Light;
+        changes.Add("set the Light flag");
+    }
+    var maxId = mod.EnumerateMajorRecords().Where(r => r.FormKey.ModKey == mod.ModKey).Max(r => r.FormKey.ID);
+    if (mod.ModHeader.Stats.NextFormID != maxId + 1)
+    {
+        mod.ModHeader.Stats.NextFormID = maxId + 1;
+        changes.Add($"header Next Object ID = {maxId + 1:X3}");
+    }
+    if (!dryRun && remap.Count > 0)
+        File.WriteAllLines(lightMapPath, new[] { "# Astroneer Reloaded light-plugin FormID map (esm-fixup, 2026-11-04): original\tnew" }
+            .Concat(lightMap.OrderBy(kv => kv.Key).Select(kv => $"{kv.Key:X6}\t{kv.Value:X6}")));
 }
 
 // Writing also fills required fields Mutagen always emits: INFO NAM0 (Start Scene Phase)

@@ -105,13 +105,14 @@ Function PrintCurrentShipObjectives() global
 EndFunction
 
 
+; TrafficManager is 0x8E2 since 1.1.0 (light plugin; was 0x11D6). See records\light-formids.tsv.
 Function DebugPlaceShip() global
-  Astroneer:TrafficManager tm = Game.GetFormFromFile(0x000011D6, "Astroneer Reloaded.esm") as Astroneer:TrafficManager
+  Astroneer:TrafficManager tm = Game.GetFormFromFile(0x000008E2, "Astroneer Reloaded.esm") as Astroneer:TrafficManager
   tm.SpawnShip(False)
 EndFunction
 
 Function DebugPlaceEnemyShip() global
-  Astroneer:TrafficManager tm = Game.GetFormFromFile(0x000011D6, "Astroneer Reloaded.esm") as Astroneer:TrafficManager
+  Astroneer:TrafficManager tm = Game.GetFormFromFile(0x000008E2, "Astroneer Reloaded.esm") as Astroneer:TrafficManager
   tm.SpawnShip(True)
 EndFunction
 

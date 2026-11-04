@@ -12,6 +12,7 @@ The plugin was built in xEdit before the Creation Kit existed. This tool fills i
 | Keyword Color/Type/`FNAM`, set to the values plain vanilla keywords use | KYWD missing them |
 | Interior cell count (`INCC`) = 0 | file header |
 | Leftover `NewAtlantisSpaceport` value removed from the `Astroneer:ParentQuest` script | ParentQuest |
+| Light plugin (1.1.0): records outside 0x800-0xFFF renumbered (same IDs every run, from `records/light-formids.tsv`), links remapped, Light flag and Next Object ID set. Scripts that look a form up by ID must use the new ID (`Astroneer.psc`: TrafficManager 0x8E2) | 677 records, file header |
 | Player-buildable vanilla habs added to the hab-type lists: 6 Stroud storage, 1 Deimos armory, 2 Taiyo cargo, 20 All-in-One Berths (as Living Space) | 4 FLST |
 
 The hab additions came from tracing each ship-builder module (`SMS_Hab_*`) in `Starfield.esm` to the hab pack-ins it places, then comparing that set with the mod's lists. Corridors and structural pieces, `DONOTUSE` shells and interior variants are deliberately left out. The tool looks the habs up by editor ID in `Starfield.esm` and stops with an error if any are missing. `docs/hab_types.md` lists the same FormIDs.

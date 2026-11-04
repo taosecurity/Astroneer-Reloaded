@@ -1,6 +1,6 @@
 # Astroneer Reloaded
 
-Version: 1.0.6
+Version: 1.1.0
 Category: Ships
 Also fits: Gameplay
 Why: It's a ship-design career: contracts, research and Aria are all about building ships.
@@ -36,6 +36,12 @@ It's an update of [Astroneer](https://github.com/codegangsta/Astroneer) by codeg
 
 Install the download with Vortex or Mod Organizer 2 and enable `Astroneer Reloaded.esm`. It has two files: the plugin and `Astroneer Reloaded - Main.ba2` (scripts and Aria's voice).
 
+### Adding to or removing from a save
+
+- **Adding:** safe in a game in progress. Contracts appear on mission boards once it's installed.
+- **Removing:** finish or abandon any open ship contract first, then save and remove it. Aria and her contracts disappear; ships you built stay yours.
+- **Upgrading from codegangsta's Astroneer or Astroneer Reloaded 1.0.6 or earlier:** start a new game. Since 1.1.0 the plugin is light, so its record IDs changed.
+
 ### Common issues
 
 - **Reactor class requirement wrong:** another mod probably changes reactors. Turn the requirement off with `cgf "Astroneer.DisableReactorClass"` (and back on with `cgf "Astroneer.EnableReactorClass"`).
@@ -61,11 +67,11 @@ None beyond the base game (`Starfield.esm`). No SFSE. Graf's Nova Galactic 1x1 h
 
 ## Tested game version
 
-Starfield 1.16.244 (Steam): versions up to 1.0.3 passed in game. TBD: 1.0.6 not yet tested in game; fill in after the in-game test.
+Starfield 1.16.244 (Steam): versions up to 1.0.3 passed in game. TBD: 1.1.0 not yet tested in game; fill in after the in-game test.
 
 ## Source code
 
-[github.com/taosecurity/Astroneer-Reloaded](https://github.com/taosecurity/Astroneer-Reloaded). TBD: the 1.0.6 changes are on branch `reloaded` and not pushed yet.
+[github.com/taosecurity/Astroneer-Reloaded](https://github.com/taosecurity/Astroneer-Reloaded). TBD: the 1.1.0 changes are on branch `reloaded` and not pushed yet.
 
 ## License
 
