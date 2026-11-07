@@ -37,5 +37,11 @@ Run xEdit's error check on the written plugin, for example with xDump: `xDump.ex
 After the fixes, the check reports only items that need a decision rather than a default:
 
 - "Face Morph Phenotype [17] not found" on Aria. This is a false alarm: Aria is flagged Female, and phenotype 17 (`female_eu_yo1`) exists in the human race's female face data. xEdit checks it against the male list.
-- `RefScene` (a debug scene) has no parent quest and unresolved aliases.
 - `ShipContractMission` "has not been added to the story manager". Its node is under the vanilla mission branch, so this is probably a false alarm; check it in game.
+
+Since 1.1.1 the tool removes two unused upstream scenes from ParentQuest, so the old "Missing required SCEN PNAM" report is gone:
+
+- `RefScene`, the template that upstream's xEdit generator (`records/AstroneerRecords.pas`) copies scene actions from. It had no parent quest, phases or actors, and nothing referred to it. To re-run that generator, start from upstream's plugin (branch `main`), which still has it.
+- An unnamed "Test dialogue" scene (original ID 001202) whose condition can never be true. Its topic `AriaTestDialogue` stays.
+
+The tool writes the way the shared BuildKit writer does (ONAM like the Creation Kit, one-thread writing, so the same input gives the same bytes), with the settings kept in `Program.cs` so this repo builds on its own.

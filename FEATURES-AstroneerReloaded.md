@@ -1,6 +1,6 @@
 # Astroneer Reloaded
 
-Version: 1.1.0
+Version: 1.1.1
 Category: Ships
 Also fits: Gameplay
 Why: It's a ship-design career: contracts, research and Aria are all about building ships.
@@ -67,11 +67,11 @@ None beyond the base game (`Starfield.esm`). No SFSE. Graf's Nova Galactic 1x1 h
 
 ## Tested game version
 
-Starfield 1.16.244 (Steam): versions up to 1.0.3 passed in game. TBD: 1.1.0 not yet tested in game; fill in after the in-game test.
+Starfield 1.16.244 (Steam): versions up to 1.0.3 passed in game. TBD: 1.1.1 not yet tested in game; fill in after the in-game test.
 
 ## Source code
 
-[github.com/taosecurity/Astroneer-Reloaded](https://github.com/taosecurity/Astroneer-Reloaded). TBD: the 1.1.0 changes are on branch `reloaded` and not pushed yet.
+[github.com/taosecurity/Astroneer-Reloaded](https://github.com/taosecurity/Astroneer-Reloaded). TBD: the 1.1.0 and 1.1.1 changes are on branch `reloaded` and not pushed yet.
 
 ## License
 

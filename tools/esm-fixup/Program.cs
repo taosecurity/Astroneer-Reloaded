@@ -4,6 +4,8 @@
 using System.Drawing;
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Plugins;
+using Mutagen.Bethesda.Plugins.Binary.Parameters;
+using Mutagen.Bethesda.Plugins.Order;
 using Mutagen.Bethesda.Plugins.Records;
 using Mutagen.Bethesda.Starfield;
 
@@ -253,6 +255,25 @@ foreach (var (name, target) in new[] { ("BoardQuest", boardQuest.FormKey), ("Con
     changes.Add($"set ParentQuest script property {name}");
 }
 
+// ---- 1.1.1 (2026-11-07) -------------------------------------------------------------------------
+// Two upstream leftovers in ParentQuest that can never run (StarfieldPluginCheck / xDump: "no parent quest"):
+// - RefScene: the template upstream's xEdit generator (records\AstroneerRecords.pas) copies its scene actions from.
+//   No parent quest, phases or actors; nothing refers to it. Re-running that generator means starting from
+//   upstream's plugin (main branch), which still has it.
+// - the unnamed "Test dialogue" scene (original 001202): its condition GetWantBlocking = 123123 is never true.
+//   Its topic AriaTestDialogue stays: it's a Misc topic the game can use on its own.
+// Neither is linked from any record or script; the light-formids.tsv lines stay so no other ID moves.
+foreach (var scene in parentQuest.Scenes.Where(sc => sc.EditorID == "RefScene" || (sc.EditorID == null && sc.FormKey.ID == Id(0x001202))).ToList())
+{
+    if (mod.EnumerateFormLinks().Any(l => l.FormKey == scene.FormKey))
+    {
+        Console.Error.WriteLine($"scene {scene.EditorID ?? "(no EditorID)"} {scene.FormKey} is referenced; not removing it");
+        return 1;
+    }
+    parentQuest.Scenes.Remove(scene);
+    changes.Add($"removed unused upstream scene {scene.EditorID ?? "\"Test dialogue\""} {scene.FormKey}");
+}
+
 // BlueprintShips-Starfield.esm was a master, but nothing in the plugin uses it (user request, 2026-10-30).
 var keepMasters = mod.ModHeader.MasterReferences.Select(m => m.Master)
     .Where(m => !m.FileName.String.StartsWith("BlueprintShips", StringComparison.OrdinalIgnoreCase)).ToArray();
@@ -341,24 +362,33 @@ if (dryRun)
 }
 
 // Mutagen writes only to a file whose name matches the plugin, so write into a temp folder and copy back.
+// Write settings match the shared BuildKit writer (1.1.1, 2026-11-07), kept here so this public repo
+// builds on its own: ONAM like the Creation Kit (Iterate) and one-thread writing (the same build gives the same bytes).
+var masterMods = keepMasters
+    .Select(m => StarfieldMod.CreateFromBinaryOverlay(Path.Combine(dataFolder, m.FileName), StarfieldRelease.Starfield))
+    .ToList();
 var tempDir = Directory.CreateTempSubdirectory("esm-fixup-");
 try
 {
     var tempPath = Path.Combine(tempDir.FullName, Path.GetFileName(pluginPath));
-    mod.BeginWrite
-        .ToPath(tempPath)
-        .WithLoadOrderFromHeaderMasters()
-        .WithDataFolder(dataFolder)
-        // Keep the masters explicitly (all but the unused BlueprintShips); by default Mutagen drops unreferenced ones.
-        .WithExplicitOverridingMasterList(keepMasters)
+    mod.WriteToBinary(tempPath, new BinaryWriteParameters
+    {
+        // Masters' light/medium/full flags, so FormIDs are written with the right master index.
+        MasterFlagsLookup = new LoadOrder<IModMasterStyledGetter>(masterMods),
+        // Keep the header's masters as they are (all but the unused BlueprintShips); by default Mutagen drops unreferenced ones.
+        MastersListContent = MastersListContentOption.NoCheck,
+        MastersListOrdering = new MastersListOrderingByLoadOrder(keepMasters),
         // Keep the header's Next Object ID; recomputing it can lower it and let editors reuse a retired FormID.
-        .NoNextFormIDProcessing()
-        .Write();
+        NextFormID = NextFormIDOption.NoCheck,
+        OverriddenFormsOption = OverriddenFormsOption.Iterate,
+        Parallel = new ParallelWriteParameters { MaxDegreeOfParallelism = 1 },
+    });
     File.Copy(tempPath, pluginPath, overwrite: true);
 }
 finally
 {
     tempDir.Delete(recursive: true);
+    foreach (var m in masterMods) m.Dispose();
 }
 
 Console.WriteLine($"wrote {pluginPath}");
