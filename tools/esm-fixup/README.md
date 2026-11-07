@@ -32,11 +32,11 @@ Run it again after regenerating the plugin with the xEdit scripts in `records/`.
 
 ## Checking the result
 
-Run xEdit's error check on the written plugin, for example with xDump: `xDump.exe -sf1 -q -check "-d:<Data>\" "<folder>\Astroneer Reloaded.esm"`. xDump looks for the masters next to the plugin, so put copies of `Starfield.esm` and `BlueprintShips-Starfield.esm` in the same folder.
+Run the plugin check on the written plugin (since 2026-11-07; StarfieldPluginCheck, the Mutagen replacement for xEdit's error check): `..\..\..\StarfieldPluginCheck\src\bin\Release\net9.0\StarfieldPluginCheck.exe "<folder>\Astroneer Reloaded.esm"`. It reads the masters from the game's Data folder, so no copies are needed. Exit 0 = OK, 1 = errors, 2 = couldn't check; `tools\package-check.py` runs it too.
 
-After the fixes, the check reports only items that need a decision rather than a default:
+The items below come from the old xDump check (before 2026-11-07), after the fixes; they needed a decision rather than a default:
 
-- "Face Morph Phenotype [17] not found" on Aria. This is a false alarm: Aria is flagged Female, and phenotype 17 (`female_eu_yo1`) exists in the human race's female face data. xEdit checks it against the male list.
+- "Face Morph Phenotype [17] not found" on Aria. An old xDump false alarm (StarfieldPluginCheck doesn't report it): Aria is flagged Female, and phenotype 17 (`female_eu_yo1`) exists in the human race's female face data. xEdit checks it against the male list.
 - `ShipContractMission` "has not been added to the story manager". Its node is under the vanilla mission branch, so this is probably a false alarm; check it in game.
 
 Since 1.2.0 the tool also adds the mod's own Gameplay Options group, `Astroneer_Options` (000AF0), with the switch `Astroneer_Option_Debug` (000AEF, "Show Debug Messages", off). The IDs are fixed because `src/Astroneer.psc` (`Log`) finds the switch by ID; the tool stops if either ID is already taken.
