@@ -274,6 +274,44 @@ foreach (var scene in parentQuest.Scenes.Where(sc => sc.EditorID == "RefScene" |
     changes.Add($"removed unused upstream scene {scene.EditorID ?? "\"Test dialogue\""} {scene.FormKey}");
 }
 
+// ---- 1.2.0 (2026-11-07) -------------------------------------------------------------------------
+// Settings > Gameplay Options > Astroneer Reloaded > "Show Debug Messages", off by default: the mod's log lines also
+// appear on screen (Astroneer.psc Log). Same record shape as BuildKit's GameplayOptions (Clean Hit
+// 0.1.11, passed in game), written out here so this repo builds on its own. Fixed FormIDs, because Astroneer.psc
+// finds the option with Game.GetFormFromFile(0x00000AEF, "Astroneer Reloaded.esm"). No vanilla record is edited.
+const uint DebugOptionId = 0x000AEF, OptionsGroupId = 0x000AF0;
+const ushort CkFormVersion = 582;
+if (!mod.GameplayOptions.Any(o => o.EditorID == "Astroneer_Option_Debug"))
+{
+    foreach (var id in new[] { DebugOptionId, OptionsGroupId })
+        if (mod.EnumerateMajorRecords().Any(r => r.FormKey.ID == id) || lightMap.ContainsValue(id))
+        {
+            Console.Error.WriteLine($"FormID {id:X6} is already used; pick free IDs for the Gameplay Options records");
+            return 1;
+        }
+    const string defaultOff = "\n\n<font color=\"#EDEDED\">OFF</font>: Default value of this option.";
+    var option = new GameplayOption(new FormKey(mod.ModKey, DebugOptionId), StarfieldRelease.Starfield)
+    {
+        EditorID = "Astroneer_Option_Debug",
+        FormVersion = CkFormVersion,
+        Name = "  Show Debug Messages",
+        Description = "Shows Astroneer Reloaded's log lines on screen: Aria's placement, contract stages, ship checks and takeoffs. "
+            + "Turn it on when reporting a problem. The lines always go to the Papyrus log when Papyrus logging is on." + defaultOff,
+        Data = new BoolGameplayOptionData { Value1 = false, Value2 = false },
+    };
+    mod.GameplayOptions.Add(option);
+    var leaf = new GameplayOptionsGroupLeaf();
+    leaf.GameplayOptions.Add(option.ToLink<IGameplayOptionGetter>());
+    mod.GameplayOptionsGroups.Add(new GameplayOptionsGroup(new FormKey(mod.ModKey, OptionsGroupId), StarfieldRelease.Starfield)
+    {
+        EditorID = "Astroneer_Options",
+        FormVersion = CkFormVersion,
+        Name = "Astroneer Reloaded",
+        Options = leaf,
+    });
+    changes.Add($"added Gameplay Options group Astroneer_Options {OptionsGroupId:X6} with Show Debug Messages {DebugOptionId:X6} (off)");
+}
+
 // BlueprintShips-Starfield.esm was a master, but nothing in the plugin uses it (user request, 2026-10-30).
 var keepMasters = mod.ModHeader.MasterReferences.Select(m => m.Master)
     .Where(m => !m.FileName.String.StartsWith("BlueprintShips", StringComparison.OrdinalIgnoreCase)).ToArray();

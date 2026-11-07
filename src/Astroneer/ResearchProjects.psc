@@ -103,6 +103,7 @@ Actor Function GetAria()
   return (Self.GetAlias(0) as ReferenceAlias).GetActorReference()
 EndFunction
 
-Function Trace(string asMessage)
-  Debug.Trace((Self as String) + " " + asMessage, 0)
+; Log line always; on screen too when Show Debug Messages is on (abScreen = False: log only). See Astroneer.Log.
+Function Trace(string asMessage, Bool abScreen = True)
+  Astroneer.Log((Self as String) + " " + asMessage, asMessage, abScreen)
 EndFunction

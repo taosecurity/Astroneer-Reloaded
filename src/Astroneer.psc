@@ -139,3 +139,17 @@ EndFunction
 Function DebugTrace(String Text) Global
 	Debug.Trace("[astroneer] " + Text, 0)
 EndFunction
+
+; 1.2.0: every script's Trace comes here. The line always goes to the Papyrus log; with Settings > Gameplay Options >
+; Astroneer Reloaded > Show Debug Messages on (off by default), it's also shown on screen. abScreen = False keeps
+; frequent lines (menu events, timers, per-objective updates) in the log only, so they don't flood the screen.
+; The option is 0xAEF (tools\esm-fixup adds it at that fixed ID).
+Function Log(String asLogLine, String asScreenText, Bool abScreen = True) Global
+  Debug.Trace(asLogLine, 0)
+  if abScreen
+    GameplayOption showDebug = Game.GetFormFromFile(0x00000AEF, "Astroneer Reloaded.esm") as GameplayOption
+    if showDebug != None && showDebug.GetValue() != 0.0
+      Debug.Notification("Astroneer: " + asScreenText)
+    endif
+  endif
+EndFunction

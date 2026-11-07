@@ -1,6 +1,6 @@
 # Astroneer Reloaded
 
-Version: 1.1.1
+Version: 1.2.0
 Category: Ships
 Also fits: Gameplay
 Why: It's a ship-design career: contracts, research and Aria are all about building ships.
@@ -59,7 +59,9 @@ bEnableTrace=1
 bLoadDebugInformation=1
 ```
 
-The log is `Documents\My Games\Starfield\Logs\Script\Papyrus.0.log`. Astroneer Reloaded's lines start with `[astroneer]`.
+The log is `Documents\My Games\Starfield\Logs\Script\Papyrus.0.log`. Astroneer Reloaded's lines start with `[Astroneer:` (the script's name) or `[astroneer]` (console helpers).
+
+To see the same lines on screen while you play, turn on **Settings > Gameplay Options > Astroneer Reloaded > Show Debug Messages** (off by default). Frequent lines, such as menu events and per-objective updates, stay in the log only.
 
 ## Requirements
 
@@ -67,11 +69,11 @@ None beyond the base game (`Starfield.esm`). No SFSE. Graf's Nova Galactic 1x1 h
 
 ## Tested game version
 
-Starfield 1.16.244 (Steam): versions up to 1.0.3 passed in game. TBD: 1.1.1 not yet tested in game; fill in after the in-game test.
+Starfield 1.16.244 (Steam): versions up to 1.0.3 passed in game. TBD: 1.2.0 not yet tested in game; fill in after the in-game test.
 
 ## Source code
 
-[github.com/taosecurity/Astroneer-Reloaded](https://github.com/taosecurity/Astroneer-Reloaded). TBD: the 1.1.0 and 1.1.1 changes are on branch `reloaded` and not pushed yet.
+[github.com/taosecurity/Astroneer-Reloaded](https://github.com/taosecurity/Astroneer-Reloaded). TBD: the 1.1.0-1.2.0 changes are on branch `reloaded` and not pushed yet.
 
 ## License
 

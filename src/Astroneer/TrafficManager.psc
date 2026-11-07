@@ -17,7 +17,7 @@ Event OnQuestInit()
 EndEvent
 
 Event ReferenceAlias.OnLocationChange(ReferenceAlias source, Location akOldLoc, Location akNewLoc)
-  Trace("OnLocationChange")
+  Trace("OnLocationChange", False)
   if PlayerShip.GetShipReference().IsInSpace()
     ResetTimer(5.0, 25.0)
 
@@ -35,7 +35,7 @@ EndEvent
 Function ResetTimer(Float min, Float max)
   Float timerDuration = Utility.RandomFloat(min, max)
   Self.StartTimer(TimerDuration, CheckStateTimerID)
-  Trace("ResetTimer " + timerDuration)
+  Trace("ResetTimer " + timerDuration, False)
 EndFunction
 
 Event OnTimer(Int timerID)
@@ -43,7 +43,7 @@ Event OnTimer(Int timerID)
     return
   endif
 
-  Trace("Checking to spawn ship")
+  Trace("Checking to spawn ship", False)
   If timerID == CheckStateTimerID
     if Utility.RandomInt(0, 100) <= SpawnPercentage
       SpawnShip(Utility.RandomInt(0, 100) <= EnemySpawnPercentage)
@@ -100,6 +100,7 @@ Function SpawnShip(Bool enemy)
   endif
 EndFunction
 
-Function Trace(string asMessage)
-  Debug.Trace((Self as String) + " " + asMessage, 0)
+; Log line always; on screen too when Show Debug Messages is on (abScreen = False: log only). See Astroneer.Log.
+Function Trace(string asMessage, Bool abScreen = True)
+  Astroneer.Log((Self as String) + " " + asMessage, asMessage, abScreen)
 EndFunction

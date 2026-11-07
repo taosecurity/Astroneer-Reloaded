@@ -125,7 +125,7 @@ Float Property TakeoffMaxWait = 300.0 Auto Const
 Event OnQuestInit()
   Trace("OnQuestInit")
   Actor PlayerREF = Game.GetPlayer()
-  Trace("Registering for events...")
+  Trace("Registering for events...", False)
   Self.RegisterForRemoteEvent(PlayerREF, "OnPlayerLoadGame")
   Self.RegisterForRemoteEvent(PlayerREF as ObjectReference, "OnCellLoad")
   Self.RegisterForMenuOpenCloseEvent("SpaceshipEditorMenu")
@@ -138,7 +138,7 @@ Event OnQuestInit()
 EndEvent
 
 Event OnMenuOpenCloseEvent(String menuName, Bool open)
-  Trace("OnMenuOpenCloseEvent " + menuName + " " + open)
+  Trace("OnMenuOpenCloseEvent " + menuName + " " + open, False)
 
   if menuName == "DialogueMenu"
     DialogueOpen = open
@@ -401,7 +401,7 @@ Function AddMissions()
   While i < MB_Parent.MissionTypes.Length
     MissionParentScript:MissionType missionType = MB_Parent.MissionTypes[i]
     if missionType.missionTypeKeyword == MissionTypeShipContract
-      Trace("Mission Type already exists: " + missionType)
+      Trace("Mission Type already exists: " + missionType, False)
       return
     endif
     i += 1
@@ -412,13 +412,13 @@ Function AddMissions()
   shipContract.MissionCompletedCount = MissionCompletedShipContract
   shipContract.RandomStoryEventOrder = False
 
-  Trace("Adding mission type... " + shipContract)
+  Trace("Adding mission type... " + shipContract, False)
   MB_Parent.MissionTypes.Add(shipContract)
 
   i = 0
   While i < AstroneerMBQuests.GetSize()
     Form mission = AstroneerMBQuests.GetAt(i)
-    Trace("Adding mission... " + mission)
+    Trace("Adding mission... " + mission, False)
     MB_Parent.missionQuests.Add(mission as Astroneer:ShipContractMissionScript)
     i += 1
   EndWhile
@@ -435,7 +435,7 @@ Function LoadMissionPacks()
 
   ; Packs are called directly because the official compiler can't cast the Var
   ; returned by Utility.CallGlobalFunction to a struct array. Add new packs here.
-  Trace("Loading Mission Pack: Astroneer:ShipContractMissionPack1")
+  Trace("Loading Mission Pack: Astroneer:ShipContractMissionPack1", False)
   AddPackMissions(Astroneer:ShipContractMissionPack1.Missions(consts))
 EndFunction
 
@@ -803,6 +803,7 @@ ObjectReference Function GetLandingMarker()
   return ShipMarker.GetReference()
 EndFunction
 
-Function Trace(string asMessage)
-  Debug.Trace((Self as String) + " " + asMessage, 0)
+; Log line always; on screen too when Show Debug Messages is on (abScreen = False: log only). See Astroneer.Log.
+Function Trace(string asMessage, Bool abScreen = True)
+  Astroneer.Log((Self as String) + " " + asMessage, asMessage, abScreen)
 EndFunction

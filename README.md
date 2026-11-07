@@ -36,7 +36,8 @@ Astroneer Reloaded is a modified version of [Astroneer](https://github.com/codeg
 - Your line after taking a contract is now "I just picked up a mission board contract."
 - Subtitle fixes in Aria's introduction ("I'm Aria. I'll be your design lead…", "help us with some research projects").
 - The unused `BlueprintShips-Starfield.esm` master is removed; `Starfield.esm` is the only master.
-- Script log lines start with `[astroneer]` in the Papyrus log (enable Papyrus logging in `StarfieldCustom.ini`).
+- Script log lines go to the Papyrus log and start with the script's name, for example `[Astroneer:ParentQuest ...]` (enable Papyrus logging in `StarfieldCustom.ini`). Since 1.2.0, **Settings > Gameplay Options > Astroneer Reloaded > Show Debug Messages** (off by default) also shows them on screen; frequent lines (menu events, timers, per-objective updates) stay in the log only.
+- Three scripts the plugin never used are no longer shipped (`DebugScene`, `DebugPerk` and `Intercom`; their source is still on branch `main`).
 - Scripts and Aria's voice ship in one archive, `Astroneer Reloaded - Main.ba2`.
 - The original's Makefile (a remote build over SSH with Caprica) is replaced by `build.ps1`.
 

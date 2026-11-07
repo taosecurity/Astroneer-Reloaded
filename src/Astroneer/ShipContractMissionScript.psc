@@ -228,7 +228,7 @@ Function StageTurnIn()
 EndFunction
 
 Function FillRef(ReferenceAlias akAlias, Message akMessage)
-  Trace("FillRef " + akAlias + " " + akMessage)
+  Trace("FillRef " + akAlias + " " + akMessage, False)
 
   if akAlias.isFilled() && akAlias.GetReference().GetBaseObject() == TextReplacementForm
     akAlias.TryToDelete()
@@ -247,7 +247,7 @@ EndFunction
 
 Event Actor.OnPlayerModifiedShip(Actor akActor, spaceshipreference akShip)
   if(akShip == Self.ContractShip)
-    Trace("OnPlayerModifiedShip")
+    Trace("OnPlayerModifiedShip", False)
     EnableShip(False)
     EvaluateShip()
     ShowRequirements()
@@ -269,7 +269,7 @@ Function ShowBuilderRequirements()
     return
   endif
   LastBuilderReport = report
-  Trace("Builder requirements box:\n" + report)
+  Trace("Builder requirements box:\n" + report, False)
   Debug.MessageBox(report)
 EndFunction
 
@@ -488,7 +488,7 @@ Function ShowRequirements()
     summary += " - return to Aria"
   endif
   Debug.Notification(summary)
-  Trace(summary)
+  Trace(summary, False) ; already on screen
 EndFunction
 
 Function EvaluateShip()
@@ -558,7 +558,7 @@ Bool Function AllShipObjectivesComplete()
 EndFunction
 
 Function UpdateObjectiveTargets()
-  Trace("UpdateObjectiveTargets")
+  Trace("UpdateObjectiveTargets", False)
 
   UpdateObjectiveTarget(ObjectiveTotal_01, Mission.ObjectiveTarget01)
   UpdateObjectiveTarget(ObjectiveTotal_02, Mission.ObjectiveTarget02)
@@ -575,7 +575,7 @@ Function UpdateObjectiveTarget(GlobalVariable total, Float value)
 EndFunction
 
 Function UpdateObjectiveValues()
-  Trace("UpdateObjectiveValues")
+  Trace("UpdateObjectiveValues", False)
 
   ; Set ship allocations to zero for accurate
   ; objective value calculations
@@ -602,13 +602,13 @@ Function UpdateObjectiveValues()
 EndFunction
 
 Function UpdateObjectiveValue(GlobalVariable value, Message objectiveType, Int objective, Float target)
-  Trace("UpdateObjectiveValue " + objectiveType + " - " + value)
+  Trace("UpdateObjectiveValue " + objectiveType + " - " + value, False)
   if(objectiveType != None)
     Astroneer:Pack consts = (AstroneerParent as ScriptObject) as Astroneer:Pack
 
     Float val = AstroneerParent.GetObjectiveValue(ContractShip, objectiveType)
     value.SetValue(0) ;set to 0 since we are using mod
-    Trace("Updating objective " + objectiveType + " to " + val)
+    Trace("Updating objective " + objectiveType + " to " + val, False)
     if objectiveType == consts.ObjectiveMass
       ModObjectiveGlobal(val, value, objective, target, False, True, False, True)
     else
@@ -687,6 +687,7 @@ Bool Function UseReactorClass()
   return !AstroneerParent.DisableReactorClass
 EndFunction
 
-Function Trace(string asMessage)
-  Debug.Trace((Self as String) + " " + asMessage, 0)
+; Log line always; on screen too when Show Debug Messages is on (abScreen = False: log only). See Astroneer.Log.
+Function Trace(string asMessage, Bool abScreen = True)
+  Astroneer.Log((Self as String) + " " + asMessage, asMessage, abScreen)
 EndFunction
