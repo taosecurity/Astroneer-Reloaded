@@ -39,6 +39,8 @@ The items below come from the old xDump check (before 2026-11-07), after the fix
 - "Face Morph Phenotype [17] not found" on Aria. An old xDump false alarm (StarfieldPluginCheck doesn't report it): Aria is flagged Female, and phenotype 17 (`female_eu_yo1`) exists in the human race's female face data. xEdit checks it against the male list.
 - `ShipContractMission` "has not been added to the story manager". Its node is under the vanilla mission branch, so this is probably a false alarm; check it in game.
 
+Since 1.2.1 every dialogue line has its own EditorID. Upstream's generator reused the normal topics' prefix in the two "Reset" topics of scene 18, so `18_PlayerInquiry01` and `18_AriaResponse01` were each on two lines; the Reset copies are now `18_PlayerInquiryReset01` (0009DF) and `18_AriaResponseReset01` (0009E6). The tool stops if any EditorID is still used twice. Nothing looks these names up: scripts use FormIDs and voice files are named by WEMFile.
+
 Since 1.2.0 the tool also adds the mod's own Gameplay Options group, `Astroneer_Options` (000AF0), with the switch `Astroneer_Option_Debug` (000AEF, "Show Debug Messages", off). The IDs are fixed because `src/Astroneer.psc` (`Log`) finds the switch by ID; the tool stops if either ID is already taken.
 
 Since 1.1.1 the tool removes two unused upstream scenes from ParentQuest, so the old "Missing required SCEN PNAM" report is gone:

@@ -312,6 +312,39 @@ if (!mod.GameplayOptions.Any(o => o.EditorID == "Astroneer_Option_Debug"))
     changes.Add($"added Gameplay Options group Astroneer_Options {OptionsGroupId:X6} with Show Debug Messages {DebugOptionId:X6} (off)");
 }
 
+// ---- 1.2.1 (2026-11-08) -------------------------------------------------------------------------
+// Each dialogue line gets its own EditorID. Upstream's generator names a topic's lines <prefix>01, 02, ... and the two
+// "Reset" topics of scene 18 reuse the normal topics' prefix, so 18_PlayerInquiry01 and 18_AriaResponse01 were each
+// on two lines (an EditorID lookup finds only one). A repeat inside a topic named <X>Reset becomes <X>Reset01, 02, ...
+// Nothing looks these up by name: scripts use FormIDs and the voice files are named by WEMFile.
+{
+    var infos = parentQuest.DialogTopics.Concat(mod.Quests.Where(q => q != parentQuest).SelectMany(q => q.DialogTopics))
+        .SelectMany(t => t.Responses.Select(i => (topic: t, info: i))).Where(x => !string.IsNullOrEmpty(x.info.EditorID)).ToList();
+    var names = mod.EnumerateMajorRecords().Where(r => r is not DialogResponses && !string.IsNullOrEmpty(r.EditorID))
+        .Select(r => r.EditorID!).ToHashSet(StringComparer.OrdinalIgnoreCase);
+    foreach (var t in infos.Where(x => x.topic.EditorID?.EndsWith("Reset") != true)) names.Add(t.info.EditorID!);
+    foreach (var grp in infos.Where(x => x.topic.EditorID?.EndsWith("Reset") == true).GroupBy(x => x.topic))
+    {
+        int n = 1;
+        foreach (var (topic, info) in grp.OrderBy(x => x.info.FormKey.ID))
+        {
+            if (!names.Contains(info.EditorID!)) { names.Add(info.EditorID!); continue; }
+            string fresh;
+            do fresh = $"{topic.EditorID}{n++:00}"; while (names.Contains(fresh));
+            changes.Add($"INFO {info.FormKey.ID:X6} in {topic.EditorID}: EditorID {info.EditorID} (also on another line) -> {fresh}");
+            info.EditorID = fresh;
+            names.Add(fresh);
+        }
+    }
+    var repeated = mod.EnumerateMajorRecords().Where(r => !string.IsNullOrEmpty(r.EditorID))
+        .GroupBy(r => r.EditorID!, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
+    if (repeated.Count > 0)
+    {
+        Console.Error.WriteLine($"EditorIDs still used twice: {string.Join(", ", repeated)}");
+        return 1;
+    }
+}
+
 // BlueprintShips-Starfield.esm was a master, but nothing in the plugin uses it (user request, 2026-10-30).
 var keepMasters = mod.ModHeader.MasterReferences.Select(m => m.Master)
     .Where(m => !m.FileName.String.StartsWith("BlueprintShips", StringComparison.OrdinalIgnoreCase)).ToArray();
