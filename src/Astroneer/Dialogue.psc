@@ -43,8 +43,16 @@ Function CompleteIntro(ObjectReference speaker)
   pq.DialogueIntroComplete = 1
   ; Test 20261030a: after the intro, Aria's menu offered mission-board and ship options with no
   ; contract yet, which was confusing. Say how contracts start.
-  Debug.MessageBox("Ship contracts: pick a ship-building contract from any mission board, then come back and talk to Aria to start building.")
-  Debug.Trace("[astroneer] intro complete; contract how-to shown")
+  ; 1.2.2 (test 2026-11-12): Debug.MessageBox doesn't wait, so the board quest's "=" prompt ran out while the note was
+  ; on screen. Message.Show waits for OK; the board quest is offered after that.
+  if pq.IntroHowToMessage != None
+    Debug.Trace("[astroneer] intro complete; contract how-to shown")
+    pq.IntroHowToMessage.Show()
+    Debug.Trace("[astroneer] how-to closed; board objective offered")
+  else
+    Debug.MessageBox("Ship contracts: pick a ship-building contract from any mission board, then come back and talk to Aria to start building.")
+    Debug.Trace("[astroneer] intro complete; contract how-to shown (no IntroHowToMessage)")
+  endif
   ; Test 20261030c: a quest marker on the nearest mission board, until a contract is accepted.
   pq.ShowBoardObjective()
 EndFunction

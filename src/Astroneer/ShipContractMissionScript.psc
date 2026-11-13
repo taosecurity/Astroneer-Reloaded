@@ -56,6 +56,9 @@ Int Property TurnInStage = 30 Auto Const
 
 Int Property ShipType = 0 Auto Conditional
 
+; 1.2.2 test helper: console cgf "Astroneer.DebugHackContract". Every requirement counts as met for this contract.
+Bool Property HackContract = False Auto
+
 ;-- Functions ---------------------------------------
 
 Event OnQuestStarted()
@@ -197,14 +200,19 @@ Function StageCompleted()
   Self.UnregisterForMenuOpenCloseEvent("SpaceshipEditorMenu")
   Player.AddItem(GetSalvageForm(), GetSalvageRewardAmount(), False)
 
-  ; Block activation for the pilot seat
-  (Self.GetAlias(22) as ReferenceAlias).GetReference().BlockActivation(False, False)
+  ; 1.2.2: the pilot seat stays blocked (theft warning) until the handed-in ship takes off; 1.2.1 unblocked it here.
+  AstroneerParent.GuardSeat(Self.ContractShip, PilotSeat())
   (Self.GetAlias(20) as ReferenceAlias).Clear()
   (Self.GetAlias(21) as LocationAlias).Clear()
   (Self.GetAlias(22) as ReferenceAlias).Clear()
   AstroneerParent.RemoveContractShip(Self.ContractShip, True)
   Self.ContractShip = None
+  HackContract = False
   ResetGlobals()
+EndFunction
+
+ObjectReference Function PilotSeat()
+  return (Self.GetAlias(22) as ReferenceAlias).GetReference()
 EndFunction
 
 Function StageFailed()
@@ -215,12 +223,23 @@ Function StageFailed()
   Self.UnregisterForMenuOpenCloseEvent("SpaceshipEditorMenu")
   Self.UnRegisterForRemoteEvent(ContractShip as ObjectReference, "OnUnload")
 
-  (Self.GetAlias(22) as ReferenceAlias).GetReference().BlockActivation(False, False)
+  ; 1.2.2: a stolen ship stays with the player (ParentQuest.StealShip); any other ship waits on the pad, guarded.
+  Bool stolen = AstroneerParent.IsStolen(Self.ContractShip)
+  if !stolen
+    AstroneerParent.GuardSeat(Self.ContractShip, PilotSeat())
+  endif
   (Self.GetAlias(20) as ReferenceAlias).Clear()
   (Self.GetAlias(21) as LocationAlias).Clear()
   (Self.GetAlias(22) as ReferenceAlias).Clear()
-  AstroneerParent.RemoveContractShip(Self.ContractShip, False)
+  if stolen
+    Trace("StageFailed: contract ship was stolen; it stays with the player")
+  elseif Self.ContractShip == None
+    Trace("StageFailed: no contract ship")
+  else
+    AstroneerParent.RemoveContractShip(Self.ContractShip, False)
+  endif
   Self.ContractShip = None
+  HackContract = False
   ResetGlobals()
 EndFunction
 
@@ -500,7 +519,13 @@ Function EvaluateShip()
     if GetCurrentStageID() != TurnInStage
       SetStage(TurnInStage)
     endif
+    ; 1.2.2: from here until it takes off, using the pilot seat or boarding shows the theft warning.
+    AstroneerParent.GuardSeat(ContractShip, PilotSeat())
   else
+    ObjectReference seat = PilotSeat()
+    if seat != None
+      seat.BlockActivation(True, True) ; back to design: blocked with no prompt, as before 1.2.2
+    endif
     SetObjectiveDisplayed(CompleteObjective, False, False)
     if GetCurrentStageID() != DesignStage
       SetStage(DesignStage)
@@ -599,6 +624,38 @@ Function UpdateObjectiveValues()
   UpdateObjectiveValue(ObjectiveValue_03, Mission.Objective03, ShipObjective_03, Mission.ObjectiveTarget03)
   UpdateObjectiveValue(ObjectiveValue_04, Mission.Objective04, ShipObjective_04, Mission.ObjectiveTarget04)
   UpdateObjectiveValue(ObjectiveValue_05, Mission.Objective05, ShipObjective_05, Mission.ObjectiveTarget05)
+
+  if HackContract
+    if UseReactorClass()
+      SetObjectiveCompleted(ShipObjective_ReactorClass, True)
+    endif
+    Message[] types = new Message[5]
+    types[0] = Mission.Objective01
+    types[1] = Mission.Objective02
+    types[2] = Mission.Objective03
+    types[3] = Mission.Objective04
+    types[4] = Mission.Objective05
+    Int i = 0
+    While i < 5
+      if types[i] != None
+        SetObjectiveCompleted(ShipObjective_01 + i, True)
+      endif
+      i += 1
+    EndWhile
+    Trace("HackContract: every requirement counts as met", False)
+  endif
+EndFunction
+
+; Console: cgf "Astroneer.DebugHackContract". For testing: the current contract ship meets every requirement as it is.
+Function HackCurrentContract()
+  if ContractShip == None
+    Trace("HackContract: no contract ship yet (talk to Aria and start the design first)")
+    return
+  endif
+  HackContract = True
+  Trace("HackContract: on for " + ContractShip)
+  EvaluateShip()
+  ShowRequirements()
 EndFunction
 
 Function UpdateObjectiveValue(GlobalVariable value, Message objectiveType, Int objective, Float target)

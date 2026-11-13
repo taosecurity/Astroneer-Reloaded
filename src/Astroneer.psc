@@ -105,6 +105,15 @@ Function PrintCurrentShipObjectives() global
 EndFunction
 
 
+; 1.2.2 test helper (hidden, console only): cgf "Astroneer.DebugHackContract"
+; After Aria has started the design, the contract ship meets every requirement as it is; talk to Aria to hand it in.
+Function DebugHackContract() global
+  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "Astroneer Reloaded.esm") as Astroneer:ParentQuest
+  Astroneer:ShipContractMissionScript mission = pq.AstroneerMBQuests.GetAt(0) as Astroneer:ShipContractMissionScript
+  Debug.Trace("[astroneer] DebugHackContract on " + mission)
+  mission.HackCurrentContract()
+EndFunction
+
 ; TrafficManager is 0x8E2 since 1.1.0 (light plugin; was 0x11D6). See records\light-formids.tsv.
 Function DebugPlaceShip() global
   Astroneer:TrafficManager tm = Game.GetFormFromFile(0x000008E2, "Astroneer Reloaded.esm") as Astroneer:TrafficManager

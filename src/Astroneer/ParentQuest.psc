@@ -100,6 +100,28 @@ Group Factions
   FormList Property EnemyShipFactions Auto Const Mandatory
 EndGroup
 
+; 1.2.2 (test 2026-11-12): the intro how-to waits for OK before the board quest is offered, and a finished contract
+; ship can't be flown off without a warning. Taking it anyway is a crime (UC bounty, UC security ships).
+Group Theft
+  Message Property IntroHowToMessage Auto Const
+  {Astroneer_IntroHowTo: the ship-contract how-to after Aria's intro (OK).}
+  Message Property TheftWarningMessage Auto Const
+  {Astroneer_TheftWarning: "This ship belongs to Aria's client..." Buttons: 0 Leave, 1 Take it.}
+  Faction Property CrimeFactionUC Auto Const
+  {CrimeFactionUC (Starfield.esm 05BD93).}
+  Form Property SecurityShipBase Auto Const
+  {LvlShip_GuardShip_UC (Starfield.esm 05BD8C), the UC guard ship SQ_GuardShips sends as reinforcements.}
+  Int Property TheftBounty = 5000 Auto Const
+  Int Property SecurityShipCount = 2 Auto Const
+EndGroup
+
+; Pilot seats of finished contract ships, kept blocked (with the prompt shown) until the ship takes off.
+spaceshipreference[] GuardedShips = None
+ObjectReference[] GuardedSeats = None
+spaceshipreference[] StolenShips = None
+Bool Property SecurityShipsPending = False Auto
+Bool TheftBoxOpen = False
+
 spaceshipreference[] Property BuilderDisabledShips Auto
 
 Bool Property AtlasWorkshopMode = False auto
@@ -128,6 +150,7 @@ Event OnQuestInit()
   Trace("Registering for events...", False)
   Self.RegisterForRemoteEvent(PlayerREF, "OnPlayerLoadGame")
   Self.RegisterForRemoteEvent(PlayerREF as ObjectReference, "OnCellLoad")
+  Self.RegisterForRemoteEvent(PlayerREF, "OnEnterShipInterior")
   Self.RegisterForMenuOpenCloseEvent("SpaceshipEditorMenu")
   Self.RegisterForMenuOpenCloseEvent("DialogueMenu")
 
@@ -188,6 +211,7 @@ Event OnTimer(Int aiTimerID)
     While i < PendingTakeoffs.Length
       Trace("Contract ship " + PendingTakeoffs[i] + " taking off")
       UnregisterForDistanceEvents(player, PendingTakeoffs[i], TakeoffDistanceEventID)
+      UnguardShip(PendingTakeoffs[i])
       PendingTakeoffs[i].DisableWithTakeoffOrLandingNoWait()
       i += 1
     EndWhile
@@ -343,6 +367,9 @@ Event Actor.OnPlayerLoadGame(Actor akActor)
   Self.RegisterForMenuOpenCloseEvent("DialogueMenu")
   Self.UnRegisterForRemoteEvent(Game.GetPlayer() as ObjectReference, "OnCellLoad")
   Self.RegisterForRemoteEvent(Game.GetPlayer() as ObjectReference, "OnCellLoad")
+  ; 1.2.2: saves from before 1.2.2 never registered for boarding; registering twice is harmless.
+  Self.RegisterForRemoteEvent(Game.GetPlayer(), "OnEnterShipInterior")
+  TheftBoxOpen = False
   ((Self as ScriptObject) as Astroneer:ResearchProjects).RegisterEvents()
 EndEvent
 
@@ -494,6 +521,196 @@ Function RemoveContractShip(spaceshipreference ship, Bool addToCollection)
   endif
 
   ResetLandingMarker()
+EndFunction
+
+; ---- 1.2.2: theft warning and crime (test 2026-11-12) -------------------------------------------------------
+; In the 1.2.1 test the ship was handed in at 18:54:27 and flown off at 18:55 while it waited on the pad: the hand-in
+; had unblocked the pilot seat. A ship is guarded from "all requirements met" (TurnInStage) until it takes off.
+
+Bool Function IsStolen(spaceshipreference ship)
+  return ship != None && StolenShips != None && StolenShips.Find(ship) >= 0
+EndFunction
+
+Bool Function IsGuardedShip(spaceshipreference ship)
+  if ship == None || IsStolen(ship)
+    return False
+  endif
+  if PendingTakeoffs != None && PendingTakeoffs.Find(ship) >= 0
+    return True
+  endif
+  Astroneer:ShipContractMissionScript mission = ContractMission as Astroneer:ShipContractMissionScript
+  return mission != None && mission.ContractShip == ship && mission.GetStage() == mission.TurnInStage
+EndFunction
+
+; Keeps the pilot seat blocked but shows its prompt, so using it sends OnActivate and the warning can appear.
+Function GuardSeat(spaceshipreference ship, ObjectReference seat)
+  if ship == None || seat == None
+    return
+  endif
+  if GuardedShips == None
+    GuardedShips = new spaceshipreference[0]
+    GuardedSeats = new ObjectReference[0]
+  endif
+  if GuardedShips.Find(ship) < 0
+    GuardedShips.Add(ship)
+    GuardedSeats.Add(seat)
+    Self.RegisterForRemoteEvent(seat, "OnActivate")
+    Trace("Theft guard on " + ship + ", pilot seat " + seat, False)
+  endif
+  seat.BlockActivation(True, False)
+EndFunction
+
+; The ship took off or was stolen: its pilot seat works normally again.
+Function UnguardShip(spaceshipreference ship)
+  if GuardedShips == None
+    return
+  endif
+  Int i = GuardedShips.Find(ship)
+  if i < 0
+    return
+  endif
+  ObjectReference seat = GuardedSeats[i]
+  if seat != None
+    Self.UnregisterForRemoteEvent(seat, "OnActivate")
+    seat.BlockActivation(False, False)
+  endif
+  GuardedShips.Remove(i)
+  GuardedSeats.Remove(i)
+  Trace("Theft guard off " + ship, False)
+EndFunction
+
+; Returns 0 Leave, 1 Take it, -1 if a box is already open (or the message is missing).
+Int Function AskTheft(String asWhere, spaceshipreference ship)
+  if TheftBoxOpen || TheftWarningMessage == None
+    return -1
+  endif
+  TheftBoxOpen = True
+  Trace("Theft warning (" + asWhere + ") for " + ship)
+  Int choice = TheftWarningMessage.Show()
+  TheftBoxOpen = False
+  if choice == 1
+    Trace("Theft warning: player chose Take it")
+  else
+    Trace("Theft warning: player chose Leave")
+  endif
+  return choice
+EndFunction
+
+Event ObjectReference.OnActivate(ObjectReference akSender, ObjectReference akActionRef)
+  Actor player = Game.GetPlayer()
+  if akActionRef != player || GuardedSeats == None
+    return
+  endif
+  Int i = GuardedSeats.Find(akSender)
+  if i < 0
+    return
+  endif
+  spaceshipreference ship = GuardedShips[i]
+  if !IsGuardedShip(ship)
+    return ; design stage: the seat stays blocked, as before 1.2.2
+  endif
+  if AskTheft("pilot seat", ship) == 1
+    StealShip(ship)
+    akSender.Activate(player, True)
+  endif
+EndEvent
+
+Event Actor.OnEnterShipInterior(Actor akSender, ObjectReference akShip)
+  spaceshipreference ship = akShip as spaceshipreference
+  if !IsGuardedShip(ship)
+    return
+  endif
+  Int choice = AskTheft("boarding", ship)
+  if choice == 0
+    MoveBesideBoard()
+  elseif choice == 1
+    StealShip(ship)
+  endif
+EndEvent
+
+; Leave after boarding: back outside, beside mission board 31C072 at the pad's edge (105 m from the pad). A spot next to
+; the ship isn't safe because ship sizes vary.
+Function MoveBesideBoard()
+  Actor player = Game.GetPlayer()
+  ObjectReference board = Game.GetForm(BoardRefID) as ObjectReference
+  if board != None
+    player.MoveTo(board, 0.0, -3.0, 0.0, False, False)
+  else
+    player.MoveTo(ContractShipLandingMarker, BoardOffsetX, BoardOffsetY - 3.0, BoardOffsetZ, False, False)
+  endif
+  Trace("Theft warning: player moved outside, beside the mission board")
+EndFunction
+
+; Take it: the ship becomes the player's, unregistered like a vanilla stolen ship, with a UC bounty; UC security ships
+; come the first time the player reaches space in it. Before the hand-in the contract fails (no reward).
+Function StealShip(spaceshipreference ship)
+  if ship == None || IsStolen(ship)
+    return
+  endif
+  if StolenShips == None
+    StolenShips = new spaceshipreference[0]
+  endif
+  StolenShips.Add(ship)
+  Actor player = Game.GetPlayer()
+  Astroneer:ShipContractMissionScript mission = ContractMission as Astroneer:ShipContractMissionScript
+
+  if mission != None && mission.ContractShip == ship
+    Trace("Ship stolen before the hand-in: " + ship + "; contract failed")
+    ; StageFailed sees IsStolen and leaves the ship with the player instead of sending it off.
+    mission.MissionFailed()
+    mission.Stop()
+    mission.Reset()
+    ship.SetLinkedRef(None, PlayerShipQuest.LandingMarkerKeyword, False)
+    ResetLandingMarker()
+    ResetMissionBoard()
+    ShowBoardObjective()
+  else
+    Trace("Ship stolen after the hand-in: " + ship)
+    Int i = PendingTakeoffs.Find(ship)
+    if i >= 0
+      PendingTakeoffs.Remove(i)
+    endif
+    UnregisterForDistanceEvents(player, ship, TakeoffDistanceEventID)
+    CompletedShips.RemoveRef(ship) ; or TrafficManager could send it out as traffic
+    PlayerShipQuest.AddPlayerOwnedShip(ship)
+  endif
+
+  ship.RemoveKeyword(CannotBeSoldShipKeyword)
+  ship.RemoveKeyword(CannotBeHomeShipKeyword)
+  ship.RemoveKeyword(CannotBeCountedAgainstMaxShipsKeyword)
+  ship.RemoveKeyword(CurrentContractShipKeyword)
+  ship.SetValue(SpaceshipRegistration, 0.0)
+  UnguardShip(ship)
+
+  if CrimeFactionUC != None
+    CrimeFactionUC.ModCrimeGold(TheftBounty, False)
+  endif
+  SecurityShipsPending = True
+  Debug.Notification("You stole the ship. UC bounty: " + TheftBounty + " credits.")
+  Trace("Stolen ship " + ship + ": unregistered, UC bounty " + TheftBounty + ", security ships on the next trip to space")
+EndFunction
+
+; Called by TrafficManager when the player's ship arrives in space.
+Function SpawnSecurityShips(spaceshipreference pShip)
+  if !SecurityShipsPending || pShip == None || !IsStolen(pShip)
+    return
+  endif
+  SecurityShipsPending = False
+  if SecurityShipBase == None
+    Trace("No SecurityShipBase; no security ships")
+    return
+  endif
+  Int n = 0
+  While n < SecurityShipCount
+    spaceshipreference securityShip = pShip.PlaceShipAtMe(SecurityShipBase, 4, True, False, True, True)
+    if securityShip != None
+      securityShip.MoveNear(pShip, pShip.CONST_NearPosition_ForwardWide, pShip.CONST_NearDistance_Close, pShip.CONST_NearFacing_TotallyRandom)
+      securityShip.EnableWithGravJump()
+      securityShip.StartCombat(pShip)
+      Trace("UC security ship " + securityShip + " sent after stolen ship " + pShip)
+    endif
+    n += 1
+  EndWhile
 EndFunction
 
 ; After Aria's intro (and when the player asks her for other contracts): mark the nearest mission board.

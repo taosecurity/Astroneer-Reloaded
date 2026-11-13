@@ -20,6 +20,8 @@ Event ReferenceAlias.OnLocationChange(ReferenceAlias source, Location akOldLoc, 
   Trace("OnLocationChange", False)
   if PlayerShip.GetShipReference().IsInSpace()
     ResetTimer(5.0, 25.0)
+    ; 1.2.2: a stolen contract ship's first trip to space brings UC security ships (once).
+    ParentQuest.SpawnSecurityShips(PlayerShip.GetShipReference())
 
     if ContractMission.ContractShip != None
       ContractMission.ContractShip.Disable(True)

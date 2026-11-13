@@ -345,6 +345,65 @@ if (!mod.GameplayOptions.Any(o => o.EditorID == "Astroneer_Option_Debug"))
     }
 }
 
+// ---- 1.2.2 (2026-11-12) -------------------------------------------------------------------------
+// Test 2026-11-12: (1) the intro how-to was a Debug.MessageBox, which doesn't wait, so the board quest's "=" prompt ran
+// out behind it; a MESG with Message.Show waits for OK. (2) A finished contract ship could be flown off: the hand-in
+// objective says it's theft, a Leave / Take it box appears on boarding or at the pilot seat, and Take it is a UC crime
+// (CrimeFactionUC bounty, UC guard ships). New records copy the shape of vanilla MissionBoardAcceptMessage
+// (a message box with a title and buttons); no vanilla record is edited.
+using (var sf = StarfieldMod.CreateFromBinaryOverlay(Path.Combine(dataFolder, "Starfield.esm"), StarfieldRelease.Starfield))
+{
+    var template = sf.Messages.SingleOrDefault(m => m.EditorID == "MissionBoardAcceptMessage");
+    var crimeUC = sf.Factions.SingleOrDefault(f => f.EditorID == "CrimeFactionUC");
+    var guardShipKey = FormKey.Factory("05BD8C:Starfield.esm"); // LvlShip_GuardShip_UC, SQ_GuardShips' UC reinforcement
+    var guardShip = sf.EnumerateMajorRecords().SingleOrDefault(r => r.FormKey == guardShipKey);
+    if (template == null || crimeUC == null || guardShip?.EditorID != "LvlShip_GuardShip_UC")
+    {
+        Console.Error.WriteLine("Starfield.esm: MissionBoardAcceptMessage, CrimeFactionUC or LvlShip_GuardShip_UC (05BD8C) not found");
+        return 1;
+    }
+
+    Message NewMessage(string editorId, string title, string text, params string[] buttons)
+    {
+        var existing = mod.Messages.SingleOrDefault(m => m.EditorID == editorId);
+        if (existing != null) return existing;
+        var msg = (Message)template.Duplicate(mod.GetNextFormKey());
+        msg.EditorID = editorId;
+        msg.FormVersion = CkFormVersion;
+        msg.Name = title;
+        msg.Description = text;
+        msg.MenuButtons.Clear();
+        foreach (var b in buttons) msg.MenuButtons.Add(new MessageButton { Text = b });
+        mod.Messages.Add(msg);
+        changes.Add($"added MESG {editorId} {msg.FormKey.ID:X6} ({(buttons.Length == 0 ? "OK" : string.Join(" / ", buttons))})");
+        return msg;
+    }
+    var howTo = NewMessage("Astroneer_IntroHowTo", "Ship Contracts",
+        "Pick a ship-building contract from any mission board, then come back and talk to Aria to start building.");
+    var theft = NewMessage("Astroneer_TheftWarning", "Contract Ship",
+        "This ship belongs to Aria's client. Take it anyway and it's theft.", "Leave", "Take it");
+
+    var handIn = contractQuest.Objectives.Single(o => o.Index == 100);
+    const string handInText = "Hand the ship to Aria. Flying off in it is theft.";
+    if (handIn.DisplayText?.String != handInText)
+    {
+        changes.Add($"ShipContractMission objective 100: \"{handIn.DisplayText?.String}\" -> \"{handInText}\"");
+        handIn.DisplayText = handInText;
+    }
+
+    foreach (var (name, target) in new[] {
+        ("IntroHowToMessage", howTo.FormKey), ("TheftWarningMessage", theft.FormKey),
+        ("CrimeFactionUC", crimeUC.FormKey), ("SecurityShipBase", guardShipKey) })
+    {
+        if (parentScript.Properties.Any(p => p.Name == name)) continue;
+        parentScript.Properties.Add(new ScriptObjectProperty
+        {
+            Name = name, Flags = ScriptProperty.Flag.Edited, Object = new FormLink<IStarfieldMajorRecordGetter>(target),
+        });
+        changes.Add($"set ParentQuest script property {name} = {target}");
+    }
+}
+
 // BlueprintShips-Starfield.esm was a master, but nothing in the plugin uses it (user request, 2026-10-30).
 var keepMasters = mod.ModHeader.MasterReferences.Select(m => m.Master)
     .Where(m => !m.FileName.String.StartsWith("BlueprintShips", StringComparison.OrdinalIgnoreCase)).ToArray();
