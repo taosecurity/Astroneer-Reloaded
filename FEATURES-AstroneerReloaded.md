@@ -1,6 +1,6 @@
 # Astroneer Reloaded
 
-Version: 1.2.2
+Version: 1.2.4
 Category: Ships
 Also fits: Gameplay
 Why: It's a ship-design career: contracts, research and Aria are all about building ships.
@@ -31,6 +31,7 @@ It's an update of [Astroneer](https://github.com/codegangsta/Astroneer) by codeg
 - After Aria's introduction, a quest marker points to the mission board next to the New Atlantis landing pad until you accept a contract.
 - A finished contract ship waits on its pad until you walk near it, then takes off a minute later, so you can watch it leave.
 - Flying off in a finished contract ship is theft: the objective says so, and boarding it or using its pilot seat asks Leave or Take it. Taking it means a United Colonies bounty and UC security ships.
+- Short on time? Bribe Aria for half the contract's credit reward, and she'll sign off the ship as it is. Or pay the full reward and keep the ship yourself, no questions asked.
 - Subtitle fixes, and the unused `BlueprintShips-Starfield.esm` master is removed.
 
 ### Install
@@ -70,11 +71,11 @@ None beyond the base game (`Starfield.esm`). No SFSE. Graf's Nova Galactic 1x1 h
 
 ## Tested game version
 
-Starfield 1.16.244 (Steam): versions up to 1.0.3 passed in game, and the 1.2.1 smoke test passed (2026-11-12). TBD: 1.2.2 not yet tested in game; fill in after the in-game test.
+Starfield 1.16.244 (Steam): versions up to 1.0.3 passed in game, and the 1.2.1 smoke test passed (2026-11-12). TBD: 1.2.4 not yet tested in game; fill in after the in-game test.
 
 ## Source code
 
-[github.com/taosecurity/Astroneer-Reloaded](https://github.com/taosecurity/Astroneer-Reloaded). TBD: the 1.1.0-1.2.2 changes are on branch `reloaded` and not pushed yet.
+[github.com/taosecurity/Astroneer-Reloaded](https://github.com/taosecurity/Astroneer-Reloaded). TBD: the 1.1.0-1.2.4 changes are on branch `reloaded` and not pushed yet.
 
 ## License
 

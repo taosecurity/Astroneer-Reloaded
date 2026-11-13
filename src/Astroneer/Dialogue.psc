@@ -68,6 +68,50 @@ Function CheckContractShip(ObjectReference speaker)
   endif
 EndFunction
 
+; 1.2.3: "[Bribe: N credits] Let's call this one finished, Aria." -> Aria: "You got it!" (her recorded line). The
+; dialogue condition already checked the stage and the player's credits; check again before taking them.
+Function BribeAria(ObjectReference speaker)
+  Astroneer:ShipContractMissionScript mission = GetMission()
+  if mission.ContractShip == None || mission.GetStage() != mission.DesignStage
+    Trace("BribeAria: no contract at the design stage; nothing paid")
+    return
+  endif
+  Int cost = mission.BribePrice()
+  Actor player = Game.GetPlayer()
+  MiscObject credits = Game.GetCredits()
+  if player.GetItemCount(credits) < cost
+    Trace("BribeAria: player has " + player.GetItemCount(credits) + " credits, price " + cost + "; nothing paid")
+    return
+  endif
+  player.RemoveItem(credits, cost, False, speaker)
+  Debug.Notification("Paid Aria " + cost + " credits. The contract is ready to hand in.")
+  Trace("BribeAria: paid " + cost + " credits; contract set to hand-in")
+  mission.HackCurrentContract()
+EndFunction
+
+; 1.2.4: "[Buy the ship: N credits] I'd like to keep this one, Aria." -> Aria: "Absolutely!" (her recorded line). N is the
+; full credit reward. The contract is closed (no reward, no failure) and the ship is the player's, unregistered, no crime.
+Function BuyContractShip(ObjectReference speaker)
+  Astroneer:ParentQuest pq = GetOwningQuest() as Astroneer:ParentQuest
+  Astroneer:ShipContractMissionScript mission = GetMission()
+  Int stage = mission.GetStage()
+  spaceshipreference ship = mission.ContractShip
+  if ship == None || stage < mission.DesignStage || stage > mission.TurnInStage
+    Trace("BuyContractShip: no contract ship to buy (stage " + stage + "); nothing paid")
+    return
+  endif
+  Int cost = mission.BuyoutPrice()
+  Actor player = Game.GetPlayer()
+  MiscObject credits = Game.GetCredits()
+  if player.GetItemCount(credits) < cost
+    Trace("BuyContractShip: player has " + player.GetItemCount(credits) + " credits, price " + cost + "; nothing paid")
+    return
+  endif
+  player.RemoveItem(credits, cost, False, speaker)
+  Trace("BuyContractShip: paid " + cost + " credits for " + ship)
+  pq.TakeShip(ship, True)
+EndFunction
+
 Function CompleteDialogueReflect(ObjectReference speaker)
   Astroneer:ParentQuest pq = GetOwningQuest() as Astroneer:ParentQuest
   pq.DialogueReflectComplete = 1

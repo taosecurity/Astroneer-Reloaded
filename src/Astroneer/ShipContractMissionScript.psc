@@ -178,6 +178,7 @@ Function StageDesign()
   Trace("StageDesign")
 
   Self.ContractShip = AstroneerParent.AddContractShip(Mission)
+  AstroneerParent.SetContractPrices(BribePrice(), BuyoutPrice())
 
   Actor player = Game.GetPlayer()
   Self.RegisterForRemoteEvent(player, "OnPlayerModifiedShip")
@@ -510,8 +511,36 @@ Function ShowRequirements()
   Trace(summary, False) ; already on screen
 EndFunction
 
+; 1.2.3: half the contract's credit reward (Aria's bribe price).
+Int Function BribePrice()
+  return Mission.RewardCredits / 2
+EndFunction
+
+; 1.2.4: the full credit reward (buy the contract ship from Aria).
+Int Function BuyoutPrice()
+  return Mission.RewardCredits
+EndFunction
+
+; 1.2.4: the ship was bought. The contract ends with no reward and no failure: StageFailed's cleanup, but the ship
+; stays with the player (ParentQuest.TakeShip) instead of being sent off.
+Function CloseBoughtContract()
+  Trace("CloseBoughtContract: " + ContractShip + " bought; contract closed with no reward")
+  Actor player = Game.GetPlayer()
+  Self.UnRegisterForRemoteEvent(player, "OnPlayerModifiedShip")
+  Self.UnregisterForMenuOpenCloseEvent("SpaceshipEditorMenu")
+  (Self.GetAlias(20) as ReferenceAlias).Clear()
+  (Self.GetAlias(21) as LocationAlias).Clear()
+  (Self.GetAlias(22) as ReferenceAlias).Clear()
+  Self.ContractShip = None
+  HackContract = False
+  ResetGlobals()
+  Self.Stop()
+  Self.Reset()
+EndFunction
+
 Function EvaluateShip()
   UpdateObjectiveValues()
+  AstroneerParent.SetContractPrices(BribePrice(), BuyoutPrice()) ; also covers saves made mid-contract before 1.2.3
 
   if AllShipObjectivesComplete()
     Trace("All ship objectives complete; turn-in stage")

@@ -177,30 +177,41 @@ foreach (var info in acceptTopic.Responses)
 // "What do you think of this ship?" during the design stage: Aria checks the contract ship right away
 // (Astroneer:Dialogue.CheckContractShip) and the hub menu comes back, so a finished ship can be handed in
 // without leaving the conversation.
+// Hub-topic helpers (1.0.3; moved out of the block below unchanged in 1.2.3, which reuses them).
+DialogTopic CopyTopic(uint id, string editorId)
+{
+    var source = parentQuest.DialogTopics.Single(t => t.FormKey.ID == Id(id));
+    var topic = new DialogTopic(mod.GetNextFormKey(), StarfieldRelease.Starfield)
+    {
+        EditorID = editorId, Quest = parentQuest.ToNullableLink<IQuestGetter>(), Name = source.Name?.String,
+        Category = source.Category, Subtype = source.Subtype, SubtypeName = source.SubtypeName, Priority = source.Priority,
+    };
+    parentQuest.DialogTopics.Add(topic);
+    return topic;
+}
+// wemFile 0 = no recording; 1.2.3 passes an existing recording's number to reuse it (voice files are named by WEMFile).
+DialogResponses CopyInfo(uint id, DialogTopic topic, string editorId, string text, uint wemFile = 0)
+{
+    var info = (DialogResponses)InfoById(id).Duplicate(mod.GetNextFormKey());
+    info.EditorID = editorId;
+    info.Responses.RemoveRange(1, info.Responses.Count - 1);
+    info.Responses[0].ResponseText = text;
+    info.Responses[0].WEMFile = wemFile;
+    topic.Responses.Add(info);
+    (topic.TopicInfoList ??= new()).Add(info.ToLink<IDialogResponsesGetter>());
+    return info;
+}
+void AddToHub(DialogTopic ask, DialogTopic answer)
+{
+    var hub = parentQuest.Scenes.Single(sc => sc.EditorID == "MAIN_topics").Actions.OfType<PlayerDialogueSceneAction>().First();
+    hub.DialogueList.Add(new PlayerDialogueSceneActionItem
+    {
+        PlayerChoice = ask.ToNullableLink<IDialogTopicGetter>(),
+        NpcResponse = answer.ToNullableLink<IDialogTopicGetter>(),
+    });
+}
 if (!parentQuest.DialogTopics.Any(t => t.EditorID == "MAIN_PlayerCheckContractShip"))
 {
-    DialogTopic CopyTopic(uint id, string editorId)
-    {
-        var source = parentQuest.DialogTopics.Single(t => t.FormKey.ID == Id(id));
-        var topic = new DialogTopic(mod.GetNextFormKey(), StarfieldRelease.Starfield)
-        {
-            EditorID = editorId, Quest = parentQuest.ToNullableLink<IQuestGetter>(), Name = source.Name?.String,
-            Category = source.Category, Subtype = source.Subtype, SubtypeName = source.SubtypeName, Priority = source.Priority,
-        };
-        parentQuest.DialogTopics.Add(topic);
-        return topic;
-    }
-    DialogResponses CopyInfo(uint id, DialogTopic topic, string editorId, string text)
-    {
-        var info = (DialogResponses)InfoById(id).Duplicate(mod.GetNextFormKey());
-        info.EditorID = editorId;
-        info.Responses.RemoveRange(1, info.Responses.Count - 1);
-        info.Responses[0].ResponseText = text;
-        info.Responses[0].WEMFile = 0; // no recording for these lines
-        topic.Responses.Add(info);
-        (topic.TopicInfoList ??= new()).Add(info.ToLink<IDialogResponsesGetter>());
-        return info;
-    }
     var ask = CopyTopic(0x001207, "MAIN_PlayerCheckContractShip");
     CopyInfo(0x001208, ask, "MAIN_PlayerCheckContractShip01", "What do you think of this ship?"); // keeps the design-stage condition
     var answer = CopyTopic(0x00120B, "MAIN_AriaCheckContractShipResponse");
@@ -402,6 +413,129 @@ using (var sf = StarfieldMod.CreateFromBinaryOverlay(Path.Combine(dataFolder, "S
         });
         changes.Add($"set ParentQuest script property {name} = {target}");
     }
+}
+
+// ---- 1.2.3 (2026-11-12) -------------------------------------------------------------------------
+// Bribe Aria (user request 2026-11-12): at the design stage, while the player carries the price (half the contract's
+// credit reward, kept in GLOB Astroneer_BribeCost by the script), "[Bribe: N credits] ..." in her hub; she answers
+// with her RECORDED "You got it!" (WEMFile of MAIN_AriaModifyContractShipResponse02 reused, user OK 2026-11-12) and
+// Astroneer:Dialogue.BribeAria takes the credits and sets the contract to hand-in.
+if (!parentQuest.DialogTopics.Any(t => t.EditorID == "MAIN_PlayerBribeAria"))
+{
+    var gotIt = parentQuest.DialogTopics.Single(t => t.EditorID == "MAIN_AriaModifyContractShipResponse")
+        .Responses.SingleOrDefault(i => i.Responses.FirstOrDefault()?.ResponseText?.String == "You got it!");
+    var gotItWem = gotIt?.Responses[0].WEMFile ?? 0;
+    if (gotItWem == 0)
+    {
+        Console.Error.WriteLine("Aria's recorded \"You got it!\" (MAIN_AriaModifyContractShipResponse) not found");
+        return 1;
+    }
+    var credits = FormKey.Factory("00000F:Starfield.esm");   // Credits (MISC)
+    var playerRef = FormKey.Factory("000014:Starfield.esm"); // PlayerRef
+
+    // The price global: a copy of one of the plugin's own globals, value 0 (the script sets it).
+    var priceGlobal = (Global)mod.Globals.Single(g => g.EditorID == "ObjectiveValue_01").Duplicate(mod.GetNextFormKey());
+    priceGlobal.EditorID = "Astroneer_BribeCost";
+    mod.Globals.Add(priceGlobal);
+    priceGlobal.Data = 0;
+    parentQuest.TextDisplayGlobals.Add(priceGlobal.ToLink<IGlobalGetter>());
+    var hasCredits = new GetItemCountConditionData
+    {
+        RunOnType = Condition.RunOnType.Reference,
+        Reference = new FormLink<IStarfieldMajorRecordGetter>(playerRef),
+    };
+    hasCredits.FirstParameter.Link.SetTo(credits);
+
+    var ask = CopyTopic(0x001207, "MAIN_PlayerBribeAria");
+    var askInfo = CopyInfo(0x001208, ask, "MAIN_PlayerBribeAria01",
+        "[Bribe: <Global=Astroneer_BribeCost> credits] Let's call this one finished, Aria."); // keeps the design-stage condition
+    askInfo.Conditions.Add(new ConditionGlobal
+    {
+        CompareOperator = CompareOperator.GreaterThanOrEqualTo,
+        ComparisonValue = priceGlobal.ToLink<IGlobalGetter>(),
+        Data = hasCredits,
+    });
+    var answer = CopyTopic(0x00120B, "MAIN_AriaBribeResponse");
+    var reply = CopyInfo(0x00120C, answer, "MAIN_AriaBribeResponse01", "You got it!", gotItWem); // keeps the loop back to the hub
+    var frags = reply.VirtualMachineAdapter?.ScriptFragments;
+    foreach (var fragment in new[] { frags?.OnBegin, frags?.OnEnd })
+        if (fragment != null && fragment.FragmentName == "ModifyContractShip") fragment.FragmentName = "BribeAria";
+    if (frags?.OnBegin?.FragmentName != "BribeAria" && frags?.OnEnd?.FragmentName != "BribeAria")
+    {
+        Console.Error.WriteLine("bribe reply: no ModifyContractShip fragment to rename");
+        return 1;
+    }
+    AddToHub(ask, answer);
+    parentScript.Properties.Add(new ScriptObjectProperty
+    {
+        Name = "BribeCost", Flags = ScriptProperty.Flag.Edited, Object = new FormLink<IStarfieldMajorRecordGetter>(priceGlobal.FormKey),
+    });
+    changes.Add($"added GLOB Astroneer_BribeCost {priceGlobal.FormKey.ID:X6} (ParentQuest text display global, script property BribeCost)");
+    changes.Add($"added \"[Bribe: N credits]\" to Aria's hub (design stage, player has N credits); reply \"You got it!\" reuses WEM {gotItWem}");
+}
+
+// ---- 1.2.4 (2026-11-12) -------------------------------------------------------------------------
+// Buy the contract ship (user request 2026-11-12): "[Buy the ship: N credits] ..." while the contract ship exists and isn't
+// handed in (stage 20-30) and the player carries N (the full credit reward, GLOB Astroneer_BuyoutCost). Aria answers
+// with her RECORDED "Absolutely!" (WEMFile of MAIN_AriaModifyContractShipResponse03, user OK 2026-11-12) and
+// Astroneer:Dialogue.BuyContractShip closes the contract and gives the player the ship, unregistered, with no crime.
+if (!parentQuest.DialogTopics.Any(t => t.EditorID == "MAIN_PlayerBuyContractShip"))
+{
+    var absolutely = parentQuest.DialogTopics.Single(t => t.EditorID == "MAIN_AriaModifyContractShipResponse")
+        .Responses.SingleOrDefault(i => i.Responses.FirstOrDefault()?.ResponseText?.String == "Absolutely!");
+    var absolutelyWem = absolutely?.Responses[0].WEMFile ?? 0;
+    var bribeGlobal = mod.Globals.SingleOrDefault(g => g.EditorID == "Astroneer_BribeCost");
+    if (absolutelyWem == 0 || bribeGlobal == null)
+    {
+        Console.Error.WriteLine("Aria's recorded \"Absolutely!\" or GLOB Astroneer_BribeCost (step 1.2.3) not found");
+        return 1;
+    }
+    var buyGlobal = (Global)bribeGlobal.Duplicate(mod.GetNextFormKey());
+    buyGlobal.EditorID = "Astroneer_BuyoutCost";
+    buyGlobal.Data = 0;
+    mod.Globals.Add(buyGlobal);
+    parentQuest.TextDisplayGlobals.Add(buyGlobal.ToLink<IGlobalGetter>());
+
+    var ask = CopyTopic(0x001207, "MAIN_PlayerBuyContractShip");
+    var askInfo = CopyInfo(0x001208, ask, "MAIN_PlayerBuyContractShip01",
+        "[Buy the ship: <Global=Astroneer_BuyoutCost> credits] I'd like to keep this one, Aria.");
+    // The copied GetStage == 20 becomes 20 <= stage <= 30 (design or hand-in).
+    var stage = (ConditionFloat)askInfo.Conditions.Single(c => c.Data is GetStageConditionData);
+    stage.CompareOperator = CompareOperator.GreaterThanOrEqualTo;
+    var upTo = (ConditionFloat)stage.DeepCopy();
+    upTo.CompareOperator = CompareOperator.LessThanOrEqualTo;
+    upTo.ComparisonValue = 30;
+    askInfo.Conditions.Add(upTo);
+    var hasCredits = new GetItemCountConditionData
+    {
+        RunOnType = Condition.RunOnType.Reference,
+        Reference = new FormLink<IStarfieldMajorRecordGetter>(FormKey.Factory("000014:Starfield.esm")), // PlayerRef
+    };
+    hasCredits.FirstParameter.Link.SetTo(FormKey.Factory("00000F:Starfield.esm")); // Credits
+    askInfo.Conditions.Add(new ConditionGlobal
+    {
+        CompareOperator = CompareOperator.GreaterThanOrEqualTo,
+        ComparisonValue = buyGlobal.ToLink<IGlobalGetter>(),
+        Data = hasCredits,
+    });
+
+    var answer = CopyTopic(0x00120B, "MAIN_AriaBuyContractShipResponse");
+    var reply = CopyInfo(0x00120C, answer, "MAIN_AriaBuyContractShipResponse01", "Absolutely!", absolutelyWem);
+    var frags = reply.VirtualMachineAdapter?.ScriptFragments;
+    foreach (var fragment in new[] { frags?.OnBegin, frags?.OnEnd })
+        if (fragment != null && fragment.FragmentName == "ModifyContractShip") fragment.FragmentName = "BuyContractShip";
+    if (frags?.OnBegin?.FragmentName != "BuyContractShip" && frags?.OnEnd?.FragmentName != "BuyContractShip")
+    {
+        Console.Error.WriteLine("buy reply: no ModifyContractShip fragment to rename");
+        return 1;
+    }
+    AddToHub(ask, answer);
+    parentScript.Properties.Add(new ScriptObjectProperty
+    {
+        Name = "BuyoutCost", Flags = ScriptProperty.Flag.Edited, Object = new FormLink<IStarfieldMajorRecordGetter>(buyGlobal.FormKey),
+    });
+    changes.Add($"added GLOB Astroneer_BuyoutCost {buyGlobal.FormKey.ID:X6} (ParentQuest text display global, script property BuyoutCost)");
+    changes.Add($"added \"[Buy the ship: N credits]\" to Aria's hub (stage 20-30, player has N credits); reply \"Absolutely!\" reuses WEM {absolutelyWem}");
 }
 
 // BlueprintShips-Starfield.esm was a master, but nothing in the plugin uses it (user request, 2026-10-30).

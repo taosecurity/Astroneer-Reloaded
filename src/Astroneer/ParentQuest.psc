@@ -115,6 +115,32 @@ Group Theft
   Int Property SecurityShipCount = 2 Auto Const
 EndGroup
 
+; 1.2.3: bribing Aria at the design stage costs half the contract's credit reward. The price lives in a global so
+; Aria's hub line can show it ("[Bribe: <Global=Astroneer_BribeCost> credits]") and its condition can check it.
+Group Bribe
+  GlobalVariable Property BribeCost Auto Const
+  {Astroneer_BribeCost, a text display global of ParentQuest.}
+  GlobalVariable Property BuyoutCost Auto Const
+  {1.2.4: Astroneer_BuyoutCost (the full credit reward: buy the contract ship), a text display global of ParentQuest.}
+EndGroup
+
+; Called by ShipContractMissionScript at the design stage and on every ship check.
+Function SetContractPrices(Int aiBribe, Int aiBuyout)
+  SetPrice(BribeCost, aiBribe, "Bribe")
+  SetPrice(BuyoutCost, aiBuyout, "Buy-out")
+EndFunction
+
+Function SetPrice(GlobalVariable akGlobal, Int aiCredits, String asWhat)
+  if akGlobal == None
+    return
+  endif
+  if akGlobal.GetValueInt() != aiCredits
+    akGlobal.SetValue(aiCredits as Float)
+    Trace(asWhat + " price set to " + aiCredits + " credits", False)
+  endif
+  UpdateCurrentInstanceGlobal(akGlobal)
+EndFunction
+
 ; Pilot seats of finished contract ships, kept blocked (with the prompt shown) until the ship takes off.
 spaceshipreference[] GuardedShips = None
 ObjectReference[] GuardedSeats = None
@@ -644,6 +670,12 @@ EndFunction
 ; Take it: the ship becomes the player's, unregistered like a vanilla stolen ship, with a UC bounty; UC security ships
 ; come the first time the player reaches space in it. Before the hand-in the contract fails (no reward).
 Function StealShip(spaceshipreference ship)
+  TakeShip(ship, False)
+EndFunction
+
+; 1.2.4: abPaid = bought from Aria for the full reward (Dialogue.BuyContractShip): the contract is closed with no reward and
+; no failure, and there's no crime. StolenShips holds stolen and bought ships alike (the theft guard skips both).
+Function TakeShip(spaceshipreference ship, Bool abPaid)
   if ship == None || IsStolen(ship)
     return
   endif
@@ -655,11 +687,16 @@ Function StealShip(spaceshipreference ship)
   Astroneer:ShipContractMissionScript mission = ContractMission as Astroneer:ShipContractMissionScript
 
   if mission != None && mission.ContractShip == ship
-    Trace("Ship stolen before the hand-in: " + ship + "; contract failed")
-    ; StageFailed sees IsStolen and leaves the ship with the player instead of sending it off.
-    mission.MissionFailed()
-    mission.Stop()
-    mission.Reset()
+    if abPaid
+      Trace("Ship bought before the hand-in: " + ship + "; contract closed")
+      mission.CloseBoughtContract()
+    else
+      Trace("Ship stolen before the hand-in: " + ship + "; contract failed")
+      ; StageFailed sees IsStolen and leaves the ship with the player instead of sending it off.
+      mission.MissionFailed()
+      mission.Stop()
+      mission.Reset()
+    endif
     ship.SetLinkedRef(None, PlayerShipQuest.LandingMarkerKeyword, False)
     ResetLandingMarker()
     ResetMissionBoard()
@@ -682,6 +719,11 @@ Function StealShip(spaceshipreference ship)
   ship.SetValue(SpaceshipRegistration, 0.0)
   UnguardShip(ship)
 
+  if abPaid
+    Debug.Notification("You bought the ship. Register it with a ship technician.")
+    Trace("Bought ship " + ship + ": unregistered, no crime")
+    return
+  endif
   if CrimeFactionUC != None
     CrimeFactionUC.ModCrimeGold(TheftBounty, False)
   endif
