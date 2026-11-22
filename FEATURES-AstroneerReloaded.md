@@ -3,11 +3,11 @@
 Version: 1.2.4
 Category: Ships
 Also fits: Gameplay
-Why: It's a ship-design career: contracts, research and Aria are all about building ships.
+Why: It's a ship-design career, because contracts, research and Aria are all about building ships.
 
 ## Short description
 
-Become a freelance starship designer. Take ship contracts from the mission board, design Explorers, Fighters, Haulers, Luxury ships and Interceptors with Aria Collins of Atlas Astronautics, earn salvage for 25+ research projects, and meet your creations in space. An update of codegangsta's Astroneer for current Starfield.
+Become a freelance starship designer. Take ship contracts from the mission board, design Explorers, Fighters, Haulers, Luxury ships and Interceptors with Aria Collins of Atlas Astronautics, earn salvage for 25+ research projects, and meet your creations in space. This is an update of codegangsta's Astroneer for current Starfield.
 
 ## Full description
 
@@ -17,10 +17,10 @@ It's an update of [Astroneer](https://github.com/codegangsta/Astroneer) by codeg
 
 ### Features
 
-- **Ship contracts:** a variety of contracts from the mission board, each for a type of vessel (Explorers, Fighters, Haulers, Luxury ships and Interceptors), each with its own requirements.
-- **Meet Aria Collins:** your guide and collaborator from Atlas Astronautics, a witty, hands-on ship designer who works with you on every project.
+- **Ship contracts:** the mission board offers a variety of contracts, each for a type of vessel (Explorers, Fighters, Haulers, Luxury ships and Interceptors) and each with its own requirements.
+- **Meet Aria Collins:** Aria, your guide and collaborator from Atlas Astronautics, is a witty, hands-on ship designer who works with you on every project.
 - **Progression:** contracts earn XP, Credits and Salvage. Use salvage on over 25 research projects for global upgrades, new ship parts or discounts through Aria.
-- **Space encounters:** meet your creations out in space. Hail them, steal them, or try a little piracy.
+- **Space encounters:** you can meet your creations out in space. Hail them, steal them, or try a little piracy.
 
 ### What's new in Reloaded
 
@@ -30,9 +30,9 @@ It's an update of [Astroneer](https://github.com/codegangsta/Astroneer) by codeg
 - The contract updates as soon as you close the ship builder, and "What do you think of this ship?" checks it right away.
 - After Aria's introduction, a quest marker points to the mission board next to the New Atlantis landing pad until you accept a contract.
 - A finished contract ship waits on its pad until you walk near it, then takes off a minute later, so you can watch it leave.
-- Flying off in a finished contract ship is theft: the objective says so, and boarding it or using its pilot seat asks Leave or Take it. Taking it means a United Colonies bounty and UC security ships.
-- Short on time? Bribe Aria for half the contract's credit reward, and she'll sign off the ship as it is. Or pay the full reward and keep the ship yourself, no questions asked.
-- Subtitle fixes, and the unused `BlueprintShips-Starfield.esm` master is removed.
+- Flying off in a finished contract ship is theft. The objective says so, and boarding it or using its pilot seat asks Leave or Take it. Taking it means a United Colonies bounty and UC security ships.
+- If you're short on time, you can bribe Aria for half the contract's credit reward, and she'll sign off the ship as it is. Or you can pay the full reward and keep the ship yourself, no questions asked.
+- Subtitles are fixed, and the unused `BlueprintShips-Starfield.esm` master is removed.
 
 ### Install
 
@@ -40,7 +40,7 @@ Install the download with Vortex or Mod Organizer 2 and enable `Astroneer Reload
 
 ### Adding to or removing from a save
 
-- **Adding:** safe in a game in progress. Contracts appear on mission boards once it's installed.
+- **Adding:** you can add it to a game in progress. Contracts appear on mission boards once it's installed.
 - **Removing:** finish or abandon any open ship contract first, then save and remove it. Aria and her contracts disappear; ships you built stay yours.
 - **Upgrading from codegangsta's Astroneer or Astroneer Reloaded 1.0.6 or earlier:** start a new game. Since 1.1.0 the plugin is light, so its record IDs changed.
 
@@ -67,25 +67,25 @@ To see the same lines on screen while you play, turn on **Settings > Gameplay Op
 
 ## Requirements
 
-None beyond the base game (`Starfield.esm`). No SFSE. Graf's Nova Galactic 1x1 habs are optional.
+The mod needs only the base game (`Starfield.esm`). It doesn't need SFSE. Graf's Nova Galactic 1x1 habs are optional.
 
 ## Tested game version
 
-Starfield 1.16.244 (Steam): versions up to 1.0.3 passed in game, and the 1.2.1 smoke test passed (2026-11-12). TBD: 1.2.4 not yet tested in game; fill in after the in-game test.
+It was tested on Starfield 1.16.244 (Steam). Versions up to 1.0.3 passed in game, and the 1.2.1 smoke test passed (2026-11-12). TBD: 1.2.4 hasn't been tested in game yet, so fill this in after the in-game test.
 
 ## Source code
 
-[github.com/taosecurity/Astroneer-Reloaded](https://github.com/taosecurity/Astroneer-Reloaded). TBD: the 1.1.0-1.2.4 changes are on branch `reloaded` and not pushed yet.
+The source is at [github.com/taosecurity/Astroneer-Reloaded](https://github.com/taosecurity/Astroneer-Reloaded). TBD: the 1.1.0-1.2.4 changes are on branch `reloaded` and aren't pushed yet.
 
 ## License
 
-[Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/), like the original (`LICENSE-AstroneerReloaded.md` in the zip). It's free and noncommercial: no paywalls, paid downloads or paid early access. Astroneer Reloaded is an unofficial update, not affiliated with or endorsed by codegangsta or the original Astroneer team.
+The mod uses the [Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/) license, like the original (`LICENSE-AstroneerReloaded.md` in the zip). It's free and noncommercial, so there are no paywalls, paid downloads or paid early access. Astroneer Reloaded is an unofficial update, not affiliated with or endorsed by codegangsta or the original Astroneer team.
 
 ## Credits and thank yous
 
-- **codegangsta** (Jeremy Saenz), for the original [Astroneer](https://github.com/codegangsta/Astroneer): game design, scripting and narrative.
-- **Elisabeth Saenz**, the voice of Aria and narrative contributor.
-- **Graf**, for Nova Galactic 1x1 habs, supported without a patch.
-- **[Mutagen](https://github.com/Mutagen-Modding/Mutagen)** (the Mutagen team), used to fix up the plugin.
-- **Bethesda Game Studios** for [Starfield](https://bethesda.net/en/game/starfield) and the [Creation Kit](https://store.steampowered.com/app/2722710/Starfield_Creation_Kit/)'s Papyrus compiler.
-- **[Claude](https://www.anthropic.com/claude)** (Anthropic's AI model, Claude Opus 5.5, in [Claude Code](https://claude.com/claude-code)), which helped program and test the mod.
+- **codegangsta** (Jeremy Saenz) made the original [Astroneer](https://github.com/codegangsta/Astroneer), including its game design, scripting and narrative.
+- **Elisabeth Saenz** is the voice of Aria and contributed to the narrative.
+- **Graf** made Nova Galactic 1x1 habs, which are supported without a patch.
+- The Mutagen team's **[Mutagen](https://github.com/Mutagen-Modding/Mutagen)** was used to fix up the plugin.
+- **Bethesda Game Studios** made [Starfield](https://bethesda.net/en/game/starfield) and the [Creation Kit](https://store.steampowered.com/app/2722710/Starfield_Creation_Kit/), whose Papyrus compiler built the scripts.
+- **[Claude](https://www.anthropic.com/claude)** (Anthropic's AI model, Claude Opus 5.5, in [Claude Code](https://claude.com/claude-code)) helped program and test the mod.
