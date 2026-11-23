@@ -43,11 +43,11 @@ Astroneer Reloaded is a modified version of [Astroneer](https://github.com/codeg
 - Script log lines go to the Papyrus log and start with the script's name, for example `[Astroneer:ParentQuest ...]` (enable Papyrus logging in `StarfieldCustom.ini`). Since 1.2.0, **Settings > Gameplay Options > Astroneer Reloaded > Show Debug Messages** (off by default) also shows them on screen; frequent lines (menu events, timers, per-objective updates) stay in the log only.
 - Three scripts the plugin never used are no longer shipped (`DebugScene`, `DebugPerk` and `Intercom`; their source is still on branch `main`).
 - Scripts and Aria's voice ship in one archive, `Astroneer Reloaded - Main.ba2`.
-- The original's Makefile (a remote build over SSH with Caprica) is replaced by `build.ps1`.
+- The original's Makefile (a remote build over SSH with Caprica) is replaced by `build.sh`, which runs [sf-mod-build](https://github.com/taosecurity/sf-mod-build).
 
 ## Building from source
 
-With the Starfield Creation Kit installed from Steam, run `.\build.ps1` in PowerShell 7. It compiles `src\` with the Creation Kit's Papyrus compiler, packs the scripts and voice files with Archive2, and writes the release zip to `out\`. If Starfield isn't in the default Steam folder, pass `-GameDir <Starfield folder>`.
+With the Starfield Creation Kit installed from Steam and [sf-mod-build](https://github.com/taosecurity/sf-mod-build) 0.4.0 or later, run `./build.sh` in Git Bash. It compiles `src\` with the Creation Kit's Papyrus compiler, packs the scripts and voice files with Archive2, and writes the release zip to `out\` (the project file is `sfmod.json`). If sf-mod-build isn't on your PATH, set `SF_MOD_BUILD` to its program. If Starfield isn't in the default Steam folder, set `GAME_DIR` to the Starfield folder.
 
 ## Installation
 
