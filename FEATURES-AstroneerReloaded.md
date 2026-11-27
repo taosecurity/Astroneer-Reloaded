@@ -1,6 +1,6 @@
 # Astroneer Reloaded
 
-Version: 1.2.5
+Version: 1.2.6
 Category: Ships
 Also fits: Gameplay
 Why: It's a ship-design career, because contracts, research and Aria are all about building ships.
@@ -76,11 +76,11 @@ The mod needs only the base game (`Starfield.esm`). It doesn't need SFSE. Graf's
 
 ## Tested game version
 
-It was tested on Starfield 1.16.244 (Steam). Versions up to 1.0.3 passed in game, and the 1.2.1 smoke test passed (2026-11-12). TBD: 1.2.5 hasn't been tested in game yet, so fill this in after the in-game test.
+It was tested on Starfield 1.16.244 (Steam). Versions up to 1.0.3 passed in game, and the 1.2.1 smoke test passed (2026-11-12). TBD: 1.2.6 hasn't been tested in game yet, so fill this in after the in-game test.
 
 ## Source code
 
-The source is at [github.com/taosecurity/Astroneer-Reloaded](https://github.com/taosecurity/Astroneer-Reloaded). TBD: the 1.1.0-1.2.5 changes are on branch `reloaded` and aren't pushed yet.
+The source is at [github.com/taosecurity/Astroneer-Reloaded](https://github.com/taosecurity/Astroneer-Reloaded). TBD: the 1.1.0-1.2.6 changes are on branch `reloaded` and aren't pushed yet.
 
 ## License
 

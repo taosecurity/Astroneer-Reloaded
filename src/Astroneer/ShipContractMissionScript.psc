@@ -64,7 +64,8 @@ Bool Property HackContract = False Auto
 Int Property ReadyForTurnIn = 0 Auto Conditional
 
 ; 1.2.5 (A1, user decision 2026-11-27): a bribed contract pays its salvage and XP, but the client pays no credits.
-Bool Property Bribed = False Auto
+; 1.2.6: Conditional, so Aria's closing lines that say credits were sent check ::Bribed_var == 0.
+Bool Property Bribed = False Auto Conditional
 
 ; 1.2.5 (B2): the contract ship has been shown on the pad (EnableShip), so it's shown again after a trip to space.
 Bool Property ShipShown = False Auto

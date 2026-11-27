@@ -770,6 +770,70 @@ if (!parentQuest.DialogTopics.Any(t => t.EditorID == "MAIN_PlayerBuyContractShip
     }
 }
 
+// ---- 1.2.6 (2026-11-27, user decision) ----------------------------------------------------------
+{
+    var vmTemplate = parentQuest.DialogTopics.Single(t => t.EditorID == "19b_PlayerInquiry").Responses.Single()
+        .Conditions.OfType<ConditionFloat>().Single(c => c.Data is GetVMQuestVariableConditionData);
+    ConditionFloat ContractVar(string name, float value)
+    {
+        var c = (ConditionFloat)vmTemplate.DeepCopy();
+        var d = (GetVMQuestVariableConditionData)c.Data;
+        d.FirstParameter.Link.SetTo(contractQuest.FormKey);
+        d.SecondParameter = name;
+        c.CompareOperator = CompareOperator.EqualTo;
+        c.ComparisonValue = value;
+        return c;
+    }
+    bool HasVar(DialogResponses info, string name) =>
+        info.Conditions.Any(c => c.Data is GetVMQuestVariableConditionData d && d.SecondParameter == name);
+
+    // A bribed contract pays no credits (1.2.5, A1), so Aria's closing lines that say credits or payment were sent don't
+    // play after a bribe (ShipContractMissionScript.Bribed). "Reward sent, mission accomplished." stays for every hand-in:
+    // the salvage and XP are still sent, and it carries the same CompleteContract fragment, so a bribed hand-in still ends.
+    const string bribedVar = "::Bribed_var";
+    const string alwaysLine = "Reward sent, mission accomplished. You did great, Cap.";
+    var closing = parentQuest.DialogTopics.SelectMany(t => t.Responses).Where(i => i.EditorID?.StartsWith("04_AriaClosing") == true).ToList();
+    if (closing.Count != 10 || closing.Count(i => i.Responses[0].ResponseText?.String == alwaysLine) != 1)
+    {
+        Console.Error.WriteLine($"04_AriaClosing: expected 10 lines with one \"{alwaysLine}\"; found {closing.Count}");
+        return 1;
+    }
+    foreach (var info in closing.Where(i => i.Responses[0].ResponseText?.String != alwaysLine))
+    {
+        var text = info.Responses[0].ResponseText?.String ?? "";
+        if (!System.Text.RegularExpressions.Regex.IsMatch(text, "credit|payment", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+        {
+            Console.Error.WriteLine($"{info.EditorID} doesn't mention credits or payment: \"{text}\"; check before conditioning it");
+            return 1;
+        }
+        if (HasVar(info, bribedVar)) continue;
+        info.Conditions.Add(ContractVar(bribedVar, 0));
+        changes.Add($"INFO {info.EditorID}: only when the contract wasn't bribed ({bribedVar} == 0)");
+    }
+
+    // "I'm having trouble with this contract. Can we switch it up?" was stage 20 only, so it was hidden once a ship that
+    // had met every requirement broke one again (stage 30 stays set, 1.2.5 P3). Now: stage 20 to 30 while ReadyForTurnIn
+    // is 0, which at stage 20 is the same as before.
+    const string readyVar = "::ReadyForTurnIn_var";
+    foreach (var info in parentQuest.DialogTopics.Single(t => t.EditorID == "18_PlayerInquiry").Responses)
+    {
+        if (HasVar(info, readyVar)) continue;
+        var stage = (ConditionFloat)info.Conditions.Single(c => c.Data is GetStageConditionData);
+        if (stage.CompareOperator != CompareOperator.EqualTo || stage.ComparisonValue != 20)
+        {
+            Console.Error.WriteLine($"{info.EditorID}: expected GetStage == 20");
+            return 1;
+        }
+        stage.CompareOperator = CompareOperator.GreaterThanOrEqualTo;
+        var upTo = (ConditionFloat)stage.DeepCopy();
+        upTo.CompareOperator = CompareOperator.LessThanOrEqualTo;
+        upTo.ComparisonValue = 30;
+        info.Conditions.Add(upTo);
+        info.Conditions.Add(ContractVar(readyVar, 0));
+        changes.Add($"INFO {info.EditorID}: switching contracts shows at stage 20 to 30 while {readyVar} == 0");
+    }
+}
+
 // BlueprintShips-Starfield.esm was a master, but nothing in the plugin uses it (user request, 2026-10-30).
 var keepMasters = mod.ModHeader.MasterReferences.Select(m => m.Master)
     .Where(m => !m.FileName.String.StartsWith("BlueprintShips", StringComparison.OrdinalIgnoreCase)).ToArray();

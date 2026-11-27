@@ -48,6 +48,8 @@ Since 1.2.5 (the broken-parts audit of 2026-11-27) the tool also:
 - makes the hand-in lines also check `ShipContractMissionScript.ReadyForTurnIn`, and sets ShipContractMission's `MissionType` to 19 (it was 0, the Bounty type);
 - removes the two talks nothing could start (`11_Reflect`, `12_BadNews`, `12b_BadNews`, their topics and the inquiry topics), the test topic `AriaTestDialogue`, twelve unused ship names, `MissionTextDefault` and its list. It removes them first and then searches the plugin for any link to them; one link stops the tool before it writes.
 
+Since 1.2.6 Aria's nine closing lines that mention credits or payment need `ShipContractMissionScript.Bribed` to be 0 ("Reward sent, mission accomplished." stays for every hand-in), and "I'm having trouble with this contract" shows at stage 20 to 30 while `ReadyForTurnIn` is 0.
+
 Since 1.2.1 every dialogue line has its own EditorID. Upstream's generator reused the normal topics' prefix in the two "Reset" topics of scene 18, so `18_PlayerInquiry01` and `18_AriaResponse01` were each on two lines; the Reset copies are now `18_PlayerInquiryReset01` (0009DF) and `18_AriaResponseReset01` (0009E6). The tool stops if any EditorID is still used twice. Nothing looks these names up: scripts use FormIDs and voice files are named by WEMFile.
 
 Since 1.2.0 the tool also adds the mod's own Gameplay Options group, `Astroneer_Options` (000AF0), with the switch `Astroneer_Option_Debug` (000AEF, "Show Debug Messages", off). The IDs are fixed because `src/Astroneer.psc` (`Log`) finds the switch by ID; the tool stops if either ID is already taken.
