@@ -7,11 +7,13 @@
 # vgmstream-cli (decodes Wwise .wem). Run it again after adding or changing
 # voiced lines, then run build.ps1.
 #
-# Usage (PowerShell 7): .\tools\lipgen\generate-lips.ps1 -Vgmstream <vgmstream-cli.exe> [-GameDir <Starfield folder>]
+# Usage (PowerShell 7): .\tools\lipgen\generate-lips.ps1 -Vgmstream <vgmstream-cli.exe> [-GameDir <Starfield folder>] [-Only <wem names>]
+# -Only (1.2.5) makes lip files for the named .wem files only (for example -Only 00f0ec3e) and leaves the others as they are.
 
 param(
     [Parameter(Mandatory)] [string]$Vgmstream,
-    [string]$GameDir = 'C:\Program Files (x86)\Steam\steamapps\common\Starfield'
+    [string]$GameDir = 'C:\Program Files (x86)\Steam\steamapps\common\Starfield',
+    [string[]]$Only = @()
 )
 
 $ErrorActionPreference = 'Stop'
@@ -41,8 +43,10 @@ Get-ChildItem $VoiceDir -Filter *.wem | ForEach-Object { $wems[$_.BaseName.ToLow
 
 $animsets = @()
 $missing = @()
+$onlyKeys = @($Only | ForEach-Object { $_.ToLower() })
 foreach ($line in $lines) {
     $key, $text = $line -split "`t", 2
+    if ($onlyKeys.Count -gt 0 -and $onlyKeys -notcontains $key) { continue }
     if (-not $wems.ContainsKey($key)) { $missing += $key; continue }
     $base = $wems[$key]
     $wav = Join-Path $Work "$base.wav"

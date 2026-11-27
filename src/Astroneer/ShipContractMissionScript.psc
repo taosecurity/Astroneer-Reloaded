@@ -59,6 +59,16 @@ Int Property ShipType = 0 Auto Conditional
 ; 1.2.2 test helper: console cgf "Astroneer.DebugHackContract". Every requirement counts as met for this contract.
 Bool Property HackContract = False Auto
 
+; 1.2.5 (P3, user decision 2026-11-27): 1 while the contract ship meets every requirement. The hand-in lines check it
+; (GetVMQuestVariable ::ReadyForTurnIn_var), because stage 30 stays set when a requirement breaks again.
+Int Property ReadyForTurnIn = 0 Auto Conditional
+
+; 1.2.5 (A1, user decision 2026-11-27): a bribed contract pays its salvage and XP, but the client pays no credits.
+Bool Property Bribed = False Auto
+
+; 1.2.5 (B2): the contract ship has been shown on the pad (EnableShip), so it's shown again after a trip to space.
+Bool Property ShipShown = False Auto
+
 ;-- Functions ---------------------------------------
 
 Event OnQuestStarted()
@@ -66,13 +76,41 @@ Event OnQuestStarted()
   Self.Mission = AstroneerParent.GenerateMission()
   Self.ShipType = GetShipType()
   Trace("ShipType: " + Self.ShipType)
+  ClearContractFlags()
 
   UpdateObjectiveTargets()
   Parent.OnQuestStarted()
 EndEvent
 
 Int Function GetActualReward()
+  if Bribed
+    return 0
+  endif
   return Mission.RewardCredits
+EndFunction
+
+Function ClearContractFlags()
+  HackContract = False
+  Bribed = False
+  ReadyForTurnIn = 0
+  ShipShown = False
+EndFunction
+
+; 1.2.5 (A1): called by Dialogue.BribeAria. The stage 100 reward pays the instance value of RewardAmountGlobalActual
+; (MB_ShipContractReward), so it's set to 0 here; the salvage and XP are unchanged.
+Function MarkBribed()
+  Bribed = True
+  RewardAmountGlobalActual.SetValue(0.0)
+  UpdateCurrentInstanceGlobal(RewardAmountGlobalActual)
+  Trace("Bribed: the client pays no credits for this contract (salvage and XP stay)", False)
+EndFunction
+
+; 1.2.5 (A3): the ship's value as Papyrus sees it. The 1.2.5 test compares it with the value the ship builder shows (P0).
+Int Function ShipValue()
+  if ContractShip == None
+    return 0
+  endif
+  return ContractShip.GetGoldValue()
 EndFunction
 
 Event OnStageSet(Int stageId, Int itemId)
@@ -190,7 +228,8 @@ Function StageDesign()
     Self.SetObjectiveDisplayed(ShipObjective_ReactorClass, True, False)
   endif
 
-  Self.SetObjectiveCompleted(0, True)
+  ; 1.2.5 (P2, user decision 2026-11-27): "Speak with Aria Collins" stays (with its marker on her) until every
+  ; requirement is met (EvaluateShip); 1.2.4 completed it here, leaving no marker back to her builder.
 EndFunction
 
 Function StageCompleted()
@@ -199,16 +238,21 @@ Function StageCompleted()
   Actor player = Game.GetPlayer()
   Self.UnRegisterForRemoteEvent(player, "OnPlayerModifiedShip")
   Self.UnregisterForMenuOpenCloseEvent("SpaceshipEditorMenu")
-  Player.AddItem(GetSalvageForm(), GetSalvageRewardAmount(), False)
+  Int salvage = GetSalvageRewardAmount()
+  Player.AddItem(GetSalvageForm(), salvage, False)
+  Int paid = GetActualReward()
+  Trace("Hand-in: the client paid " + paid + " credits (bribed: " + Bribed + "), salvage " + salvage)
 
   ; 1.2.2: the pilot seat stays blocked (theft warning) until the handed-in ship takes off; 1.2.1 unblocked it here.
   AstroneerParent.GuardSeat(Self.ContractShip, PilotSeat())
   (Self.GetAlias(20) as ReferenceAlias).Clear()
   (Self.GetAlias(21) as LocationAlias).Clear()
   (Self.GetAlias(22) as ReferenceAlias).Clear()
+  ; 1.2.5 (A3): a theft after the hand-in adds what the client paid to the bounty.
+  AstroneerParent.RecordHandInReward(Self.ContractShip, paid)
   AstroneerParent.RemoveContractShip(Self.ContractShip, True)
   Self.ContractShip = None
-  HackContract = False
+  ClearContractFlags()
   ResetGlobals()
 EndFunction
 
@@ -240,7 +284,7 @@ Function StageFailed()
     AstroneerParent.RemoveContractShip(Self.ContractShip, False)
   endif
   Self.ContractShip = None
-  HackContract = False
+  ClearContractFlags()
   ResetGlobals()
 EndFunction
 
@@ -254,7 +298,9 @@ Function FillRef(ReferenceAlias akAlias, Message akMessage)
     akAlias.TryToDelete()
   endif
 
-  ObjectReference item = Game.GetPlayer().PlaceAtMe(TextReplacementForm, 1, True, True, False, None, None, False)
+  ; 1.2.5 (B7): abDeleteWhenAble True, so a text reference goes away once no alias holds it (Stop and Reset clear
+  ; the aliases first, which left 9 references behind on every contract roll).
+  ObjectReference item = Game.GetPlayer().PlaceAtMe(TextReplacementForm, 1, True, True, True, None, None, False)
   akAlias.ForceRefTo(item)
 
   if akMessage != None
@@ -516,8 +562,13 @@ Int Function BribePrice()
   return Mission.RewardCredits / 2
 EndFunction
 
-; 1.2.4: the full credit reward (buy the contract ship from Aria).
+; 1.2.4: the full credit reward (buy the contract ship from Aria). 1.2.5 (A3, B1 in the design notes): the reward or the
+; ship's value (GetGoldValue, free parts included), whichever is higher, so free parts aren't a profit.
 Int Function BuyoutPrice()
+  Int value = ShipValue()
+  if value > Mission.RewardCredits
+    return value
+  endif
   return Mission.RewardCredits
 EndFunction
 
@@ -532,38 +583,66 @@ Function CloseBoughtContract()
   (Self.GetAlias(21) as LocationAlias).Clear()
   (Self.GetAlias(22) as ReferenceAlias).Clear()
   Self.ContractShip = None
-  HackContract = False
+  ClearContractFlags()
   ResetGlobals()
   Self.Stop()
   Self.Reset()
 EndFunction
 
 Function EvaluateShip()
+  ; 1.2.5 (B1, B2): Aria's builder hides the ship while it's open, and only a change in it showed the ship again; a
+  ; session with no change (or a trip to space) left the pad empty. A ship that had been shown comes back here.
+  if ContractShip != None && ShipShown && !BuilderOpen && ContractShip.IsDisabled()
+    EnableShip(False)
+  endif
   UpdateObjectiveValues()
   AstroneerParent.SetContractPrices(BribePrice(), BuyoutPrice()) ; also covers saves made mid-contract before 1.2.3
+  ; 1.2.5 (A3, P0 in the design notes): the 1.2.5 test compares this value with the one the ship builder shows.
+  Trace("Ship value (GetGoldValue) " + ShipValue() + ", contract reward " + Mission.RewardCredits + ", buy price " + BuyoutPrice() + ", bribe " + BribePrice(), False)
 
   if AllShipObjectivesComplete()
     Trace("All ship objectives complete; turn-in stage")
+    ReadyForTurnIn = 1
     SetObjectiveDisplayedAtTop(CompleteObjective)
     if GetCurrentStageID() != TurnInStage
       SetStage(TurnInStage)
     endif
-    ; 1.2.2: from here until it takes off, using the pilot seat or boarding shows the theft warning.
+    ; 1.2.5 (P2): "Speak with Aria Collins" is done once the hand-in objective (also on Aria) takes over.
+    SetObjectiveCompleted(0, True)
+    ; 1.2.2: from here until it takes off, using the pilot seat shows the theft warning (1.2.5: boarding shows a notice).
     AstroneerParent.GuardSeat(ContractShip, PilotSeat())
   else
+    if ReadyForTurnIn == 1
+      Trace("A requirement is no longer met; the hand-in waits until it is")
+    endif
+    ReadyForTurnIn = 0
     ObjectReference seat = PilotSeat()
     if seat != None
       seat.BlockActivation(True, True) ; back to design: blocked with no prompt, as before 1.2.2
     endif
     SetObjectiveDisplayed(CompleteObjective, False, False)
+    ; 1.2.5 (P2, P3): back to "Speak with Aria Collins" (the quest can't go back to stage 20: no repeated stages).
+    if IsObjectiveCompleted(0)
+      SetObjectiveCompleted(0, False)
+      SetObjectiveDisplayed(0, True, False)
+    endif
     if GetCurrentStageID() != DesignStage
       SetStage(DesignStage)
     endif
   endif
 EndFunction
 
+; 1.2.5 (B2): ParentQuest.RestoreContractShip, when the spaceport loads and the ship had been hidden.
+Function RestoreShip()
+  EnableShip(False)
+  if GetCurrentStageID() == TurnInStage && ReadyForTurnIn == 1
+    AstroneerParent.GuardSeat(ContractShip, PilotSeat())
+  endif
+EndFunction
+
 Function EnableShip(Bool withLanding)
   Trace("EnableShip")
+  ShipShown = True
   (Self.GetAlias(20) as ReferenceAlias).ForceRefTo(ContractShip)
   (Self.GetAlias(21) as LocationAlias).ClearAndRefillAlias()
   (Self.GetAlias(22) as ReferenceAlias).ClearAndRefillAlias()
@@ -683,6 +762,10 @@ Function HackCurrentContract()
   endif
   HackContract = True
   Trace("HackContract: on for " + ContractShip)
+  ; 1.2.5 (B1): a ship bribed through before the builder ever ran was still hidden; put it on the pad to hand in.
+  if ContractShip.IsDisabled() && !BuilderOpen
+    EnableShip(False)
+  endif
   EvaluateShip()
   ShowRequirements()
 EndFunction

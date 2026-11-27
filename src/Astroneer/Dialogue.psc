@@ -83,14 +83,19 @@ Function BribeAria(ObjectReference speaker)
     Trace("BribeAria: player has " + player.GetItemCount(credits) + " credits, price " + cost + "; nothing paid")
     return
   endif
-  player.RemoveItem(credits, cost, False, speaker)
-  Debug.Notification("Paid Aria " + cost + " credits. The contract is ready to hand in.")
-  Trace("BribeAria: paid " + cost + " credits; contract set to hand-in")
+  ; 1.2.5 (A2): the credits are spent; 1.2.3 and 1.2.4 moved them into Aria's inventory (the 4th argument).
+  player.RemoveItem(credits, cost)
+  ; 1.2.5 (A1, user decision 2026-11-27): the client pays no credits for a bribed contract; salvage and XP stay.
+  mission.MarkBribed()
+  Astroneer:ParentQuest pq = GetOwningQuest() as Astroneer:ParentQuest
+  pq.ShowNotice(pq.BribePaidMessage, cost as Float)
+  Trace("BribeAria: paid " + cost + " credits; no credits at the hand-in; contract set to hand-in")
   mission.HackCurrentContract()
 EndFunction
 
 ; 1.2.4: "[Buy the ship: N credits] I'd like to keep this one, Aria." -> Aria: "Absolutely!" (her recorded line). N is the
 ; full credit reward. The contract is closed (no reward, no failure) and the ship is the player's, unregistered, no crime.
+; 1.2.5 (A3): N is the reward or the ship's value, whichever is higher, and the bought ship comes registered.
 Function BuyContractShip(ObjectReference speaker)
   Astroneer:ParentQuest pq = GetOwningQuest() as Astroneer:ParentQuest
   Astroneer:ShipContractMissionScript mission = GetMission()
@@ -107,9 +112,9 @@ Function BuyContractShip(ObjectReference speaker)
     Trace("BuyContractShip: player has " + player.GetItemCount(credits) + " credits, price " + cost + "; nothing paid")
     return
   endif
-  player.RemoveItem(credits, cost, False, speaker)
+  player.RemoveItem(credits, cost) ; 1.2.5 (A2): spent, not given to Aria
   Trace("BuyContractShip: paid " + cost + " credits for " + ship)
-  pq.TakeShip(ship, True)
+  pq.TakeShip(ship, True, cost)
 EndFunction
 
 Function CompleteDialogueReflect(ObjectReference speaker)

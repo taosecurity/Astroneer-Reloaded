@@ -39,6 +39,15 @@ The items below come from the old xDump check (before 2026-11-07), after the fix
 - "Face Morph Phenotype [17] not found" on Aria. An old xDump false alarm (StarfieldPluginCheck doesn't report it): Aria is flagged Female, and phenotype 17 (`female_eu_yo1`) exists in the human race's female face data. xEdit checks it against the male list.
 - `ShipContractMission` "has not been added to the story manager". Its node is under the vanilla mission branch, so this is probably a false alarm; check it in game.
 
+Since 1.2.5 (the broken-parts audit of 2026-11-27) the tool also:
+
+- writes the debug option with BuildKit 0.6.2's `GameplayOptions.Debug` (the NuGet package `Taosecurity.Starfield.BuildKit`, the only part of the build that uses BuildKit): "Show Debug Messages (PC only)", the DISABLE and ENABLE value rows and the DISABLE default-value line, at the same FormID (000AEF) in the same group (000AF0);
+- fixes the PreviewResearchCargo2 model path (`starstations\modules\pipe\star_pipe_sidesplit_a_01.nif`), the research texts (Repair Network 4 said "turn speed"; Thruster Optimization works while boosting) and dashes, commas and periods in player-facing text;
+- rewrites the theft box text and adds four HUD messages (boarding notice, bribe, purchase, theft) that the scripts show with `Show()`;
+- adds a silent "Let's talk about something else." to the four questions menus, back to the talk menu;
+- makes the hand-in lines also check `ShipContractMissionScript.ReadyForTurnIn`, and sets ShipContractMission's `MissionType` to 19 (it was 0, the Bounty type);
+- removes the two talks nothing could start (`11_Reflect`, `12_BadNews`, `12b_BadNews`, their topics and the inquiry topics), the test topic `AriaTestDialogue`, twelve unused ship names, `MissionTextDefault` and its list. It removes them first and then searches the plugin for any link to them; one link stops the tool before it writes.
+
 Since 1.2.1 every dialogue line has its own EditorID. Upstream's generator reused the normal topics' prefix in the two "Reset" topics of scene 18, so `18_PlayerInquiry01` and `18_AriaResponse01` were each on two lines; the Reset copies are now `18_PlayerInquiryReset01` (0009DF) and `18_AriaResponseReset01` (0009E6). The tool stops if any EditorID is still used twice. Nothing looks these names up: scripts use FormIDs and voice files are named by WEMFile.
 
 Since 1.2.0 the tool also adds the mod's own Gameplay Options group, `Astroneer_Options` (000AF0), with the switch `Astroneer_Option_Debug` (000AEF, "Show Debug Messages", off). The IDs are fixed because `src/Astroneer.psc` (`Log`) finds the switch by ID; the tool stops if either ID is already taken.
@@ -48,4 +57,4 @@ Since 1.1.1 the tool removes two unused upstream scenes from ParentQuest, so the
 - `RefScene`, the template that upstream's xEdit generator (`records/AstroneerRecords.pas`) copies scene actions from. It had no parent quest, phases or actors, and nothing referred to it. To re-run that generator, start from upstream's plugin (branch `main`), which still has it.
 - An unnamed "Test dialogue" scene (original ID 001202) whose condition can never be true. Its topic `AriaTestDialogue` stays.
 
-The tool writes the way the shared BuildKit writer does (ONAM like the Creation Kit, one-thread writing, so the same input gives the same bytes), with the settings kept in `Program.cs` so this repo builds on its own.
+The tool writes the way BuildKit's `PluginWriter` does (ONAM like the Creation Kit, one-thread writing, so the same input gives the same bytes), with the settings kept in `Program.cs`; only the debug option comes from the BuildKit package, which `dotnet` restores from NuGet.

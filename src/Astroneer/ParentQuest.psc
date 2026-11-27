@@ -112,8 +112,29 @@ Group Theft
   Form Property SecurityShipBase Auto Const
   {LvlShip_GuardShip_UC (Starfield.esm 05BD8C), the UC guard ship SQ_GuardShips sends as reinforcements.}
   Int Property TheftBounty = 5000 Auto Const
+  {1.2.5: the smallest UC bounty for a stolen contract ship.}
+  Float Property TheftValueMult = 0.5 Auto Const
+  {1.2.5: the bounty is this share of the ship's value (GetGoldValue) when that is more than TheftBounty; 0.5 is UC's StealMultiplier.}
   Int Property SecurityShipCount = 2 Auto Const
 EndGroup
+
+; 1.2.5: on-screen notices are Message records (HUD lines, shown with Show()), so they also work on consoles.
+Group Notices
+  Message Property BoardingNotice Auto Const
+  {Astroneer_BoardingNotice: "This ship belongs to Aria's client. Taking its pilot seat is theft."}
+  Message Property BribePaidMessage Auto Const
+  {Astroneer_BribePaid: "Paid Aria %.0f credits. ..."}
+  Message Property ShipBoughtMessage Auto Const
+  {Astroneer_ShipBought: "You bought the ship for %.0f credits. It's registered to you."}
+  Message Property ShipStolenMessage Auto Const
+  {Astroneer_ShipStolen: "You stole the ship. UC bounty: %.0f credits."}
+EndGroup
+
+Function ShowNotice(Message akMessage, Float afArg1 = 0.0)
+  if akMessage != None
+    akMessage.Show(afArg1)
+  endif
+EndFunction
 
 ; 1.2.3: bribing Aria at the design stage costs half the contract's credit reward. The price lives in a global so
 ; Aria's hub line can show it ("[Bribe: <Global=Astroneer_BribeCost> credits]") and its condition can check it.
@@ -170,6 +191,45 @@ Float Property TakeoffApproachDistance = 50.0 Auto Const
 Float Property TakeoffMaxWait = 300.0 Auto Const
 {Take off anyway after this many seconds, in case the player never comes near the ship.}
 
+; 1.2.5 (B4): ships from abandoned or failed contracts are deleted this many seconds after they take off (handed-in
+; ships stay: they come back as space traffic).
+spaceshipreference[] PendingDeletes = None
+Int TakeoffDeleteTimerID = 104
+Float Property TakeoffDeleteDelay = 30.0 Auto Const
+
+; 1.2.5 (A3): the credits the client paid for each handed-in ship that still waits on the pad, so a theft after the
+; hand-in adds them to the bounty (the contract quest has been reset by then).
+spaceshipreference[] HandedInShips = None
+Int[] HandedInRewards = None
+
+Function RecordHandInReward(spaceshipreference ship, Int aiCredits)
+  if ship == None
+    return
+  endif
+  if HandedInShips == None
+    HandedInShips = new spaceshipreference[0]
+    HandedInRewards = new Int[0]
+  endif
+  HandedInShips.Add(ship)
+  HandedInRewards.Add(aiCredits)
+  Trace("Hand-in: " + ship + " paid " + aiCredits + " credits", False)
+EndFunction
+
+; Returns the credits recorded for a handed-in ship and forgets them (0 if none).
+Int Function TakeHandInReward(spaceshipreference ship)
+  if HandedInShips == None
+    return 0
+  endif
+  Int i = HandedInShips.Find(ship)
+  if i < 0
+    return 0
+  endif
+  Int credits = HandedInRewards[i]
+  HandedInShips.Remove(i)
+  HandedInRewards.Remove(i)
+  return credits
+EndFunction
+
 Event OnQuestInit()
   Trace("OnQuestInit")
   Actor PlayerREF = Game.GetPlayer()
@@ -215,6 +275,10 @@ Event OnMenuOpenCloseEvent(String menuName, Bool open)
 EndEvent
 
 Event OnTimer(Int aiTimerID)
+  if aiTimerID == TakeoffDeleteTimerID
+    DeleteAbandonedShips()
+    return
+  endif
   if (aiTimerID == TakeoffTimerID || aiTimerID == TakeoffAboardTimerID) && PendingTakeoffs != None && PendingTakeoffs.Length > 0
     ; Test 20261030c: hold the takeoff while the player is aboard, then take off TakeoffDelay seconds after they leave.
     spaceshipreference aboard = Game.GetPlayer().GetCurrentShipRef()
@@ -239,11 +303,39 @@ Event OnTimer(Int aiTimerID)
       UnregisterForDistanceEvents(player, PendingTakeoffs[i], TakeoffDistanceEventID)
       UnguardShip(PendingTakeoffs[i])
       PendingTakeoffs[i].DisableWithTakeoffOrLandingNoWait()
+      TakeHandInReward(PendingTakeoffs[i])
+      ; 1.2.5 (B4): a ship that wasn't handed in never comes back, so it doesn't stay in the save.
+      if CompletedShips.Find(PendingTakeoffs[i]) < 0 && !IsStolen(PendingTakeoffs[i])
+        if PendingDeletes == None
+          PendingDeletes = new spaceshipreference[0]
+        endif
+        PendingDeletes.Add(PendingTakeoffs[i])
+      endif
       i += 1
     EndWhile
     PendingTakeoffs = new spaceshipreference[0]
+    if PendingDeletes != None && PendingDeletes.Length > 0
+      StartTimer(TakeoffDeleteDelay, TakeoffDeleteTimerID)
+    endif
   endif
 EndEvent
+
+Function DeleteAbandonedShips()
+  if PendingDeletes == None
+    return
+  endif
+  Int i = 0
+  While i < PendingDeletes.Length
+    spaceshipreference ship = PendingDeletes[i]
+    if ship != None && !Game.IsPlayerSpaceshipOwner(ship) && !IsStolen(ship)
+      Trace("Deleting abandoned contract ship " + ship + " after its takeoff")
+      ship.Disable(False)
+      ship.Delete()
+    endif
+    i += 1
+  EndWhile
+  PendingDeletes = new spaceshipreference[0]
+EndFunction
 
 ; After the conversation: take off TakeoffDelay seconds after the player comes within TakeoffApproachDistance of a
 ; finished ship (test 20261030b: 3 s after the conversation was too soon to see it), or after TakeoffMaxWait seconds.
@@ -275,7 +367,27 @@ Event ObjectReference.OnCellLoad(ObjectReference akRef)
   Trace("OnCellLoad")
   InitAria()
   UpdateBoardMarker()
+  RestoreContractShip()
 EndEvent
+
+; 1.2.5 (B2): TrafficManager hides the contract ship whenever the player reaches space (upstream fa00f6e, no reason
+; given), and nothing showed it again. When the spaceport loads at the design or hand-in stage, a ship that had been
+; shown is put back on the pad.
+Function RestoreContractShip()
+  Astroneer:ShipContractMissionScript mission = ContractMission as Astroneer:ShipContractMissionScript
+  if mission == None || mission.ContractShip == None || !mission.ShipShown || !mission.ContractShip.IsDisabled()
+    return
+  endif
+  Cell spaceport = Game.GetForm(0x00014cb3) as Cell
+  if spaceport == None || !spaceport.IsLoaded()
+    return
+  endif
+  Int stage = mission.GetStage()
+  if stage == mission.DesignStage || stage == mission.TurnInStage
+    Trace("Contract ship " + mission.ContractShip + " was hidden (stage " + stage + "); back on the pad")
+    mission.RestoreShip()
+  endif
+EndFunction
 
 Function DeleteAria()
   Trace("DeleteAria")
@@ -349,6 +461,8 @@ Function InitAriaUnlocked()
       Trace("Created aria and setting ref " + ariaRef)
       Aria.ForceRefTo(ariaRef)
       ariaRef.MoveToFurniture(AriaWall.GetReference())
+      ; 1.2.5 (B3): Procurement unlocks are keywords on Aria's own reference, so a new Aria needs them again.
+      ((Self as ScriptObject) as Astroneer:ResearchProjects).RestoreShipParts()
       ResetMissionBoard()
     endif
 
@@ -455,6 +569,7 @@ Function AddMissions()
     MissionParentScript:MissionType missionType = MB_Parent.MissionTypes[i]
     if missionType.missionTypeKeyword == MissionTypeShipContract
       Trace("Mission Type already exists: " + missionType, False)
+      CheckMissionTypeIndex(i)
       return
     endif
     i += 1
@@ -467,6 +582,7 @@ Function AddMissions()
 
   Trace("Adding mission type... " + shipContract, False)
   MB_Parent.MissionTypes.Add(shipContract)
+  CheckMissionTypeIndex(MB_Parent.MissionTypes.Length - 1)
 
   i = 0
   While i < AstroneerMBQuests.GetSize()
@@ -480,6 +596,20 @@ Function AddMissions()
   LoadMissionPacks()
 
   ResetMissionBoard()
+EndFunction
+
+; 1.2.5 (B5): the mission board counts a finished mission under MissionTypes[mission.MissionType]. The plugin sets
+; ShipContractMission's MissionType to 19 (vanilla has 0 to 18); before 1.2.5 it was 0, the Bounty type.
+Function CheckMissionTypeIndex(Int aiIndex)
+  MissionQuestScript mission = ContractMission as MissionQuestScript
+  if mission == None
+    return
+  endif
+  if mission.MissionType != aiIndex
+    Trace("WARNING: ship contracts are mission type " + aiIndex + " on the mission board, but ShipContractMission has MissionType " + mission.MissionType + "; finished contracts count toward the wrong type (another mod added a mission type first?)")
+  else
+    Trace("Ship contracts are mission type " + aiIndex, False)
+  endif
 EndFunction
 
 Function LoadMissionPacks()
@@ -565,7 +695,8 @@ Bool Function IsGuardedShip(spaceshipreference ship)
     return True
   endif
   Astroneer:ShipContractMissionScript mission = ContractMission as Astroneer:ShipContractMissionScript
-  return mission != None && mission.ContractShip == ship && mission.GetStage() == mission.TurnInStage
+  ; 1.2.5 (P3): only while the ship still meets every requirement (ReadyForTurnIn), not just at stage 30.
+  return mission != None && mission.ContractShip == ship && mission.GetStage() == mission.TurnInStage && mission.ReadyForTurnIn == 1
 EndFunction
 
 ; Keeps the pilot seat blocked but shows its prompt, so using it sends OnActivate and the warning can appear.
@@ -641,31 +772,16 @@ Event ObjectReference.OnActivate(ObjectReference akSender, ObjectReference akAct
   endif
 EndEvent
 
+; 1.2.5 (P1, user decision 2026-11-27): boarding shows a notice only. 1.2.2 to 1.2.4 asked Leave / Take it here, and
+; Leave moved the player 105 m to the mission board; the box is now only at the pilot seat (OnActivate above).
 Event Actor.OnEnterShipInterior(Actor akSender, ObjectReference akShip)
   spaceshipreference ship = akShip as spaceshipreference
   if !IsGuardedShip(ship)
     return
   endif
-  Int choice = AskTheft("boarding", ship)
-  if choice == 0
-    MoveBesideBoard()
-  elseif choice == 1
-    StealShip(ship)
-  endif
+  Trace("Boarded the client's ship " + ship + "; notice shown", False)
+  ShowNotice(BoardingNotice)
 EndEvent
-
-; Leave after boarding: back outside, beside mission board 31C072 at the pad's edge (105 m from the pad). A spot next to
-; the ship isn't safe because ship sizes vary.
-Function MoveBesideBoard()
-  Actor player = Game.GetPlayer()
-  ObjectReference board = Game.GetForm(BoardRefID) as ObjectReference
-  if board != None
-    player.MoveTo(board, 0.0, -3.0, 0.0, False, False)
-  else
-    player.MoveTo(ContractShipLandingMarker, BoardOffsetX, BoardOffsetY - 3.0, BoardOffsetZ, False, False)
-  endif
-  Trace("Theft warning: player moved outside, beside the mission board")
-EndFunction
 
 ; Take it: the ship becomes the player's, unregistered like a vanilla stolen ship, with a UC bounty; UC security ships
 ; come the first time the player reaches space in it. Before the hand-in the contract fails (no reward).
@@ -673,9 +789,12 @@ Function StealShip(spaceshipreference ship)
   TakeShip(ship, False)
 EndFunction
 
-; 1.2.4: abPaid = bought from Aria for the full reward (Dialogue.BuyContractShip): the contract is closed with no reward and
+; 1.2.4: abPaid = bought from Aria (Dialogue.BuyContractShip) for aiPaid credits: the contract is closed with no reward and
 ; no failure, and there's no crime. StolenShips holds stolen and bought ships alike (the theft guard skips both).
-Function TakeShip(spaceshipreference ship, Bool abPaid)
+; 1.2.5 (A3, user decision 2026-11-27, design notes T1 + B1): a bought ship comes registered (it cost Max(reward, ship
+; value)); a stolen one stays unregistered, and its UC bounty is Max(TheftBounty, ship value x TheftValueMult), plus the
+; client's payment when it's taken after the hand-in. The ship value is GetGoldValue(), logged for the 1.2.5 test (P0).
+Function TakeShip(spaceshipreference ship, Bool abPaid, Int aiPaid = 0)
   if ship == None || IsStolen(ship)
     return
   endif
@@ -685,8 +804,20 @@ Function TakeShip(spaceshipreference ship, Bool abPaid)
   StolenShips.Add(ship)
   Actor player = Game.GetPlayer()
   Astroneer:ShipContractMissionScript mission = ContractMission as Astroneer:ShipContractMissionScript
+  Int handInReward = 0
 
   if mission != None && mission.ContractShip == ship
+    ; 1.2.5 (B1, B6): a ship taken before the builder ever ran (or after a trip to space) is still hidden, and at the
+    ; design stage its pilot seat is blocked with no prompt. Both before the contract's aliases are cleared.
+    ObjectReference seat = mission.PilotSeat()
+    if seat != None
+      seat.BlockActivation(False, False)
+    endif
+    if ship.IsDisabled()
+      Trace("TakeShip: " + ship + " was hidden; it's on the pad now")
+      ship.Enable(False)
+    endif
+    ship.SetExteriorLoadDoorInaccessible(False)
     if abPaid
       Trace("Ship bought before the hand-in: " + ship + "; contract closed")
       mission.CloseBoughtContract()
@@ -710,26 +841,35 @@ Function TakeShip(spaceshipreference ship, Bool abPaid)
     UnregisterForDistanceEvents(player, ship, TakeoffDistanceEventID)
     CompletedShips.RemoveRef(ship) ; or TrafficManager could send it out as traffic
     PlayerShipQuest.AddPlayerOwnedShip(ship)
+    handInReward = TakeHandInReward(ship)
   endif
 
   ship.RemoveKeyword(CannotBeSoldShipKeyword)
   ship.RemoveKeyword(CannotBeHomeShipKeyword)
   ship.RemoveKeyword(CannotBeCountedAgainstMaxShipsKeyword)
   ship.RemoveKeyword(CurrentContractShipKeyword)
-  ship.SetValue(SpaceshipRegistration, 0.0)
   UnguardShip(ship)
+  Int shipValue = ship.GetGoldValue()
 
   if abPaid
-    Debug.Notification("You bought the ship. Register it with a ship technician.")
-    Trace("Bought ship " + ship + ": unregistered, no crime")
+    ship.SetValue(SpaceshipRegistration, 1.0)
+    ShowNotice(ShipBoughtMessage, aiPaid as Float)
+    Trace("Bought ship " + ship + " for " + aiPaid + " credits (GetGoldValue " + shipValue + "): registered, no crime")
     return
   endif
+  ship.SetValue(SpaceshipRegistration, 0.0)
+  Int valueBounty = Math.Round(shipValue as Float * TheftValueMult)
+  Int bounty = TheftBounty
+  if valueBounty > bounty
+    bounty = valueBounty
+  endif
+  bounty += handInReward
   if CrimeFactionUC != None
-    CrimeFactionUC.ModCrimeGold(TheftBounty, False)
+    CrimeFactionUC.ModCrimeGold(bounty, False)
   endif
   SecurityShipsPending = True
-  Debug.Notification("You stole the ship. UC bounty: " + TheftBounty + " credits.")
-  Trace("Stolen ship " + ship + ": unregistered, UC bounty " + TheftBounty + ", security ships on the next trip to space")
+  ShowNotice(ShipStolenMessage, bounty as Float)
+  Trace("Stolen ship " + ship + ": GetGoldValue " + shipValue + ", value share " + valueBounty + ", minimum " + TheftBounty + ", hand-in payment " + handInReward + ", UC bounty " + bounty + "; unregistered, security ships on the next trip to space")
 EndFunction
 
 ; Called by TrafficManager when the player's ship arrives in space.

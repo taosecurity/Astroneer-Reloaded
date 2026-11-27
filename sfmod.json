@@ -1,7 +1,7 @@
 {
   "plugin": "Astroneer Reloaded.esm",
   "name": "AstroneerReloaded",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "scripts": {
     "source": "src",
     "files": ["Astroneer", "Astroneer/Aria", "Astroneer/Dialogue", "Astroneer/Pack", "Astroneer/ParentQuest", "Astroneer/ResearchProjects", "Astroneer/ShipContractMissionPack1", "Astroneer/ShipContractMissionScript", "Astroneer/TrafficManager"],

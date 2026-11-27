@@ -13,6 +13,15 @@
           "Noggog.CSharpExt": "4.3.0"
         }
       },
+      "Taosecurity.Starfield.BuildKit": {
+        "type": "Direct",
+        "requested": "[0.6.2, 0.6.2]",
+        "resolved": "0.6.2",
+        "contentHash": "F5gGU9gnpBrG7/YJvyBDtTa6dIWUoShpl4mg3BaiKsFAodHgfbh6gC8b8GBNFdzgJuTc+GpUG8Im+GMv8UUoXA==",
+        "dependencies": {
+          "Mutagen.Bethesda.Starfield": "[0.54.4]"
+        }
+      },
       "DynamicData": {
         "type": "Transitive",
         "resolved": "9.4.31",

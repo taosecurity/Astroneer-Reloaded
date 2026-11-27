@@ -1,6 +1,6 @@
 # Astroneer Reloaded
 
-Version: 1.2.4
+Version: 1.2.5
 Category: Ships
 Also fits: Gameplay
 Why: It's a ship-design career, because contracts, research and Aria are all about building ships.
@@ -19,8 +19,8 @@ It's an update of [Astroneer](https://github.com/codegangsta/Astroneer) by codeg
 
 - **Ship contracts:** the mission board offers a variety of contracts, each for a type of vessel (Explorers, Fighters, Haulers, Luxury ships and Interceptors) and each with its own requirements.
 - **Meet Aria Collins:** Aria, your guide and collaborator from Atlas Astronautics, is a witty, hands-on ship designer who works with you on every project.
-- **Progression:** contracts earn XP, Credits and Salvage. Use salvage on over 25 research projects for global upgrades, new ship parts or discounts through Aria.
-- **Space encounters:** you can meet your creations out in space. Hail them, steal them, or try a little piracy.
+- **Progression:** contracts earn XP, Credits and Salvage. Use salvage on over 25 research projects for global upgrades and new ship parts. Aria sells ship parts to you at a 20% discount from the start.
+- **Space encounters:** you can meet your creations out in space, as friendly traffic or as enemies. Fly with them, fight them, or try a little piracy.
 
 ### What's new in Reloaded
 
@@ -30,8 +30,9 @@ It's an update of [Astroneer](https://github.com/codegangsta/Astroneer) by codeg
 - The contract updates as soon as you close the ship builder, and "What do you think of this ship?" checks it right away.
 - After Aria's introduction, a quest marker points to the mission board next to the New Atlantis landing pad until you accept a contract.
 - A finished contract ship waits on its pad until you walk near it, then takes off a minute later, so you can watch it leave.
-- Flying off in a finished contract ship is theft. The objective says so, and boarding it or using its pilot seat asks Leave or Take it. Taking it means a United Colonies bounty and UC security ships.
-- If you're short on time, you can bribe Aria for half the contract's credit reward, and she'll sign off the ship as it is. Or you can pay the full reward and keep the ship yourself, no questions asked.
+- Flying off in a finished contract ship is theft. The objective says so, boarding it shows a notice, and its pilot seat asks Leave or Take it. Taking it means a United Colonies bounty (half the ship's value, at least 5,000 credits, plus the reward if you already handed it in) and UC security ships. A stolen ship is unregistered: register it with a ship technician before you sell it.
+- If you're short on time, you can bribe Aria for half the contract's credit reward, and she'll sign off the ship as it is; you get the salvage and XP, but the client pays no credits. Or you can buy the ship for the reward or its value, whichever is higher, and it's registered to you.
+- Aria's quest marker stays on her while you design, the hand-in waits until the ship meets every requirement again if you break one, and her questions menus have a way back to the talk menu.
 - Subtitles are fixed, and the unused `BlueprintShips-Starfield.esm` master is removed.
 
 ### Install
@@ -41,7 +42,7 @@ Install the download with Vortex or Mod Organizer 2 and enable `Astroneer Reload
 ### Adding to or removing from a save
 
 - **Adding:** you can add it to a game in progress. Contracts appear on mission boards once it's installed.
-- **Removing:** finish or abandon any open ship contract first, then save and remove it. Aria and her contracts disappear; ships you built stay yours.
+- **Removing:** finish or abandon any open ship contract first, then save and remove it. Aria and her contracts disappear. Ships you bought from Aria or took stay yours; ships you handed in belong to the client.
 - **Upgrading from codegangsta's Astroneer or Astroneer Reloaded 1.0.6 or earlier:** start a new game. Since 1.1.0 the plugin is light, so its record IDs changed.
 
 ### Common issues
@@ -61,9 +62,13 @@ bEnableTrace=1
 bLoadDebugInformation=1
 ```
 
-The log is `Documents\My Games\Starfield\Logs\Script\Papyrus.0.log`. Astroneer Reloaded's lines start with `[Astroneer:` (the script's name) or `[astroneer]` (console helpers).
+The log is `Documents\My Games\Starfield\Logs\Script\Papyrus.0.log`. Astroneer Reloaded's lines start with the script's name in lowercase, such as `[astroneer:parentquest`, or with `[astroneer]` (console helpers), so search for `astroneer` without matching case.
 
-To see the same lines on screen while you play, turn on **Settings > Gameplay Options > Astroneer Reloaded > Show Debug Messages** (off by default). Frequent lines, such as menu events and per-objective updates, stay in the log only.
+To see the same lines on screen while you play, set **Settings > Gameplay Options > Astroneer Reloaded > Show Debug Messages (PC only)** to ENABLE (the default is DISABLE). Frequent lines, such as menu events and per-objective updates, stay in the log only. Xbox and PlayStation can't show debug lines.
+
+### Known issues
+
+- Aria's answers in her questions menus have no recording, as in the original, so they show as subtitles only. Her "Let me take a look." is silent too.
 
 ## Requirements
 
@@ -71,11 +76,11 @@ The mod needs only the base game (`Starfield.esm`). It doesn't need SFSE. Graf's
 
 ## Tested game version
 
-It was tested on Starfield 1.16.244 (Steam). Versions up to 1.0.3 passed in game, and the 1.2.1 smoke test passed (2026-11-12). TBD: 1.2.4 hasn't been tested in game yet, so fill this in after the in-game test.
+It was tested on Starfield 1.16.244 (Steam). Versions up to 1.0.3 passed in game, and the 1.2.1 smoke test passed (2026-11-12). TBD: 1.2.5 hasn't been tested in game yet, so fill this in after the in-game test.
 
 ## Source code
 
-The source is at [github.com/taosecurity/Astroneer-Reloaded](https://github.com/taosecurity/Astroneer-Reloaded). TBD: the 1.1.0-1.2.4 changes are on branch `reloaded` and aren't pushed yet.
+The source is at [github.com/taosecurity/Astroneer-Reloaded](https://github.com/taosecurity/Astroneer-Reloaded). TBD: the 1.1.0-1.2.5 changes are on branch `reloaded` and aren't pushed yet.
 
 ## License
 

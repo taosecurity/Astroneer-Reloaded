@@ -13,6 +13,8 @@
   <ItemGroup>
     <!-- Exact pin: plugin round-trip verified against xEdit with this version. -->
     <PackageReference Include="Mutagen.Bethesda.Starfield" Version="[0.54.4]" />
+    <!-- 1.2.5: only the debug option (GameplayOptions.Debug) comes from BuildKit, as the NuGet package, so this repo builds on its own. -->
+    <PackageReference Include="Taosecurity.Starfield.BuildKit" Version="[0.6.2]" />
   </ItemGroup>
 
 </Project>

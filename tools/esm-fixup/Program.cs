@@ -292,6 +292,11 @@ foreach (var scene in parentQuest.Scenes.Where(sc => sc.EditorID == "RefScene" |
 // finds the option with Game.GetFormFromFile(0x00000AEF, "Astroneer Reloaded.esm"). No vanilla record is edited.
 const uint DebugOptionId = 0x000AEF, OptionsGroupId = 0x000AF0;
 const ushort CkFormVersion = 582;
+// 1.2.5 (user decision 2026-11-27): BuildKit 0.6.2 (NuGet Taosecurity.Starfield.BuildKit) writes the option: "  Show Debug
+// Messages (PC only)", the DISABLE/ENABLE value rows and the DISABLE default-value line. Only this record uses BuildKit.
+GameplayOption DebugOption(IStarfieldMod target) => BuildKit.GameplayOptions.Debug((StarfieldMod)target, "Astroneer_Option_Debug",
+    "Astroneer Reloaded's log lines on screen: Aria's placement, contract stages, ship checks, prices and takeoffs",
+    key: new FormKey(mod.ModKey, DebugOptionId), formVersion: CkFormVersion);
 if (!mod.GameplayOptions.Any(o => o.EditorID == "Astroneer_Option_Debug"))
 {
     foreach (var id in new[] { DebugOptionId, OptionsGroupId })
@@ -300,17 +305,9 @@ if (!mod.GameplayOptions.Any(o => o.EditorID == "Astroneer_Option_Debug"))
             Console.Error.WriteLine($"FormID {id:X6} is already used; pick free IDs for the Gameplay Options records");
             return 1;
         }
-    const string defaultOff = "\n\n<font color=\"#EDEDED\">OFF</font>: Default value of this option.";
-    var option = new GameplayOption(new FormKey(mod.ModKey, DebugOptionId), StarfieldRelease.Starfield)
-    {
-        EditorID = "Astroneer_Option_Debug",
-        FormVersion = CkFormVersion,
-        Name = "  Show Debug Messages",
-        Description = "Shows Astroneer Reloaded's log lines on screen: Aria's placement, contract stages, ship checks and takeoffs. "
-            + "Turn it on when reporting a problem. The lines always go to the Papyrus log when Papyrus logging is on." + defaultOff,
-        Data = new BoolGameplayOptionData { Value1 = false, Value2 = false },
-    };
-    mod.GameplayOptions.Add(option);
+    // Since 1.2.5 the option itself comes from BuildKit (DebugOption below); 1.2.0 to 1.2.4 wrote "  Show Debug Messages"
+    // with no value rows and an OFF footer.
+    var option = DebugOption(mod);
     var leaf = new GameplayOptionsGroupLeaf();
     leaf.GameplayOptions.Add(option.ToLink<IGameplayOptionGetter>());
     mod.GameplayOptionsGroups.Add(new GameplayOptionsGroup(new FormKey(mod.ModKey, OptionsGroupId), StarfieldRelease.Starfield)
@@ -536,6 +533,241 @@ if (!parentQuest.DialogTopics.Any(t => t.EditorID == "MAIN_PlayerBuyContractShip
     });
     changes.Add($"added GLOB Astroneer_BuyoutCost {buyGlobal.FormKey.ID:X6} (ParentQuest text display global, script property BuyoutCost)");
     changes.Add($"added \"[Buy the ship: N credits]\" to Aria's hub (stage 20-30, player has N credits); reply \"Absolutely!\" reuses WEM {absolutelyWem}");
+}
+
+// ---- 1.2.5 (2026-11-27, the broken-parts audit) -------------------------------------------------
+// Every step checks before it changes anything, so a second run gives the same bytes.
+{
+    // C2 (user decision 2026-11-27): the debug option is written by BuildKit 0.6.2's GameplayOptions.Debug, so it gets
+    // "Show Debug Messages (PC only)", the DISABLE/ENABLE value rows and the matching default-value line. The option and
+    // group keep their FormIDs (Astroneer.psc finds the option by ID); the group record is left as it is.
+    var existingOption = mod.GameplayOptions.SingleOrDefault(o => o.FormKey.ID == DebugOptionId);
+    var scratch = new StarfieldMod(mod.ModKey, StarfieldRelease.Starfield) { UsingLocalization = mod.UsingLocalization };
+    var wantedOption = DebugOption(scratch);
+    if (existingOption == null)
+    {
+        Console.Error.WriteLine($"GPOF {DebugOptionId:X6} (step 1.2.0) not found");
+        return 1;
+    }
+    if (!((IGameplayOptionGetter)existingOption).Equals(wantedOption))
+    {
+        mod.GameplayOptions.Remove(existingOption.FormKey);
+        mod.GameplayOptions.Add(wantedOption);
+        changes.Add($"GPOF {DebugOptionId:X6} rewritten with BuildKit GameplayOptions.Debug: \"{wantedOption.Name?.String}\", {wantedOption.Rewards.Count} value rows");
+    }
+
+    // C4: the cargo preview model is in the game's archives without the "SetDressing\" folder.
+    var cargoPreview = mod.MiscItems.Single(m => m.EditorID == "PreviewResearchCargo2");
+    const string cargoModel = @"starstations\modules\pipe\star_pipe_sidesplit_a_01.nif";
+    if (cargoPreview.Model == null)
+    {
+        Console.Error.WriteLine("PreviewResearchCargo2 has no model");
+        return 1;
+    }
+    if (!string.Equals(cargoPreview.Model.File.GivenPath, cargoModel, StringComparison.OrdinalIgnoreCase))
+    {
+        changes.Add($"MISC PreviewResearchCargo2 model {cargoPreview.Model.File.GivenPath} -> {cargoModel}");
+        cargoPreview.Model.File = cargoModel;
+    }
+
+    // C1 + C6: text a player reads (the dialogue notes "Typo pass", items 1, 2 and 4 to 10).
+    void FixInfo(string editorId, string from, string to)
+    {
+        var info = parentQuest.DialogTopics.SelectMany(t => t.Responses).Single(i => i.EditorID == editorId);
+        foreach (var r in info.Responses)
+        {
+            var s = r.ResponseText?.String;
+            if (s == null || !s.Contains(from) || s.Contains(to)) continue;
+            r.ResponseText = s.Replace(from, to);
+            changes.Add($"INFO {editorId}: \"{from}\" -> \"{to}\"");
+        }
+    }
+    void FixMessageName(string editorId, string from, string to)
+    {
+        var msg = mod.Messages.Single(m => m.EditorID == editorId);
+        var s = msg.Name?.String;
+        if (s == null || !s.Contains(from)) return;
+        msg.Name = s.Replace(from, to);
+        changes.Add($"MESG {editorId}: \"{from}\" -> \"{to}\"");
+    }
+    void FixResearch(string editorId, string from, string to)
+    {
+        var project = mod.ResearchProjects.Single(p => p.EditorID == editorId);
+        var s = project.Description?.String;
+        if (s == null || !s.EndsWith(from)) return;
+        project.Description = s[..^from.Length] + to;
+        changes.Add($"RSPJ {editorId}: \"{from}\" -> \"{to}\"");
+    }
+    FixResearch("StarshipResearchRepair4", "+50% turn speed", "+50% repair rate");
+    foreach (var (n, pct) in new[] { (1, 10), (2, 20), (3, 30), (4, 50) })
+        FixResearch($"StarshipResearchThrusters{n}", $"+{pct}% turn speed", $"+{pct}% turn speed while boosting");
+    FixMessageName("MissionTextFighter01", "fighter-it's", "fighter - it's");
+    FixMessageName("MissionTextHauler01", "on board-metaphorically", "on board - metaphorically");
+    FixMessageName("MissionTextFighter02", "races it-and wins", "races it - and wins");
+    FixMessageName("MissionTextFighter04", "black hole-just", "black hole - just");
+    FixMessageName("MissionTextFighter09", "supernova-but", "supernova - but");
+    FixMessageName("MissionTextExplorer02", "new stars-let's", "new stars - let's");
+    FixMessageName("MissionTextInterceptor02", "as it flies-without", "as it flies - without");
+    FixMessageName("MissionTextInterceptor09", "on the radar-it should", "on the radar - it should");
+    FixInfo("05_AriaResponse01", "The scrapyard was my playground,", "The scrapyard was my playground.");
+    FixInfo("05_AriaResponse01", "box-or ship", "box - or ship");
+    FixInfo("05_AriaResponse01", "jumped ship-literally-and", "jumped ship - literally - and");
+    FixInfo("05_AriaResponse01", "dreams-my dreams-into", "dreams - my dreams - into");
+    FixInfo("09_AriaResponseToAdmirePressure01", "It's demanding but", "It's demanding, but");
+    FixInfo("10_AriaResponse01", "The 'what ifs'", "The 'what-ifs'");
+    FixInfo("02_AriaGreeting08", "Well hello there!", "Well, hello there!");
+    {
+        var modifyShips = parentQuest.DialogTopics.SelectMany(t => t.Responses).Single(i => i.EditorID == "MAIN_PlayerModifyShips01");
+        if (modifyShips.Responses[0].ResponseText?.String == "I'd like to modify my ships")
+        {
+            modifyShips.Responses[0].ResponseText = "I'd like to modify my ships.";
+            changes.Add("INFO MAIN_PlayerModifyShips01: period added");
+        }
+    }
+
+    // P1 (user decision 2026-11-27): the Leave / Take it box shows only at the pilot seat, and it says what theft costs.
+    var theftBox = mod.Messages.Single(m => m.EditorID == "Astroneer_TheftWarning");
+    const string theftText = "This ship belongs to Aria's client. If you take it, the contract fails (or, after the hand-in, you steal "
+        + "the client's ship) and the United Colonies put a bounty on you: half the ship's value, at least 5,000 credits, plus the "
+        + "contract's reward if you already handed it in. UC security ships come after you in space.";
+    if (theftBox.Description?.String != theftText)
+    {
+        theftBox.Description = theftText;
+        changes.Add("MESG Astroneer_TheftWarning: the text names the bounty, its size and the UC ships");
+    }
+
+    // On-screen notices as Message records (shown with Show(), which also works on consoles), the BuildKit Messages.Hud
+    // shape written out here (vanilla HUD lines such as Trait_KidStuff_Msg_SentCredits: DESC, INAM 0, no flags, BNAM FFFFFFFF).
+    Message Hud(string editorId, string text, uint seconds)
+    {
+        var existing = mod.Messages.SingleOrDefault(m => m.EditorID == editorId);
+        if (existing != null) return existing;
+        var msg = new Message(mod.GetNextFormKey(), StarfieldRelease.Starfield)
+        {
+            EditorID = editorId, FormVersion = CkFormVersion, Description = text, INAM = 0, Flags = 0, DisplayTime = seconds, BNAM = 0xFFFFFFFF,
+        };
+        mod.Messages.Add(msg);
+        changes.Add($"added MESG {editorId} {msg.FormKey.ID:X6} (HUD line)");
+        return msg;
+    }
+    var boardingNotice = Hud("Astroneer_BoardingNotice", "This ship belongs to Aria's client. Taking its pilot seat is theft.", 4);
+    var bribePaid = Hud("Astroneer_BribePaid", "Paid Aria %.0f credits. Hand the ship in for the salvage and XP. The client pays no credits.", 5);
+    var shipBought = Hud("Astroneer_ShipBought", "You bought the ship for %.0f credits. It's registered to you.", 4);
+    var shipStolen = Hud("Astroneer_ShipStolen", "You stole the ship. UC bounty: %.0f credits.", 4);
+    foreach (var (name, target) in new[] {
+        ("BoardingNotice", boardingNotice.FormKey), ("BribePaidMessage", bribePaid.FormKey),
+        ("ShipBoughtMessage", shipBought.FormKey), ("ShipStolenMessage", shipStolen.FormKey) })
+    {
+        if (parentScript.Properties.Any(p => p.Name == name)) continue;
+        parentScript.Properties.Add(new ScriptObjectProperty
+        {
+            Name = name, Flags = ScriptProperty.Flag.Edited, Object = new FormLink<IStarfieldMajorRecordGetter>(target),
+        });
+        changes.Add($"set ParentQuest script property {name}");
+    }
+
+    // P4 (user decision 2026-11-27): a silent way back from the questions menus to the talk menu. The player is silent,
+    // so no recording is needed; the line starts MAIN_topics the way "About your work..." starts 19b_WorkQuestions.
+    var talkMenu = parentQuest.Scenes.Single(sc => sc.EditorID == "MAIN_topics");
+    var backTemplateTopic = parentQuest.DialogTopics.Single(t => t.EditorID == "19b_PlayerInquiry");
+    var backTemplateInfo = backTemplateTopic.Responses.Single();
+    foreach (var (sceneId, prefix) in new[] {
+        ("19_Questions", "19"), ("19b_WorkQuestions", "19b"), ("19c_BackgroundQuestions", "19c"), ("19d_PersonalQuestions", "19d") })
+    {
+        var topicId = $"{prefix}_PlayerBack";
+        if (parentQuest.DialogTopics.Any(t => t.EditorID == topicId)) continue;
+        var topic = new DialogTopic(mod.GetNextFormKey(), StarfieldRelease.Starfield)
+        {
+            EditorID = topicId, Quest = parentQuest.ToNullableLink<IQuestGetter>(), Name = backTemplateTopic.Name?.String,
+            Category = backTemplateTopic.Category, Subtype = backTemplateTopic.Subtype, SubtypeName = backTemplateTopic.SubtypeName,
+            Priority = backTemplateTopic.Priority,
+        };
+        parentQuest.DialogTopics.Add(topic);
+        var info = (DialogResponses)backTemplateInfo.Duplicate(mod.GetNextFormKey());
+        info.EditorID = $"{topicId}01";
+        info.Conditions.Clear();
+        info.VirtualMachineAdapter = null;
+        info.Responses.RemoveRange(1, info.Responses.Count - 1);
+        info.Responses[0].ResponseText = "Let's talk about something else.";
+        info.Responses[0].WEMFile = 0;
+        info.StartScene.SetTo(talkMenu);
+        topic.Responses.Add(info);
+        (topic.TopicInfoList ??= new()).Add(info.ToLink<IDialogResponsesGetter>());
+        var menu = parentQuest.Scenes.Single(sc => sc.EditorID == sceneId).Actions.OfType<PlayerDialogueSceneAction>().Single();
+        menu.DialogueList.Add(new PlayerDialogueSceneActionItem { PlayerChoice = topic.ToNullableLink<IDialogTopicGetter>() });
+        changes.Add($"added \"Let's talk about something else.\" ({topicId} {topic.FormKey.ID:X6}) to {sceneId}, back to MAIN_topics");
+    }
+
+    // P3 (user decision 2026-11-27): the hand-in lines also need ShipContractMissionScript.ReadyForTurnIn == 1, which
+    // EvaluateShip keeps up to date (stage 30 alone stays set when a requirement breaks again).
+    const string readyVar = "::ReadyForTurnIn_var";
+    var vmTemplate = backTemplateInfo.Conditions.OfType<ConditionFloat>().Single(c => c.Data is GetVMQuestVariableConditionData);
+    foreach (var handIn in parentQuest.DialogTopics.Single(t => t.EditorID == "04_Player").Responses)
+    {
+        if (handIn.Conditions.Any(c => c.Data is GetVMQuestVariableConditionData d && d.SecondParameter == readyVar)) continue;
+        var ready = (ConditionFloat)vmTemplate.DeepCopy();
+        var data = (GetVMQuestVariableConditionData)ready.Data;
+        data.FirstParameter.Link.SetTo(contractQuest.FormKey);
+        data.SecondParameter = readyVar;
+        ready.ComparisonValue = 1;
+        ready.CompareOperator = CompareOperator.EqualTo;
+        handIn.Conditions.Add(ready);
+        changes.Add($"INFO {handIn.EditorID}: also needs ShipContractMission {readyVar} == 1");
+    }
+
+    // B5: ship contracts are mission type 19 on the vanilla mission board (vanilla has 0 to 18, and ParentQuest.AddMissions
+    // appends ours, then logs a warning if the index isn't 19). Unset, MissionType was 0, the Bounty type.
+    var contractScript = contractQuest.VirtualMachineAdapter!.Scripts.Single(sc => sc.Name == "Astroneer:ShipContractMissionScript");
+    if (!contractScript.Properties.Any(p => p.Name == "MissionType"))
+    {
+        contractScript.Properties.Add(new ScriptIntProperty { Name = "MissionType", Flags = ScriptProperty.Flag.Edited, Data = 19 });
+        changes.Add("set ShipContractMission script property MissionType = 19");
+    }
+
+    // C5 and the sister storyline (user decision 2026-11-27): remove records nothing can reach. The two talks 11_Reflect and
+    // 12_BadNews (with 12b_BadNews) are started by nothing and have no recordings; AriaTestDialogue is upstream's test topic;
+    // twelve ship names and MissionTextDefault are in no list a script reads. They're removed first and the plugin is then
+    // searched for any link to them; one link stops the tool. The light-formids.tsv lines stay, so no other ID moves.
+    var removedKeys = new HashSet<FormKey>();
+    var deadScenes = parentQuest.Scenes.Where(sc => sc.EditorID is "11_Reflect" or "12_BadNews" or "12b_BadNews").ToList();
+    var deadTopicKeys = deadScenes.SelectMany(sc => sc.EnumerateFormLinks()).Select(l => l.FormKey).ToHashSet();
+    var deadTopics = parentQuest.DialogTopics
+        .Where(t => deadTopicKeys.Contains(t.FormKey) || t.EditorID is "11_AriaInquiry" or "12_AriaInquiry" or "AriaTestDialogue").ToList();
+    foreach (var scene in deadScenes)
+    {
+        removedKeys.Add(scene.FormKey);
+        parentQuest.Scenes.Remove(scene);
+    }
+    foreach (var topic in deadTopics)
+    {
+        removedKeys.Add(topic.FormKey);
+        foreach (var info in topic.Responses) removedKeys.Add(info.FormKey);
+        parentQuest.DialogTopics.Remove(topic);
+    }
+    var deadIds = new uint[] { 0x809, 0x872, 0x873, 0x874, 0x875, 0x876, 0x877, 0x878, 0x879, 0x87A, 0x87B, 0x87C, 0x849 };
+    foreach (var msg in mod.Messages.Where(m => deadIds.Contains(m.FormKey.ID)).ToList())
+    {
+        removedKeys.Add(msg.FormKey);
+        mod.Messages.Remove(msg.FormKey);
+    }
+    foreach (var list in mod.FormLists.Where(l => l.EditorID == "AstroneerMissionTexts").ToList())
+    {
+        removedKeys.Add(list.FormKey);
+        mod.FormLists.Remove(list.FormKey);
+    }
+    if (removedKeys.Count > 0)
+    {
+        var dangling = mod.EnumerateMajorRecords().Where(r => r.EnumerateFormLinks().Any(l => removedKeys.Contains(l.FormKey)))
+            .Select(r => r.EditorID ?? r.FormKey.ToString()).ToList();
+        if (dangling.Count > 0)
+        {
+            Console.Error.WriteLine($"records to remove are still linked from: {string.Join(", ", dangling)}; nothing written");
+            return 1;
+        }
+        changes.Add($"removed {deadScenes.Count} unreachable scenes ({string.Join(", ", deadScenes.Select(s => s.EditorID))}), "
+            + $"{deadTopics.Count} topics with their lines, and {removedKeys.Count - deadScenes.Count - deadTopics.Count - deadTopics.Sum(t => t.Responses.Count)} unused messages and lists "
+            + $"({removedKeys.Count} records in all)");
+    }
 }
 
 // BlueprintShips-Starfield.esm was a master, but nothing in the plugin uses it (user request, 2026-10-30).
