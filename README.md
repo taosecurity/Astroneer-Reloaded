@@ -55,6 +55,7 @@ Reloaded starts from codegangsta's source code on GitHub, which was last updated
 - **Show Debug Messages (PC only),** a Gameplay Option that shows the mod's log lines on screen as well (see "Logging" below).
 - **A test helper.** The console command `cgf "Astroneer.DebugHackContract"` makes the current contract ship meet every requirement as it is, after Aria has started the design. Hand it in to Aria as usual.
 - **One archive.** Scripts and Aria's voice ship in one archive, `Astroneer Reloaded - Main.ba2`.
+- **Research costs follow codegangsta's source code:** 5, 7 and 12 salvage for the three tiers of each starship line, and 5 for each Supply Chain project. His last release charged more (10, 12 and 18, and 10).
 
 ## Building from source
 

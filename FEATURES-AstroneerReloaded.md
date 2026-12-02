@@ -55,6 +55,7 @@ Reloaded starts from codegangsta's source code on GitHub, last updated on Decemb
 - **Shortcuts with Aria:** if you're short on time, you can bribe Aria for half the contract's credit reward, and she'll sign off the ship as it is. You get the salvage and XP, but the client pays no credits, and only the hand-in is left in her menu. You can also buy the ship for the contract's reward, and it's registered to you. Or you can pay her half of that to look the other way: the ship is yours at once, unregistered (a ship technician, Aria included, registers it), with no bounty and no UC security ships. A ship you pay for goes straight into your fleet, so the landing pad stays free for the next contract.
 - **Graf's Nova Galactic 1x1 habs** count toward contracts when that mod is installed (it isn't a master).
 - **Show Debug Messages (PC only),** a Gameplay Option, shows the mod's log lines on screen.
+- **Research costs follow codegangsta's source code** (5, 7 and 12 salvage per tier, and 5 for Supply Chain), which is less than his last release charged (10, 12 and 18, and 10).
 
 ### Install
 
