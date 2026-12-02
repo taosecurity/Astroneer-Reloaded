@@ -24,10 +24,12 @@ It's a separate plugin (`Astroneer Reloaded.esm`), so don't install it alongside
 - **Progression:** contracts earn XP, credits and salvage. You can spend salvage on over 25 research projects for global upgrades and new ship parts, and Aria sells ship parts to you at a 20% discount from the start.
 - **Space encounters:** you can meet your creations out in space, as friendly traffic or as enemies. Fly with them, fight them, or try a little piracy.
 
-### What didn't work in the original, and how Reloaded fixes it
+### What didn't work in the original source, and how Reloaded fixes it
 
-- **Aria never appeared** at the spaceport, because a newer script setting for her location was never filled in the plugin. Reloaded fills it, and it also stops her from being placed twice.
-- **Aria had no lip sync,** because the original shipped no lip files. Reloaded generates them with the Creation Kit's own tools.
+Reloaded starts from codegangsta's source code on GitHub, last updated on December 10, 2023. These are the problems we found in that source. The mod as codegangsta released it may have differed in places: for example, Aria appeared in the released mod, but a build from the final source didn't place her.
+
+- **A build from the final source had no Aria,** because codegangsta's last change needed a location setting that the plugin in the repository didn't have yet. Reloaded fills it, and it also stops her from being placed twice.
+- **Aria had no lip sync,** because the source has no lip files. Reloaded generates them with the Creation Kit's own tools.
 - **Nobody else could build the scripts,** because they used a community compiler and a build that ran on the author's own PC. Reloaded ports them to standard Papyrus, so they build with the Creation Kit's official compiler.
 - **The plugin was missing data the current game expects,** and it needed a master file (`BlueprintShips-Starfield.esm`) that it never used. Reloaded fills the missing data and drops that master.
 - **29 of the game's buildable exterior habs didn't count** toward contracts. Reloaded adds them.

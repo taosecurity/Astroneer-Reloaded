@@ -15,13 +15,13 @@ Welcome to **Astroneer Reloaded**, a mod for Starfield that puts you in the shoe
 
 **Ready to take the helm of your shipbuilding career?** Download Astroneer Reloaded and start forging the future of space travel in Starfield!
 
-## What didn't work in the original, and how Reloaded fixes it
+## What didn't work in the original source, and how Reloaded fixes it
 
-codegangsta's last version of Astroneer was made for an early version of Starfield. These are the problems we found in it and how Reloaded fixes each one.
+Reloaded starts from codegangsta's source code on GitHub, which was last updated on December 10, 2023, for an early version of Starfield. These are the problems we found in that source and how Reloaded fixes each one. The mod as codegangsta released it may have differed in places. For example, Aria appeared at the spaceport in the released mod, but a build from the final source didn't place her.
 
-- **Aria never appeared.** The script that places Aria at the New Atlantis spaceport gained a new setting for her location after the plugin was last updated, so the setting was empty and the script placed nothing. Reloaded fills it with the spaceport's landing marker.
-- **Aria could appear twice.** Her setup ran twice when the quest started, and each run placed its own Aria and her wall. Reloaded lets only one run place her, and it removes any extra Aria or wall that an earlier save already has.
-- **Aria had no lip sync.** The original never shipped lip files. Reloaded generates them with the Creation Kit's own tools from the plugin's text, so her lips move with her recorded lines.
+- **A build from the final source had no Aria.** codegangsta's last change made the script place Aria's wall at a new location setting, but the plugin in the repository was last updated five days before that change, so the setting was empty and the script placed nothing. Reloaded fills it with the spaceport's landing marker.
+- **Aria could appear twice.** Her setup ran twice when the quest started, and each run placed its own Aria and her wall. Reloaded lets only one run place her, and it removes any extra Aria or wall that a save already has.
+- **Aria had no lip sync.** The source has no lip files. Reloaded generates them with the Creation Kit's own tools from the plugin's text, so her lips move with her recorded lines.
 - **Nobody else could build the scripts.** The scripts used Caprica, a community Papyrus compiler, and the original's Makefile built them over SSH on the author's own PC. Reloaded ports them to standard Papyrus, so they build with the Creation Kit's official compiler, and `build.sh` builds the whole release.
 - **The plugin was missing data the current game expects.** Dialogue topic types, keyword defaults, quest alias counts and response data were empty, and one script setting pointed at a record that no longer exists. Reloaded's build tool (`tools/esm-fixup`) fills those fields and removes the leftover setting.
 - **The plugin needed a file it never used.** It listed `BlueprintShips-Starfield.esm` as a master although nothing used it. Reloaded removes that master, so `Starfield.esm` is the only one.
@@ -142,7 +142,7 @@ Mods that add new habs or completely replace existing habs may keep Astroneer Re
 
 ## License
 
-codegangsta released Astroneer under [Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/). That license lets anyone share the mod and adapt it (remix, transform and build upon it) for any noncommercial purpose, on three conditions: give credit to the original author, link to the license, and say what was changed. Astroneer Reloaded meets all three: the credits are below, the license is linked here, and every change is listed above in "What didn't work in the original, and how Reloaded fixes it" and "What Reloaded adds".
+codegangsta released Astroneer under [Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/). That license lets anyone share the mod and adapt it (remix, transform and build upon it) for any noncommercial purpose, on three conditions: give credit to the original author, link to the license, and say what was changed. Astroneer Reloaded meets all three: the credits are below, the license is linked here, and every change is listed above in "What didn't work in the original source, and how Reloaded fixes it" and "What Reloaded adds".
 
 Astroneer Reloaded is licensed under the same CC BY-NC 4.0 license. The full text is in `LICENSE.md`. It is free and noncommercial: there are no paywalls, paid downloads or paid early access.
 
