@@ -18,6 +18,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 TOOLS="${HOUSE_TOOLS:-../tools}"   # optional house tools beside this repo
 P="AstroneerReloaded"
+cmp -s README.md FEATURES-AstroneerReloaded.md || { echo "ERROR: README.md must be an exact copy of FEATURES-AstroneerReloaded.md (cp FEATURES-AstroneerReloaded.md README.md)"; exit 1; }
 
 VERSION=$(sed -n 's/^ *"version": *"\([0-9.]*\)".*/\1/p' sfmod.json | head -1)
 [ -n "$VERSION" ] || { echo "sfmod.json has no version"; exit 1; }

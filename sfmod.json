@@ -15,8 +15,7 @@
     "folder": "out",
     "files": {
       "README.md": "README-{name}.md",
-      "LICENSE.md": "LICENSE-{name}.md",
-      "FEATURES-AstroneerReloaded.md": "FEATURES-{name}.md"
+      "LICENSE.md": "LICENSE-{name}.md"
     }
   }
 }

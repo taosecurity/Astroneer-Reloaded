@@ -11,6 +11,8 @@ Become a freelance starship designer. Take ship contracts from the mission board
 
 ## Full description
 
+**Astroneer Reloaded: Become a Starship Designer**
+
 **Live your dream as a starship designer!** Welcome to **Astroneer Reloaded**, a mod for Starfield that puts you in the shoes of a freelance ship designer. With this mod, you're not just exploring the galaxy. You're shaping it, one ship at a time!
 
 **Astroneer Reloaded** is an update of the original [Astroneer](https://github.com/codegangsta/Astroneer) mod published by codegangsta. I'm Richard Bejtlich (taosecurity), and I was a fan of the original mod, but it hasn't been updated since December 10, 2023. Reloaded fixes the problems that kept the original from working in today's game, and it adds new ways to finish, buy or steal a contract ship. The original's license, CC BY-NC 4.0, allows anyone to adapt and build on the mod for noncommercial use, as long as they credit the original and say what they changed (see "License" below). I tried contacting codegangsta by various methods, but did not hear a response. This mod complies with his original license, so I am publishing it within the guidelines of his wishes.
@@ -106,6 +108,14 @@ Here is how you can help.
 The mod has two files: `AstroneerReloaded.esm` (the plugin) and `AstroneerReloaded - Main.ba2` (scripts and Aria's voice). It needs no script extender or other mods. Starfield loads the plugin itself, and it loads the archive automatically with it.
 
 - **With a mod manager (recommended).** Install the download with Vortex or Mod Organizer 2 and enable `AstroneerReloaded.esm`. This also works for the Game Pass version.
+- **Manually.** Do this only if you don't use a mod manager, which rewrites the plugin list (`Plugins.txt`) itself. Follow the steps below.
+
+1. Copy both files into Starfield's `Data` folder (for Steam, `steamapps\common\Starfield\Data`).
+2. Signed in to the Windows account you play from, open `%LOCALAPPDATA%\Starfield\Plugins.txt` (create it if it doesn't exist) and add this line. Starfield only loads plugins listed in this file, and the `*` turns the plugin on:
+   ```
+   *AstroneerReloaded.esm
+   ```
+3. Start the game normally.
 
 ### Adding to or removing from a save
 
@@ -140,6 +150,10 @@ There may be bugs or conflicts with other mods. Here are some common issues and 
 - **Reactor class requirement not working properly.** If the reactor class isn't calculated properly, another mod probably changes the reactors. Astroneer Reloaded uses a native Papyrus function to get the reactor class keyword, and a mod that changes reactors can make it return the wrong keyword. To fix this and still keep all your mods, you can turn off the reactor class requirement with the console command `cgf "Astroneer.DisableReactorClass"`. To turn it on again, use `cgf "Astroneer.EnableReactorClass"`.
 - **Aria isn't at the New Atlantis spaceport.** Aria should always be at the New Atlantis spaceport. If for some reason she isn't, you can reset her location with the console command `cgf "Astroneer.DebugResetAria"`. She keeps the parts your Procurement research unlocked.
 - **Hab calculations not working properly.** Mods that add new habs or completely replace existing habs may keep Astroneer Reloaded from detecting the type of a hab. To fix this, there must be a patch for your mod and Astroneer Reloaded. Graf's Nova Galactic 1x1 habs are supported without a patch. Please report problems with this version on the Astroneer Reloaded page, with a detailed list of the mods you use, not to the original author.
+
+### Building from source
+
+With the Starfield Creation Kit installed from Steam and [sf-mod-build](https://github.com/taosecurity/sf-mod-build) 0.5.1 or later, run `./build.sh` in Git Bash. It compiles `src\` with the Creation Kit's Papyrus compiler, packs the scripts and voice files with Archive2, and writes the release zip to `out\` (the project file is `sfmod.json`). If sf-mod-build isn't on your PATH, set `SF_MOD_BUILD` to its program. If Starfield isn't in the default Steam folder, set `GAME_DIR` to the Starfield folder.
 
 ### Built with Public Modding Tools
 
