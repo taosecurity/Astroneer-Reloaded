@@ -13,7 +13,7 @@ Become a freelance starship designer. Take ship contracts from the mission board
 
 **Live your dream as a starship designer!** Astroneer Reloaded puts you in the shoes of a freelance ship designer. You're not just exploring the galaxy. You're shaping it, one ship at a time!
 
-It's an update of [Astroneer](https://github.com/codegangsta/Astroneer) by codegangsta for the current version of Starfield. I'm Richard Bejtlich (taosecurity), and I was a fan of the original mod, but it hasn't been updated since December 10, 2023. Reloaded fixes the problems that kept it from working in today's game, and it adds new ways to finish, buy or steal a contract ship. The original's license, CC BY-NC 4.0, allows anyone to adapt and build on the mod for noncommercial use, as long as they credit the original and say what they changed, which this page does.
+Astroneer Reloaded is an update of the original [Astroneer](https://github.com/codegangsta/Astroneer) mod published by codegangsta. I'm Richard Bejtlich (taosecurity), and I was a fan of the original mod, but it hasn't been updated since December 10, 2023. Reloaded fixes the problems that kept it from working in today's game, and it adds new ways to finish, buy or steal a contract ship. The original's license, CC BY-NC 4.0, allows anyone to adapt and build on the mod for noncommercial use, as long as they credit the original and say what they changed, which this page does.
 
 It's a separate plugin (`AstroneerReloaded.esm`), so don't install it alongside the original `Astroneer.esm`, and start it fresh rather than continue an Astroneer save.
 
