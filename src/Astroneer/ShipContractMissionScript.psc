@@ -106,12 +106,59 @@ Function MarkBribed()
   Trace("Bribed: the client pays no credits for this contract (salvage and XP stay)", False)
 EndFunction
 
-; 1.2.5 (A3): the ship's value as Papyrus sees it. The 1.2.5 test compares it with the value the ship builder shows (P0).
-Int Function ShipValue()
-  if ContractShip == None
-    return 0
+; 1.2.7: a finished mission is counted by the board under MissionTypes[MissionType], and MissionType is a Const 19. When
+; another mod adds a mission type first, index 19 is that mod's type (the 1.2.6 test: ship contracts were 21), so the
+; vanilla bookkeeping would show that type's message and count the contract toward it. Then these overrides do the same
+; steps as MissionQuestScript's, but count the contract in Astroneer's own global and skip the other type's message.
+Bool Function MissionTypeIsOurs()
+  MissionParentScript:MissionType[] types = MissionParent.MissionTypes
+  return MissionType >= 0 && MissionType < types.Length && types[MissionType].missionTypeKeyword == AstroneerParent.MissionTypeShipContract
+EndFunction
+
+Guard ContractStateGuard ProtectsFunctionLogic
+
+Function MissionComplete()
+  if MissionTypeIsOurs()
+    Parent.MissionComplete()
+    return
   endif
-  return ContractShip.GetGoldValue()
+  Trace("MissionComplete: mission type " + MissionType + " on the board isn't ship contracts; counted by Astroneer")
+  LockGuard ContractStateGuard
+    if PlayerAcceptedQuest && PlayerFailedQuest == False && PlayerCompletedQuest == False
+      PlayerCompletedQuest = True
+      AstroneerParent.MissionCompletedShipContract.Mod(1.0)
+      MissionParent.SendMissionCompletedEvent(Self)
+      if Utility.IsGameMenuPaused() == False
+        Utility.Wait(1.0)
+      endif
+      CompleteAllObjectives()
+      StopQuestTimer()
+      SetStage(CompleteStage)
+    endif
+    if ShutdownOnCompletion
+      MissionShutdown()
+    endif
+  EndLockGuard
+EndFunction
+
+Function MissionFailed()
+  if MissionTypeIsOurs()
+    Parent.MissionFailed()
+    return
+  endif
+  Trace("MissionFailed: mission type " + MissionType + " on the board isn't ship contracts; no other type's message")
+  LockGuard ContractStateGuard
+    if PlayerAcceptedQuest && PlayerCompletedQuest == False
+      PlayerFailedQuest = True
+      MissionParent.SendMissionCompletedEvent(Self, True)
+      FailAllObjectives()
+      SetStage(FailStage)
+      StopQuestTimer()
+      if ShutdownOnFailure
+        MissionShutdown()
+      endif
+    endif
+  EndLockGuard
 EndFunction
 
 Event OnStageSet(Int stageId, Int itemId)
@@ -217,7 +264,7 @@ Function StageDesign()
   Trace("StageDesign")
 
   Self.ContractShip = AstroneerParent.AddContractShip(Mission)
-  AstroneerParent.SetContractPrices(BribePrice(), BuyoutPrice())
+  AstroneerParent.SetContractPrices(BribePrice(), BuyoutPrice(), LookAwayPrice())
 
   Actor player = Game.GetPlayer()
   Self.RegisterForRemoteEvent(player, "OnPlayerModifiedShip")
@@ -563,14 +610,15 @@ Int Function BribePrice()
   return Mission.RewardCredits / 2
 EndFunction
 
-; 1.2.4: the full credit reward (buy the contract ship from Aria). 1.2.5 (A3, B1 in the design notes): the reward or the
-; ship's value (GetGoldValue, free parts included), whichever is higher, so free parts aren't a profit.
+; 1.2.4: the full credit reward (buy the contract ship from Aria). 1.2.7 (user decision 2026-12-02): always the reward.
+; 1.2.5 also used the ship's value, but GetGoldValue returns -1 for a ship and no Papyrus function reads its value.
 Int Function BuyoutPrice()
-  Int value = ShipValue()
-  if value > Mission.RewardCredits
-    return value
-  endif
   return Mission.RewardCredits
+EndFunction
+
+; 1.2.7 (user decision 2026-12-02): pay Aria to look the other way for half the buy price.
+Int Function LookAwayPrice()
+  return BuyoutPrice() / 2
 EndFunction
 
 ; 1.2.4: the ship was bought. The contract ends with no reward and no failure: StageFailed's cleanup, but the ship
@@ -597,9 +645,8 @@ Function EvaluateShip()
     EnableShip(False)
   endif
   UpdateObjectiveValues()
-  AstroneerParent.SetContractPrices(BribePrice(), BuyoutPrice()) ; also covers saves made mid-contract before 1.2.3
-  ; 1.2.5 (A3, P0 in the design notes): the 1.2.5 test compares this value with the one the ship builder shows.
-  Trace("Ship value (GetGoldValue) " + ShipValue() + ", contract reward " + Mission.RewardCredits + ", buy price " + BuyoutPrice() + ", bribe " + BribePrice(), False)
+  AstroneerParent.SetContractPrices(BribePrice(), BuyoutPrice(), LookAwayPrice()) ; also covers saves made mid-contract before 1.2.3
+  Trace("Prices: contract reward " + Mission.RewardCredits + ", buy price " + BuyoutPrice() + ", bribe " + BribePrice() + ", look-away " + LookAwayPrice(), False)
 
   if AllShipObjectivesComplete()
     Trace("All ship objectives complete; turn-in stage")

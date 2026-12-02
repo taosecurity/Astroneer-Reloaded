@@ -628,8 +628,8 @@ if (!parentQuest.DialogTopics.Any(t => t.EditorID == "MAIN_PlayerBuyContractShip
     // P1 (user decision 2026-11-27): the Leave / Take it box shows only at the pilot seat, and it says what theft costs.
     var theftBox = mod.Messages.Single(m => m.EditorID == "Astroneer_TheftWarning");
     const string theftText = "This ship belongs to Aria's client. If you take it, the contract fails (or, after the hand-in, you steal "
-        + "the client's ship) and the United Colonies put a bounty on you: half the ship's value, at least 5,000 credits, plus the "
-        + "contract's reward if you already handed it in. UC security ships come after you in space.";
+        + "the client's ship) and the United Colonies put a bounty on you: 5,000 credits, plus the contract's reward if you "
+        + "already handed it in. UC security ships come after you in space."; // 1.2.7: no value share (Papyrus can't read a ship's value)
     if (theftBox.Description?.String != theftText)
     {
         theftBox.Description = theftText;
@@ -831,6 +831,131 @@ if (!parentQuest.DialogTopics.Any(t => t.EditorID == "MAIN_PlayerBuyContractShip
         info.Conditions.Add(upTo);
         info.Conditions.Add(ContractVar(readyVar, 0));
         changes.Add($"INFO {info.EditorID}: switching contracts shows at stage 20 to 30 while {readyVar} == 0");
+    }
+}
+
+// ---- 1.2.7 (2026-12-02, user decisions from the 1.2.6 test) --------------------------------------
+// (1) After a "finish it" bribe only the hand-in is left: every other contract choice needs ::Bribed_var == 0.
+// (2) Pay Aria to look the other way: "[Look the other way: N credits] ..." at stage 20 to 30 while the player carries N
+//     (half the buy price, GLOB Astroneer_LookAwayCost) and the contract isn't bribed. She answers with her RECORDED
+//     "Of course!" (WEMFile of MAIN_AriaModifyContractShipResponse reused, user OK 2026-12-02), and
+//     Astroneer:Dialogue.LookAwayContractShip gives the player the ship unregistered, with no crime.
+// (3) The bribe, buy and look-away fragments run when Aria starts her answer (OnBegin), not after it (OnEnd): the
+//     1.2.6 test showed the hub menu built before BribeAria had moved the contract on, so the old choices stayed.
+{
+    var vmTemplate = parentQuest.DialogTopics.Single(t => t.EditorID == "19b_PlayerInquiry").Responses.Single()
+        .Conditions.OfType<ConditionFloat>().Single(c => c.Data is GetVMQuestVariableConditionData);
+    ConditionFloat NotBribed()
+    {
+        var c = (ConditionFloat)vmTemplate.DeepCopy();
+        var d = (GetVMQuestVariableConditionData)c.Data;
+        d.FirstParameter.Link.SetTo(contractQuest.FormKey);
+        d.SecondParameter = "::Bribed_var";
+        c.CompareOperator = CompareOperator.EqualTo;
+        c.ComparisonValue = 0;
+        return c;
+    }
+    bool HasBribed(DialogResponses info) =>
+        info.Conditions.Any(c => c.Data is GetVMQuestVariableConditionData d && d.SecondParameter == "::Bribed_var");
+
+    // (2) The look-away choice, built like the buy (step 1.2.4).
+    if (!parentQuest.DialogTopics.Any(t => t.EditorID == "MAIN_PlayerLookAway"))
+    {
+        var ofCourse = parentQuest.DialogTopics.Single(t => t.EditorID == "MAIN_AriaModifyContractShipResponse")
+            .Responses.SingleOrDefault(i => i.Responses.FirstOrDefault()?.ResponseText?.String == "Of course!");
+        var ofCourseWem = ofCourse?.Responses[0].WEMFile ?? 0;
+        var buyGlobal = mod.Globals.SingleOrDefault(g => g.EditorID == "Astroneer_BuyoutCost");
+        var buyAsk = parentQuest.DialogTopics.SingleOrDefault(t => t.EditorID == "MAIN_PlayerBuyContractShip")?.Responses.SingleOrDefault();
+        if (ofCourseWem == 0 || buyGlobal == null || buyAsk == null)
+        {
+            Console.Error.WriteLine("Aria's recorded \"Of course!\", GLOB Astroneer_BuyoutCost or MAIN_PlayerBuyContractShip01 (step 1.2.4) not found");
+            return 1;
+        }
+        var lookGlobal = (Global)buyGlobal.Duplicate(mod.GetNextFormKey());
+        lookGlobal.EditorID = "Astroneer_LookAwayCost";
+        lookGlobal.Data = 0;
+        mod.Globals.Add(lookGlobal);
+        parentQuest.TextDisplayGlobals.Add(lookGlobal.ToLink<IGlobalGetter>());
+
+        var ask = CopyTopic(0x001207, "MAIN_PlayerLookAway");
+        var askInfo = CopyInfo(0x001208, ask, "MAIN_PlayerLookAway01",
+            "[Look the other way: <Global=Astroneer_LookAwayCost> credits] I'm taking this one, Aria. You never saw me.");
+        // The buy's conditions (stage 20 to 30, the player carries the price), with the look-away price.
+        askInfo.Conditions.Clear();
+        foreach (var condition in buyAsk.Conditions)
+        {
+            var copy = condition.DeepCopy();
+            if (copy is ConditionGlobal g && g.ComparisonValue.FormKey == buyGlobal.FormKey)
+                g.ComparisonValue = lookGlobal.ToLink<IGlobalGetter>();
+            askInfo.Conditions.Add(copy);
+        }
+        if (!askInfo.Conditions.OfType<ConditionGlobal>().Any(g => g.ComparisonValue.FormKey == lookGlobal.FormKey))
+        {
+            Console.Error.WriteLine("look-away: the buy choice has no credits condition to copy");
+            return 1;
+        }
+
+        var answer = CopyTopic(0x00120B, "MAIN_AriaLookAwayResponse");
+        var reply = CopyInfo(0x00120C, answer, "MAIN_AriaLookAwayResponse01", "Of course!", ofCourseWem);
+        var frags = reply.VirtualMachineAdapter?.ScriptFragments;
+        foreach (var fragment in new[] { frags?.OnBegin, frags?.OnEnd })
+            if (fragment != null && fragment.FragmentName == "ModifyContractShip") fragment.FragmentName = "LookAwayContractShip";
+        if (frags?.OnBegin?.FragmentName != "LookAwayContractShip" && frags?.OnEnd?.FragmentName != "LookAwayContractShip")
+        {
+            Console.Error.WriteLine("look-away reply: no ModifyContractShip fragment to rename");
+            return 1;
+        }
+        AddToHub(ask, answer);
+
+        var lookPaid = new Message(mod.GetNextFormKey(), StarfieldRelease.Starfield)
+        {
+            EditorID = "Astroneer_LookAwayPaid", FormVersion = CkFormVersion,
+            Description = "Paid Aria %.0f credits to look the other way. The ship is yours, unregistered, and nobody reports it.",
+            INAM = 0, Flags = 0, DisplayTime = 5, BNAM = 0xFFFFFFFF,
+        };
+        mod.Messages.Add(lookPaid);
+        foreach (var (name, target) in new[] { ("LookAwayCost", lookGlobal.FormKey), ("LookAwayMessage", lookPaid.FormKey) })
+            parentScript.Properties.Add(new ScriptObjectProperty
+            {
+                Name = name, Flags = ScriptProperty.Flag.Edited, Object = new FormLink<IStarfieldMajorRecordGetter>(target),
+            });
+        changes.Add($"added GLOB Astroneer_LookAwayCost {lookGlobal.FormKey.ID:X6} (ParentQuest text display global, script property LookAwayCost)");
+        changes.Add($"added MESG Astroneer_LookAwayPaid {lookPaid.FormKey.ID:X6} (HUD line, script property LookAwayMessage)");
+        changes.Add($"added \"[Look the other way: N credits]\" to Aria's hub (stage 20-30, player has N credits); reply \"Of course!\" reuses WEM {ofCourseWem}");
+    }
+
+    // (1) Every contract choice except the hand-in needs an unbribed contract. The hand-in lines (04_Player01-10), the
+    // questions, "I'd like to modify my ships." and the closing lines are left as they are.
+    var hubTopics = new[] { "MAIN_PlayerCheckContractShip", "MAIN_PlayerBribeAria", "MAIN_PlayerBuyContractShip", "MAIN_PlayerLookAway", "18_PlayerInquiry" };
+    var notBribed = parentQuest.DialogTopics.Where(t => hubTopics.Contains(t.EditorID)).SelectMany(t => t.Responses).ToList();
+    var shipBuilder = parentQuest.DialogTopics.SelectMany(t => t.Responses)
+        .Where(i => i.Responses.FirstOrDefault()?.ResponseText?.String?.StartsWith("[Ship Builder]") == true).ToList();
+    if (notBribed.Count < 5 || shipBuilder.Count != 2)
+    {
+        Console.Error.WriteLine($"bribe conditions: expected the 5 contract choices and 2 [Ship Builder] lines; found {notBribed.Count} and {shipBuilder.Count}");
+        return 1;
+    }
+    foreach (var info in notBribed.Concat(shipBuilder))
+    {
+        if (HasBribed(info)) continue;
+        info.Conditions.Add(NotBribed());
+        changes.Add($"INFO {info.EditorID ?? info.FormKey.ToString()}: only while the contract isn't bribed (::Bribed_var == 0)");
+    }
+
+    // (3) Fragments on OnBegin.
+    foreach (var (topic, fragmentName) in new[] {
+        ("MAIN_AriaBribeResponse", "BribeAria"), ("MAIN_AriaBuyContractShipResponse", "BuyContractShip"), ("MAIN_AriaLookAwayResponse", "LookAwayContractShip") })
+    {
+        var frags = parentQuest.DialogTopics.Single(t => t.EditorID == topic).Responses.Single().VirtualMachineAdapter?.ScriptFragments;
+        if (frags?.OnBegin?.FragmentName == fragmentName) continue;
+        if (frags?.OnEnd?.FragmentName != fragmentName)
+        {
+            Console.Error.WriteLine($"{topic}: no {fragmentName} fragment");
+            return 1;
+        }
+        frags.OnBegin = frags.OnEnd;
+        frags.OnEnd = null;
+        changes.Add($"INFO {topic}01: {fragmentName} runs when Aria starts her answer (OnBegin)");
     }
 }
 

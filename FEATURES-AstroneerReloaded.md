@@ -1,6 +1,6 @@
 # Astroneer Reloaded
 
-Version: 1.2.6
+Version: 1.2.7
 Category: Ships
 Also fits: Gameplay
 Why: It's a ship-design career, because contracts, research and Aria are all about building ships.
@@ -30,8 +30,9 @@ It's an update of [Astroneer](https://github.com/codegangsta/Astroneer) by codeg
 - The contract updates as soon as you close the ship builder, and "What do you think of this ship?" checks it right away.
 - After Aria's introduction, a quest marker points to the mission board next to the New Atlantis landing pad until you accept a contract.
 - A finished contract ship waits on its pad until you walk near it, then takes off a minute later, so you can watch it leave.
-- Flying off in a finished contract ship is theft. The objective says so, boarding it shows a notice, and its pilot seat asks Leave or Take it. Taking it means a United Colonies bounty (half the ship's value, at least 5,000 credits, plus the reward if you already handed it in) and UC security ships. A stolen ship is unregistered: register it with a ship technician before you sell it.
-- If you're short on time, you can bribe Aria for half the contract's credit reward, and she'll sign off the ship as it is; you get the salvage and XP, but the client pays no credits. Or you can buy the ship for the reward or its value, whichever is higher, and it's registered to you.
+- Flying off in a finished contract ship is theft. The objective says so, boarding it shows a notice, and its pilot seat asks Leave or Take it. Taking it means a United Colonies bounty (5,000 credits, plus the reward if you already handed it in) and UC security ships. A stolen ship is unregistered: register it with a ship technician before you sell it.
+- If you're short on time, you can bribe Aria for half the contract's credit reward, and she'll sign off the ship as it is; you get the salvage and XP, but the client pays no credits, and only the hand-in is left in her menu. Or you can buy the ship for the contract's reward, and it's registered to you. Or you can pay half of that to look the other way: the ship is yours at once, unregistered (a ship technician registers it), with no bounty and no UC security ships.
+- Ship contracts keep working when another mod adds a mission board type before Astroneer's.
 - Aria's quest marker stays on her while you design, the hand-in waits until the ship meets every requirement again if you break one, and her questions menus have a way back to the talk menu.
 - Subtitles are fixed, and the unused `BlueprintShips-Starfield.esm` master is removed.
 
@@ -69,6 +70,7 @@ To see the same lines on screen while you play, set **Settings > Gameplay Option
 ### Known issues
 
 - Aria's answers in her questions menus have no recording, as in the original, so they show as subtitles only. Her "Let me take a look." is silent too.
+- Papyrus can't read a ship's value, so every price comes from the contract's reward. The fee at a ship technician to register a stolen or looked-away ship still comes from the ship's real value.
 
 ## Requirements
 
@@ -76,11 +78,11 @@ The mod needs only the base game (`Starfield.esm`). It doesn't need SFSE. Graf's
 
 ## Tested game version
 
-It was tested on Starfield 1.16.244 (Steam). Versions up to 1.0.3 passed in game, and the 1.2.1 smoke test passed (2026-11-12). TBD: 1.2.6 hasn't been tested in game yet, so fill this in after the in-game test.
+It was tested on Starfield 1.16.244 (Steam). Versions up to 1.0.3 passed in game, and the 1.2.1 smoke test passed (2026-11-12). Version 1.2.6 was tested in game on 2026-12-02, and its fixes are in 1.2.7, which hasn't been tested in game yet. TBD: fill in the 1.2.7 result after the in-game test.
 
 ## Source code
 
-The source is at [github.com/taosecurity/Astroneer-Reloaded](https://github.com/taosecurity/Astroneer-Reloaded). TBD: the 1.1.0-1.2.6 changes are on branch `reloaded` and aren't pushed yet.
+The source is at [github.com/taosecurity/Astroneer-Reloaded](https://github.com/taosecurity/Astroneer-Reloaded). TBD: the 1.1.0 to 1.2.7 changes are on branch `reloaded` and aren't pushed yet.
 
 ## License
 

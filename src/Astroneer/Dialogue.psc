@@ -72,8 +72,8 @@ EndFunction
 ; dialogue condition already checked the stage and the player's credits; check again before taking them.
 Function BribeAria(ObjectReference speaker)
   Astroneer:ShipContractMissionScript mission = GetMission()
-  if mission.ContractShip == None || mission.GetStage() != mission.DesignStage
-    Trace("BribeAria: no contract at the design stage; nothing paid")
+  if mission.ContractShip == None || mission.GetStage() != mission.DesignStage || mission.Bribed
+    Trace("BribeAria: no unbribed contract at the design stage; nothing paid")
     return
   endif
   Int cost = mission.BribePrice()
@@ -94,27 +94,39 @@ Function BribeAria(ObjectReference speaker)
 EndFunction
 
 ; 1.2.4: "[Buy the ship: N credits] I'd like to keep this one, Aria." -> Aria: "Absolutely!" (her recorded line). N is the
-; full credit reward. The contract is closed (no reward, no failure) and the ship is the player's, unregistered, no crime.
-; 1.2.5 (A3): N is the reward or the ship's value, whichever is higher, and the bought ship comes registered.
+; full credit reward. The contract is closed (no reward, no failure) and the ship is the player's, with no crime.
+; 1.2.5 (A3): the bought ship comes registered. 1.2.7: N is always the reward (Papyrus can't read a ship's value), and
+; a bribed contract can't be bought (its ship goes to the client).
 Function BuyContractShip(ObjectReference speaker)
+  Astroneer:ShipContractMissionScript mission = GetMission()
+  PayForContractShip("BuyContractShip", mission.BuyoutPrice(), True)
+EndFunction
+
+; 1.2.7 (user decision 2026-12-02): "[Look the other way: N credits] I'm taking this one, Aria. You never saw me." -> Aria:
+; "Of course!" (her recorded line). N is half the buy price. Like the buy, but the ship stays unregistered.
+Function LookAwayContractShip(ObjectReference speaker)
+  Astroneer:ShipContractMissionScript mission = GetMission()
+  PayForContractShip("LookAwayContractShip", mission.LookAwayPrice(), False)
+EndFunction
+
+Function PayForContractShip(String asWhat, Int aiCost, Bool abRegister)
   Astroneer:ParentQuest pq = GetOwningQuest() as Astroneer:ParentQuest
   Astroneer:ShipContractMissionScript mission = GetMission()
   Int stage = mission.GetStage()
   spaceshipreference ship = mission.ContractShip
-  if ship == None || stage < mission.DesignStage || stage > mission.TurnInStage
-    Trace("BuyContractShip: no contract ship to buy (stage " + stage + "); nothing paid")
+  if ship == None || stage < mission.DesignStage || stage > mission.TurnInStage || mission.Bribed
+    Trace(asWhat + ": no unbribed contract ship (stage " + stage + ", bribed " + mission.Bribed + "); nothing paid")
     return
   endif
-  Int cost = mission.BuyoutPrice()
   Actor player = Game.GetPlayer()
   MiscObject credits = Game.GetCredits()
-  if player.GetItemCount(credits) < cost
-    Trace("BuyContractShip: player has " + player.GetItemCount(credits) + " credits, price " + cost + "; nothing paid")
+  if player.GetItemCount(credits) < aiCost
+    Trace(asWhat + ": player has " + player.GetItemCount(credits) + " credits, price " + aiCost + "; nothing paid")
     return
   endif
-  player.RemoveItem(credits, cost) ; 1.2.5 (A2): spent, not given to Aria
-  Trace("BuyContractShip: paid " + cost + " credits for " + ship)
-  pq.TakeShip(ship, True, cost)
+  player.RemoveItem(credits, aiCost) ; 1.2.5 (A2): spent, not given to Aria
+  Trace(asWhat + ": paid " + aiCost + " credits for " + ship)
+  pq.TakeShip(ship, True, aiCost, abRegister)
 EndFunction
 
 Function CompleteDialogueReflect(ObjectReference speaker)

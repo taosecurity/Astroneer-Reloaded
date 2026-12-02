@@ -112,9 +112,7 @@ Group Theft
   Form Property SecurityShipBase Auto Const
   {LvlShip_GuardShip_UC (Starfield.esm 05BD8C), the UC guard ship SQ_GuardShips sends as reinforcements.}
   Int Property TheftBounty = 5000 Auto Const
-  {1.2.5: the smallest UC bounty for a stolen contract ship.}
-  Float Property TheftValueMult = 0.5 Auto Const
-  {1.2.5: the bounty is this share of the ship's value (GetGoldValue) when that is more than TheftBounty; 0.5 is UC's StealMultiplier.}
+  {The UC bounty for a stolen contract ship (1.2.7: always this, plus the client's payment after the hand-in).}
   Int Property SecurityShipCount = 2 Auto Const
 EndGroup
 
@@ -128,6 +126,8 @@ Group Notices
   {Astroneer_ShipBought: "You bought the ship for %.0f credits. It's registered to you."}
   Message Property ShipStolenMessage Auto Const
   {Astroneer_ShipStolen: "You stole the ship. UC bounty: %.0f credits."}
+  Message Property LookAwayMessage Auto Const
+  {1.2.7: Astroneer_LookAwayPaid: "Paid Aria %.0f credits to look the other way. ..."}
 EndGroup
 
 Function ShowNotice(Message akMessage, Float afArg1 = 0.0)
@@ -143,12 +143,15 @@ Group Bribe
   {Astroneer_BribeCost, a text display global of ParentQuest.}
   GlobalVariable Property BuyoutCost Auto Const
   {1.2.4: Astroneer_BuyoutCost (the full credit reward: buy the contract ship), a text display global of ParentQuest.}
+  GlobalVariable Property LookAwayCost Auto Const
+  {1.2.7: Astroneer_LookAwayCost (half the buy price: Aria looks the other way), a text display global of ParentQuest.}
 EndGroup
 
 ; Called by ShipContractMissionScript at the design stage and on every ship check.
-Function SetContractPrices(Int aiBribe, Int aiBuyout)
+Function SetContractPrices(Int aiBribe, Int aiBuyout, Int aiLookAway)
   SetPrice(BribeCost, aiBribe, "Bribe")
   SetPrice(BuyoutCost, aiBuyout, "Buy-out")
+  SetPrice(LookAwayCost, aiLookAway, "Look-away")
 EndFunction
 
 Function SetPrice(GlobalVariable akGlobal, Int aiCredits, String asWhat)
@@ -599,14 +602,16 @@ Function AddMissions()
 EndFunction
 
 ; 1.2.5 (B5): the mission board counts a finished mission under MissionTypes[mission.MissionType]. The plugin sets
-; ShipContractMission's MissionType to 19 (vanilla has 0 to 18); before 1.2.5 it was 0, the Bounty type.
+; ShipContractMission's MissionType to 19 (vanilla has 0 to 18); before 1.2.5 it was 0, the Bounty type. 1.2.7: when
+; another mod took index 19 first, ShipContractMissionScript's MissionComplete and MissionFailed count the contract
+; themselves (MissionTypeIsOurs), so this is only a note in the log.
 Function CheckMissionTypeIndex(Int aiIndex)
   MissionQuestScript mission = ContractMission as MissionQuestScript
   if mission == None
     return
   endif
   if mission.MissionType != aiIndex
-    Trace("WARNING: ship contracts are mission type " + aiIndex + " on the mission board, but ShipContractMission has MissionType " + mission.MissionType + "; finished contracts count toward the wrong type (another mod added a mission type first?)")
+    Trace("Ship contracts are mission type " + aiIndex + " on the mission board, not " + mission.MissionType + " (another mod added a mission type first); Astroneer counts finished contracts itself")
   else
     Trace("Ship contracts are mission type " + aiIndex, False)
   endif
@@ -789,12 +794,12 @@ Function StealShip(spaceshipreference ship)
   TakeShip(ship, False)
 EndFunction
 
-; 1.2.4: abPaid = bought from Aria (Dialogue.BuyContractShip) for aiPaid credits: the contract is closed with no reward and
-; no failure, and there's no crime. StolenShips holds stolen and bought ships alike (the theft guard skips both).
-; 1.2.5 (A3, user decision 2026-11-27, design notes T1 + B1): a bought ship comes registered (it cost Max(reward, ship
-; value)); a stolen one stays unregistered, and its UC bounty is Max(TheftBounty, ship value x TheftValueMult), plus the
-; client's payment when it's taken after the hand-in. The ship value is GetGoldValue(), logged for the 1.2.5 test (P0).
-Function TakeShip(spaceshipreference ship, Bool abPaid, Int aiPaid = 0)
+; 1.2.4: abPaid = paid Aria for it (Dialogue.BuyContractShip or LookAwayContractShip) with aiPaid credits: the contract is
+; closed with no reward and no failure, and there's no crime. StolenShips holds stolen and paid-for ships alike (the
+; theft guard skips both). 1.2.5 (A3): a bought ship comes registered. 1.2.7 (user decisions 2026-12-02): abRegister is
+; False when Aria looked the other way (the ship stays unregistered); a stolen ship's UC bounty is TheftBounty plus the
+; client's payment when it's taken after the hand-in (no value share: Papyrus can't read a ship's value).
+Function TakeShip(spaceshipreference ship, Bool abPaid, Int aiPaid = 0, Bool abRegister = True)
   if ship == None || IsStolen(ship)
     return
   endif
@@ -819,7 +824,7 @@ Function TakeShip(spaceshipreference ship, Bool abPaid, Int aiPaid = 0)
     endif
     ship.SetExteriorLoadDoorInaccessible(False)
     if abPaid
-      Trace("Ship bought before the hand-in: " + ship + "; contract closed")
+      Trace("Ship paid for before the hand-in: " + ship + "; contract closed")
       mission.CloseBoughtContract()
     else
       Trace("Ship stolen before the hand-in: " + ship + "; contract failed")
@@ -849,27 +854,26 @@ Function TakeShip(spaceshipreference ship, Bool abPaid, Int aiPaid = 0)
   ship.RemoveKeyword(CannotBeCountedAgainstMaxShipsKeyword)
   ship.RemoveKeyword(CurrentContractShipKeyword)
   UnguardShip(ship)
-  Int shipValue = ship.GetGoldValue()
 
-  if abPaid
+  if abPaid && abRegister
     ship.SetValue(SpaceshipRegistration, 1.0)
     ShowNotice(ShipBoughtMessage, aiPaid as Float)
-    Trace("Bought ship " + ship + " for " + aiPaid + " credits (GetGoldValue " + shipValue + "): registered, no crime")
+    Trace("Bought ship " + ship + " for " + aiPaid + " credits: registered, no crime")
     return
   endif
   ship.SetValue(SpaceshipRegistration, 0.0)
-  Int valueBounty = Math.Round(shipValue as Float * TheftValueMult)
-  Int bounty = TheftBounty
-  if valueBounty > bounty
-    bounty = valueBounty
+  if abPaid
+    ShowNotice(LookAwayMessage, aiPaid as Float)
+    Trace("Aria looked the other way: " + ship + " for " + aiPaid + " credits: unregistered, no crime")
+    return
   endif
-  bounty += handInReward
+  Int bounty = TheftBounty + handInReward
   if CrimeFactionUC != None
     CrimeFactionUC.ModCrimeGold(bounty, False)
   endif
   SecurityShipsPending = True
   ShowNotice(ShipStolenMessage, bounty as Float)
-  Trace("Stolen ship " + ship + ": GetGoldValue " + shipValue + ", value share " + valueBounty + ", minimum " + TheftBounty + ", hand-in payment " + handInReward + ", UC bounty " + bounty + "; unregistered, security ships on the next trip to space")
+  Trace("Stolen ship " + ship + ": bounty " + TheftBounty + ", hand-in payment " + handInReward + ", UC bounty " + bounty + "; unregistered, security ships on the next trip to space")
 EndFunction
 
 ; Called by TrafficManager when the player's ship arrives in space.
