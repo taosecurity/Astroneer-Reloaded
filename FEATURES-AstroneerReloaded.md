@@ -19,10 +19,10 @@ It's a separate plugin (`AstroneerReloaded.esm`), so don't install it alongside 
 
 ### Features
 
-- **Ship contracts:** the mission board offers a variety of contracts, each for a type of vessel (Explorers, Fighters, Haulers, Luxury ships and Interceptors) and each with its own requirements.
+- **Ship contracts:** The mission board offers a variety of contracts, each for a type of vessel (Explorers, Fighters, Haulers, Luxury ships and Interceptors) and each with its own requirements.
 - **Meet Aria Collins:** Aria, your guide and collaborator from Atlas Astronautics, is a witty, hands-on ship designer who works with you on every project.
-- **Progression:** contracts earn XP, credits and salvage. You can spend salvage on over 25 research projects for global upgrades and new ship parts, and Aria sells ship parts to you at a 20% discount from the start.
-- **Space encounters:** you can meet your creations out in space, as friendly traffic or as enemies. Fly with them, fight them, or try a little piracy.
+- **Progression:** Contracts earn XP, credits and salvage. You can spend salvage on over 25 research projects for global upgrades and new ship parts, and Aria sells ship parts to you at a 20% discount from the start.
+- **Space encounters:** You can meet your creations out in space, as friendly traffic or as enemies. Fly with them, fight them, or try a little piracy.
 
 ### What didn't work in the original source, and how Reloaded fixes it
 
@@ -51,8 +51,8 @@ Reloaded starts from codegangsta's source code on GitHub, last updated on Decemb
 - **"What do you think of this ship?"** checks the contract right away.
 - After Aria's introduction, a **quest marker** points to the mission board next to the New Atlantis landing pad until you accept a contract, and Aria's marker stays on her while you design.
 - A finished contract ship **waits on its pad** until you walk near it, then takes off a minute later, so you can watch it leave. If you start the next contract first, it leaves at once to free the pad.
-- **Theft:** because the finished ship now waits on the pad, you can try to fly off in it, and that's theft. The objective says so, boarding it shows a notice, and its pilot seat asks Leave or Take it. Taking it means a United Colonies bounty (5,000 credits, plus the reward if you already handed it in) and UC security ships. A stolen ship is unregistered, so register it with a ship technician before you sell it.
-- **Shortcuts with Aria:** if you're short on time, you can bribe Aria for half the contract's credit reward, and she'll sign off the ship as it is. You get the salvage and XP, but the client pays no credits, and only the hand-in is left in her menu. You can also buy the ship for the contract's reward, and it's registered to you. Or you can pay her half of that to look the other way: the ship is yours at once, unregistered (a ship technician, Aria included, registers it), with no bounty and no UC security ships. A ship you pay for goes straight into your fleet, so the landing pad stays free for the next contract.
+- **Theft:** Because the finished ship now waits on the pad, you can try to fly off in it, and that's theft. The objective says so, boarding it shows a notice, and its pilot seat asks Leave or Take it. Taking it means a United Colonies bounty (5,000 credits, plus the reward if you already handed it in) and UC security ships. A stolen ship is unregistered, so register it with a ship technician before you sell it.
+- **Shortcuts with Aria:** If you're short on time, you can bribe Aria for half the contract's credit reward, and she'll sign off the ship as it is. You get the salvage and XP, but the client pays no credits, and only the hand-in is left in her menu. You can also buy the ship for the contract's reward, and it's registered to you. Or you can pay her half of that to look the other way: the ship is yours at once, unregistered (a ship technician, Aria included, registers it), with no bounty and no UC security ships. A ship you pay for goes straight into your fleet, so the landing pad stays free for the next contract.
 - **Graf's Nova Galactic 1x1 habs** count toward contracts when that mod is installed (it isn't a master).
 - **Show Debug Messages (PC only),** a Gameplay Option, shows the mod's log lines on screen.
 - **Research costs follow codegangsta's source code** (5, 7 and 12 salvage per tier, and 5 for Supply Chain), which is less than his last release charged (10, 12 and 18, and 10).
@@ -63,15 +63,15 @@ Install the download with Vortex or Mod Organizer 2 and enable `AstroneerReloade
 
 ### Adding to or removing from a save
 
-- **Adding:** you can add it to a game in progress. Contracts appear on mission boards once it's installed.
-- **Removing:** finish or abandon any open ship contract first, then save and remove it. Aria and her contracts disappear. Ships you bought from Aria or took stay yours, and ships you handed in belong to the client.
-- **Coming from codegangsta's Astroneer:** start a new game. Reloaded is a different plugin with different record IDs, so it can't take over an Astroneer save.
+- **Adding:** You can add it to a game in progress. Contracts appear on mission boards once it's installed.
+- **Removing:** Finish or abandon any open ship contract first, then save and remove it. Aria and her contracts disappear. Ships you bought from Aria or took stay yours, and ships you handed in belong to the client.
+- **Coming from codegangsta's Astroneer:** Start a new game. Reloaded is a different plugin with different record IDs, so it can't take over an Astroneer save.
 
 ### Common issues
 
-- **Reactor class requirement wrong:** another mod probably changes reactors. Turn the requirement off with `cgf "Astroneer.DisableReactorClass"` (and back on with `cgf "Astroneer.EnableReactorClass"`).
-- **Aria missing:** reset her with `cgf "Astroneer.DebugResetAria"`. She keeps the parts your research unlocked.
-- **Habs not counted:** mods that add or replace habs need a patch. Please report problems on the Astroneer Reloaded page, not to the original author.
+- **Reactor class requirement wrong:** Another mod probably changes reactors. Turn the requirement off with `cgf "Astroneer.DisableReactorClass"` (and back on with `cgf "Astroneer.EnableReactorClass"`).
+- **Aria missing:** Reset her with `cgf "Astroneer.DebugResetAria"`. She keeps the parts your research unlocked.
+- **Habs not counted:** Mods that add or replace habs need a patch. Please report problems on the Astroneer Reloaded page, not to the original author.
 
 ### Logging
 

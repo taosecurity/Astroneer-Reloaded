@@ -8,10 +8,10 @@ Welcome to **Astroneer Reloaded**, a mod for Starfield that puts you in the shoe
 
 **Features:**
 
-- **Ship contracts:** the mission board offers a variety of contracts, each tailored to a specific type of vessel: Explorers, Fighters, Haulers, Luxury ships and Interceptors. Whether it's maximizing firepower for a Fighter or ensuring the opulence of a Luxury cruiser, each contract comes with its own challenges and requirements.
+- **Ship contracts:** The mission board offers a variety of contracts, each tailored to a specific type of vessel: Explorers, Fighters, Haulers, Luxury ships and Interceptors. Whether it's maximizing firepower for a Fighter or ensuring the opulence of a Luxury cruiser, each contract comes with its own challenges and requirements.
 - **Meet Aria Collins:** Aria, from Atlas Astronautics, is your guide and collaborator in the shipbuilding world. She's a witty, hands-on ship designer who works with you on every project. She's more at home with a wrench in hand than behind a desk, and she brings personality and expertise to your journey.
-- **Progression:** your work pays off. Completing contracts earns you XP, credits and salvage. You can spend salvage on over 25 research projects for global upgrades and new ship parts, and Aria sells ship parts to you at a 20% discount from the start.
-- **Space encounters:** your ships don't disappear after they leave the dock. You'll meet your creations out in space, as friendly traffic or as enemies. Fly with them, fight them, or try a little space piracy: the choice is yours.
+- **Progression:** Your work pays off. Completing contracts earns you XP, credits and salvage. You can spend salvage on over 25 research projects for global upgrades and new ship parts, and Aria sells ship parts to you at a 20% discount from the start.
+- **Space encounters:** Your ships don't disappear after they leave the dock. You'll meet your creations out in space, as friendly traffic or as enemies. Fly with them, fight them, or try a little space piracy. The choice is yours!
 
 **Ready to take the helm of your shipbuilding career?** Download Astroneer Reloaded and start forging the future of space travel in Starfield!
 
@@ -65,7 +65,7 @@ With the Starfield Creation Kit installed from Steam and [sf-mod-build](https://
 
 The mod has two files: `AstroneerReloaded.esm` (the plugin) and `AstroneerReloaded - Main.ba2` (scripts and Aria's voice). It needs no script extender or other mods. Starfield loads the plugin itself, and it loads the archive automatically with it.
 
-**With a mod manager (recommended):** install the download with Vortex or Mod Organizer 2 and enable `AstroneerReloaded.esm`. This also works for the Game Pass version.
+**With a mod manager (recommended):** Install the download with Vortex or Mod Organizer 2 and enable `AstroneerReloaded.esm`. This also works for the Game Pass version.
 
 **Manually** (only if you don't use a mod manager, which rewrites this file itself):
 
@@ -78,9 +78,9 @@ The mod has two files: `AstroneerReloaded.esm` (the plugin) and `AstroneerReload
 
 ## Adding to or removing from a save
 
-- **Adding:** you can add it to a game in progress. Contracts appear on mission boards once it's installed.
-- **Removing:** finish or abandon any open ship contract first, then save and remove the mod. Aria and her contracts disappear. Ships you bought from Aria or took stay yours, and ships you handed in belong to the client.
-- **Coming from codegangsta's Astroneer:** start a new game. Reloaded is a different plugin with different record IDs, so it can't take over an Astroneer save.
+- **Adding:** You can add it to a game in progress. Contracts appear on mission boards once it's installed.
+- **Removing:** Finish or abandon any open ship contract first, then save and remove the mod. Aria and her contracts disappear. Ships you bought from Aria or took stay yours, and ships you handed in belong to the client.
+- **Coming from codegangsta's Astroneer:** Start a new game. Reloaded is a different plugin with different record IDs, so it can't take over an Astroneer save.
 
 ## Logging
 
