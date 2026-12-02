@@ -40,7 +40,7 @@ Reloaded starts from codegangsta's source code on GitHub, which was last updated
 
 ## What Reloaded adds
 
-- **It's a light plugin,** so it doesn't use up one of the game's limited full plugin slots. The map from old to new record IDs is kept in `records/light-formids.tsv`, so the IDs stay the same whenever the plugin is rebuilt.
+- **It's a light plugin now, not a full master.** It doesn't use up one of the game's limited full plugin slots. The map from old to new record IDs is kept in `records/light-formids.tsv`, so the IDs stay the same whenever the plugin is rebuilt.
 - **A requirements box in the ship builder.** While you build a contract ship, a message box inside the ship builder lists every requirement (current value / target, with [x] when it's met) after each change that alters the list. After you leave the builder, the quest objectives and a "Contract requirements met: N of M" line show them again.
 - **"What do you think of this ship?"** in Aria's menu checks the contract ship right away. If it's done, the hand-in line is there when her menu comes back.
 - **Help getting started.** After Aria's introduction, a message explains how contracts start, and a quest, *[Atlas] Ship Contracts*, marks the mission board straight ahead of the New Atlantis landing pad until you accept a contract. The contract's own "Speak with Aria Collins" then takes over. The marker comes back when you ask Aria for different contracts or abandon one. Aria's quest marker stays on her while you design the ship.

@@ -46,7 +46,7 @@ Reloaded starts from codegangsta's source code on GitHub, last updated on Decemb
 
 ### What Reloaded adds
 
-- It's a **light plugin,** so it doesn't use up one of the game's limited full plugin slots.
+- It's a **light plugin** now, not a full master. It doesn't use up one of the game's limited full plugin slots.
 - While you build a contract ship, a **message box in the ship builder** lists every requirement (current value / target, with [x] when it's met) after each change.
 - **"What do you think of this ship?"** checks the contract right away.
 - After Aria's introduction, a **quest marker** points to the mission board next to the New Atlantis landing pad until you accept a contract, and Aria's marker stays on her while you design.
