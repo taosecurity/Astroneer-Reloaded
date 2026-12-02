@@ -61,10 +61,6 @@ Reloaded starts from codegangsta's source code on GitHub, which was last updated
 
 With the Starfield Creation Kit installed from Steam and [sf-mod-build](https://github.com/taosecurity/sf-mod-build) 0.5.1 or later, run `./build.sh` in Git Bash. It compiles `src\` with the Creation Kit's Papyrus compiler, packs the scripts and voice files with Archive2, and writes the release zip to `out\` (the project file is `sfmod.json`). If sf-mod-build isn't on your PATH, set `SF_MOD_BUILD` to its program. If Starfield isn't in the default Steam folder, set `GAME_DIR` to the Starfield folder.
 
-## Requirements
-
-The mod needs only the base game (`Starfield.esm`). It doesn't need SFSE. Graf's Nova Galactic 1x1 habs are optional.
-
 ## Installation
 
 The mod has two files: `AstroneerReloaded.esm` (the plugin) and `AstroneerReloaded - Main.ba2` (scripts and Aria's voice). It needs no script extender or other mods. Starfield loads the plugin itself, and it loads the archive automatically with it.
@@ -116,6 +112,10 @@ There may be bugs or conflicts with other mods. Here are some common issues and 
 ## Built with Public Modding Tools
 
 Richard built this mod using his Public Modding Tools. Learn more about them at [taosecurity.github.io/starfield-pmt-guide](https://taosecurity.github.io/starfield-pmt-guide/), and see his other Starfield modding resources at [taosecurity.github.io](https://taosecurity.github.io/).
+
+## Requirements
+
+The mod needs only the base game (`Starfield.esm`). It doesn't need SFSE. Graf's Nova Galactic 1x1 habs are optional.
 
 ## License
 
