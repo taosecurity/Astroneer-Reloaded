@@ -1094,8 +1094,9 @@ if (keepMasters.Length != mod.ModHeader.MasterReferences.Count)
         changes.Add("set the Light flag");
     }
     // Only ever raised: lowering it after a record was removed would let a new record reuse a retired FormID.
+    // The one exception is a value left from the full-plugin numbering, outside the light range 0x800-0xFFF.
     var maxId = mod.EnumerateMajorRecords().Where(r => r.FormKey.ModKey == mod.ModKey).Max(r => r.FormKey.ID);
-    if (mod.ModHeader.Stats.NextFormID < maxId + 1)
+    if (mod.ModHeader.Stats.NextFormID < maxId + 1 || mod.ModHeader.Stats.NextFormID > 0xFFF)
     {
         mod.ModHeader.Stats.NextFormID = maxId + 1;
         changes.Add($"header Next Object ID = {maxId + 1:X3}");

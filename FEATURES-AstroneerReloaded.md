@@ -1,6 +1,6 @@
 # Astroneer Reloaded
 
-Version: 1.3.0
+Version: 1.3.1
 Category: Ships
 Also fits: Gameplay
 Why: It's a ship-design career, because contracts, research and Aria are all about building ships.
@@ -141,7 +141,7 @@ To see the same lines on screen while you play, set **Settings > Gameplay Option
 ### Known issues
 
 - **Some of Aria's answers are silent.** Her answers in her questions menus (her colony life, why she chose a startup, how she feels about her work, the corporate road, hobbies, legacy, sacrifices and family) have no recording, as in the original, so they show as subtitles only. Her answer "Let me take a look." to "What do you think of this ship?" is silent too.
-- **Prices come from the contract's reward.** Papyrus can't read a ship's value (`GetGoldValue` returns -1 for ships, and no other function exists), so every price comes from the contract's reward. Buying costs the reward, the bribe costs half of it, looking the other way costs half the buy price, and the theft bounty is 5,000 credits plus the client's payment. The log's `Prices:` line shows them (see "Logging"). The registration fee at a ship technician, which a stolen or looked-away ship needs, still comes from the ship's real value.
+- **Prices come from the contract's reward.** Papyrus can't read a ship's value (`GetGoldValue` returns -1 for ships, and no other function exists), so every price comes from the contract's reward. Buying costs the reward, the bribe costs half of it, looking the other way costs half the buy price, and the theft bounty is 5,000 credits, plus the contract's reward if you already handed the ship in. The log's `Prices:` line shows them (see "Logging"). The registration fee at a ship technician, which a stolen or looked-away ship needs, still comes from the ship's real value.
 
 ### Common issues
 

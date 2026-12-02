@@ -17,7 +17,7 @@ The plugin was built in xEdit before the Creation Kit existed. This tool fills i
 
 The hab additions came from tracing each ship-builder module (`SMS_Hab_*`) in `Starfield.esm` to the hab pack-ins it places, then comparing that set with the mod's lists. Corridors and structural pieces, `DONOTUSE` shells and interior variants are deliberately left out. The tool looks the habs up by editor ID in `Starfield.esm` and stops with an error if any are missing. `docs/hab_types.md` lists the same FormIDs.
 
-The tool keeps the original masters list and the header's Next Object ID. Each fix checks before it changes anything, so running the tool twice is harmless and produces a byte-identical file.
+The tool drops the unused `BlueprintShips-Starfield.esm` master and keeps the rest of the masters list. It raises the header's Next Object ID to one past the highest record ID and never lowers it, except that a value above 0xFFF, left from full-plugin numbering, is reset for the light plugin. Each fix checks before it changes anything, so running the tool twice is harmless and produces a byte-identical file.
 
 ## Usage
 

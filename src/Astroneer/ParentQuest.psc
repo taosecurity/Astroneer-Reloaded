@@ -147,7 +147,7 @@ Group Bribe
   {1.2.7: Astroneer_LookAwayCost (half the buy price: Aria looks the other way), a text display global of ParentQuest.}
 EndGroup
 
-; Called by ShipContractMissionScript at the design stage and on every ship check.
+; Called once by ShipContractMissionScript, at the design stage.
 Function SetContractPrices(Int aiBribe, Int aiBuyout, Int aiLookAway)
   SetPrice(BribeCost, aiBribe, "Bribe")
   SetPrice(BuyoutCost, aiBuyout, "Buy-out")
@@ -301,6 +301,9 @@ Event OnTimer(Int aiTimerID)
   endif
   if aiTimerID == TakeoffTimerID && PendingTakeoffs != None
     TakeOffPendingShips()
+  elseif aiTimerID == TakeoffAboardTimerID
+    ; The last waiting ship left the list (stolen while the player was aboard), so no countdown is running.
+    TakeoffCountdown = False
   endif
 EndEvent
 
@@ -487,6 +490,8 @@ Event Actor.OnPlayerLoadGame(Actor akActor)
   ; A save made while InitAria ran would otherwise keep the lock forever.
   InitAriaRunning = False
   DialogueOpen = False
+  ; Restart the takeoff wait from scratch, so a countdown flag the save kept can't hold a ship on the pad.
+  TakeoffCountdown = False
   if PendingTakeoffs != None && PendingTakeoffs.Length > 0
     WaitForPlayerNearShips()
   endif
@@ -842,6 +847,12 @@ Function TakeShip(spaceshipreference ship, Bool abPaid, Int aiPaid = 0, Bool abR
     Int i = PendingTakeoffs.Find(ship)
     if i >= 0
       PendingTakeoffs.Remove(i)
+    endif
+    if PendingTakeoffs.Length == 0
+      ; No ship waits any more, so stop the countdown; the next hand-in starts its own.
+      TakeoffCountdown = False
+      CancelTimer(TakeoffTimerID)
+      CancelTimer(TakeoffAboardTimerID)
     endif
     UnregisterForDistanceEvents(player, ship, TakeoffDistanceEventID)
     CompletedShips.RemoveRef(ship) ; or TrafficManager could send it out as traffic
