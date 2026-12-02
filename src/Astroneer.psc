@@ -5,47 +5,47 @@ Function DebugInit() global
 EndFunction
 
 Function PrintReactorClass() global
-  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "Astroneer Reloaded.esm") as Astroneer:ParentQuest
+  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "AstroneerReloaded.esm") as Astroneer:ParentQuest
   Astroneer:ShipContractMissionScript mission = pq.AstroneerMBQuests.GetAt(0) as Astroneer:ShipContractMissionScript
   Debug.Notification("Reactor Class " + mission.ContractShip.GetReactorClassKeyword())
 EndFunction
 
 Function EnableReactorClass() global
-  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "Astroneer Reloaded.esm") as Astroneer:ParentQuest
+  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "AstroneerReloaded.esm") as Astroneer:ParentQuest
   pq.DisableReactorClass = False
   Debug.Notification("Reactor Class Requirement Enabled")
 EndFunction
 
 Function DisableReactorClass() global
-  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "Astroneer Reloaded.esm") as Astroneer:ParentQuest
+  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "AstroneerReloaded.esm") as Astroneer:ParentQuest
   pq.DisableReactorClass = True
   Debug.Notification("Reactor Class Requirement Disabled")
 EndFunction
 
 Function DebugPlaceAria() global
-  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "Astroneer Reloaded.esm") as Astroneer:ParentQuest
+  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "AstroneerReloaded.esm") as Astroneer:ParentQuest
   pq.PlaceAria()
 EndFunction
 
 Function DebugInitAria() global
-  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "Astroneer Reloaded.esm") as Astroneer:ParentQuest
+  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "AstroneerReloaded.esm") as Astroneer:ParentQuest
   pq.InitAria()
 EndFunction
 
 Function DebugResetAria() global
-  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "Astroneer Reloaded.esm") as Astroneer:ParentQuest
+  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "AstroneerReloaded.esm") as Astroneer:ParentQuest
   pq.DeleteAria()
   pq.InitAria()
   Debug.Notification("Aria Reset")
 EndFunction
 
 Function DebugDeleteAria() global
-  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "Astroneer Reloaded.esm") as Astroneer:ParentQuest
+  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "AstroneerReloaded.esm") as Astroneer:ParentQuest
   pq.DeleteAria()
 EndFunction
 
 Function PrintCurrentShipObjectives() global
-  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "Astroneer Reloaded.esm") as Astroneer:ParentQuest
+  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "AstroneerReloaded.esm") as Astroneer:ParentQuest
   Astroneer:Pack consts = (pq as ScriptObject) as Astroneer:Pack
   spaceshipreference playerShip = Game.GetPlayerHomeSpaceShip()
 
@@ -108,7 +108,7 @@ EndFunction
 ; 1.2.2 test helper (hidden, console only): cgf "Astroneer.DebugHackContract"
 ; After Aria has started the design, the contract ship meets every requirement as it is; talk to Aria to hand it in.
 Function DebugHackContract() global
-  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "Astroneer Reloaded.esm") as Astroneer:ParentQuest
+  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "AstroneerReloaded.esm") as Astroneer:ParentQuest
   Astroneer:ShipContractMissionScript mission = pq.AstroneerMBQuests.GetAt(0) as Astroneer:ShipContractMissionScript
   Debug.Trace("[astroneer] DebugHackContract on " + mission)
   mission.HackCurrentContract()
@@ -116,18 +116,18 @@ EndFunction
 
 ; TrafficManager is 0x8E2 since 1.1.0 (light plugin; was 0x11D6). See records\light-formids.tsv.
 Function DebugPlaceShip() global
-  Astroneer:TrafficManager tm = Game.GetFormFromFile(0x000008E2, "Astroneer Reloaded.esm") as Astroneer:TrafficManager
+  Astroneer:TrafficManager tm = Game.GetFormFromFile(0x000008E2, "AstroneerReloaded.esm") as Astroneer:TrafficManager
   tm.SpawnShip(False)
 EndFunction
 
 Function DebugPlaceEnemyShip() global
-  Astroneer:TrafficManager tm = Game.GetFormFromFile(0x000008E2, "Astroneer Reloaded.esm") as Astroneer:TrafficManager
+  Astroneer:TrafficManager tm = Game.GetFormFromFile(0x000008E2, "AstroneerReloaded.esm") as Astroneer:TrafficManager
   tm.SpawnShip(True)
 EndFunction
 
 Function DebugRemoveShip() global
   sq_playershipscript playerShip = Game.GetForm(95394) as sq_playershipscript
-  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "Astroneer Reloaded.esm") as Astroneer:ParentQuest
+  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "AstroneerReloaded.esm") as Astroneer:ParentQuest
 
   ObjectReference marker = pq.ContractShipLandingMarker
   ;TODO: Use a more specific keyword
@@ -135,7 +135,7 @@ Function DebugRemoveShip() global
 EndFunction
 
 Function DebugResetMissions() global
-  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "Astroneer Reloaded.esm") as Astroneer:ParentQuest
+  Astroneer:ParentQuest pq = Game.GetFormFromFile(0x0000080D, "AstroneerReloaded.esm") as Astroneer:ParentQuest
   Int i = 0
   While i < pq.AstroneerMBQuests.GetSize()
     (pq.AstroneerMBQuests.GetAt(i) as Astroneer:ShipContractMissionScript).ResetAliases()
@@ -156,7 +156,7 @@ EndFunction
 Function Log(String asLogLine, String asScreenText, Bool abScreen = True) Global
   Debug.Trace(asLogLine, 0)
   if abScreen
-    GameplayOption showDebug = Game.GetFormFromFile(0x00000AEF, "Astroneer Reloaded.esm") as GameplayOption
+    GameplayOption showDebug = Game.GetFormFromFile(0x00000AEF, "AstroneerReloaded.esm") as GameplayOption
     if showDebug != None && showDebug.GetValue() != 0.0
       Debug.Notification("Astroneer: " + asScreenText)
     endif

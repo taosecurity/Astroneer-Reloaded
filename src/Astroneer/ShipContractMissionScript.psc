@@ -443,14 +443,17 @@ EndFunction
 ; Whole numbers as is, anything else with one decimal (grav jump range).
 String Function FormatNumber(Float value)
   Int tenths = Math.Round(value * 10)
+  String sign = ""
+  if tenths < 0
+    sign = "-"
+    tenths = -tenths
+  endif
   Int whole = tenths / 10
   Int rest = tenths % 10
   if rest == 0
-    return whole as String
-  elseif rest < 0
-    rest = -rest
+    return sign + whole
   endif
-  return whole + "." + rest
+  return sign + whole + "." + rest
 EndFunction
 
 String Function ReactorClassName()
@@ -645,7 +648,6 @@ Function EvaluateShip()
     EnableShip(False)
   endif
   UpdateObjectiveValues()
-  AstroneerParent.SetContractPrices(BribePrice(), BuyoutPrice(), LookAwayPrice()) ; also covers saves made mid-contract before 1.2.3
   Trace("Prices: contract reward " + Mission.RewardCredits + ", buy price " + BuyoutPrice() + ", bribe " + BribePrice() + ", look-away " + LookAwayPrice(), False)
 
   if AllShipObjectivesComplete()

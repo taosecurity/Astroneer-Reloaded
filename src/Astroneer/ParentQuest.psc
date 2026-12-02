@@ -181,6 +181,7 @@ Bool Property DisableReactorClass = False Auto
 
 ; Finished contract ships wait on the pad until the player walks up to them, then take off.
 spaceshipreference[] PendingTakeoffs = None
+Bool TakeoffCountdown = False ; True while the TakeoffDelay countdown runs (or is held while the player is aboard)
 Bool DialogueOpen = False
 Int TakeoffTimerID = 101
 Int TakeoffDistanceEventID = 102
@@ -294,34 +295,51 @@ Event OnTimer(Int aiTimerID)
     endif
     if aiTimerID == TakeoffAboardTimerID
       Trace("Player left the finished ship; taking off in " + TakeoffDelay + " s")
-      StartTimer(TakeoffDelay, TakeoffTimerID)
+      StartTakeoffCountdown()
       return
     endif
   endif
   if aiTimerID == TakeoffTimerID && PendingTakeoffs != None
-    Actor player = Game.GetPlayer()
-    Int i = 0
-    While i < PendingTakeoffs.Length
-      Trace("Contract ship " + PendingTakeoffs[i] + " taking off")
-      UnregisterForDistanceEvents(player, PendingTakeoffs[i], TakeoffDistanceEventID)
-      UnguardShip(PendingTakeoffs[i])
-      PendingTakeoffs[i].DisableWithTakeoffOrLandingNoWait()
-      TakeHandInReward(PendingTakeoffs[i])
-      ; 1.2.5 (B4): a ship that wasn't handed in never comes back, so it doesn't stay in the save.
-      if CompletedShips.Find(PendingTakeoffs[i]) < 0 && !IsStolen(PendingTakeoffs[i])
-        if PendingDeletes == None
-          PendingDeletes = new spaceshipreference[0]
-        endif
-        PendingDeletes.Add(PendingTakeoffs[i])
-      endif
-      i += 1
-    EndWhile
-    PendingTakeoffs = new spaceshipreference[0]
-    if PendingDeletes != None && PendingDeletes.Length > 0
-      StartTimer(TakeoffDeleteDelay, TakeoffDeleteTimerID)
-    endif
+    TakeOffPendingShips()
   endif
 EndEvent
+
+; Starts the TakeoffDelay countdown once; while it runs, closing a conversation or coming near again doesn't restart it.
+Function StartTakeoffCountdown()
+  TakeoffCountdown = True
+  StartTimer(TakeoffDelay, TakeoffTimerID)
+EndFunction
+
+; Every waiting ship takes off now: when its timer ends, or when the next contract's ship needs the pad.
+Function TakeOffPendingShips()
+  TakeoffCountdown = False
+  CancelTimer(TakeoffTimerID)
+  CancelTimer(TakeoffAboardTimerID)
+  if PendingTakeoffs == None
+    return
+  endif
+  Actor player = Game.GetPlayer()
+  Int i = 0
+  While i < PendingTakeoffs.Length
+    Trace("Contract ship " + PendingTakeoffs[i] + " taking off")
+    UnregisterForDistanceEvents(player, PendingTakeoffs[i], TakeoffDistanceEventID)
+    UnguardShip(PendingTakeoffs[i])
+    PendingTakeoffs[i].DisableWithTakeoffOrLandingNoWait()
+    TakeHandInReward(PendingTakeoffs[i])
+    ; A ship that wasn't handed in never comes back, so it doesn't stay in the save.
+    if CompletedShips.Find(PendingTakeoffs[i]) < 0 && !IsStolen(PendingTakeoffs[i])
+      if PendingDeletes == None
+        PendingDeletes = new spaceshipreference[0]
+      endif
+      PendingDeletes.Add(PendingTakeoffs[i])
+    endif
+    i += 1
+  EndWhile
+  PendingTakeoffs = new spaceshipreference[0]
+  if PendingDeletes != None && PendingDeletes.Length > 0
+    StartTimer(TakeoffDeleteDelay, TakeoffDeleteTimerID)
+  endif
+EndFunction
 
 Function DeleteAbandonedShips()
   if PendingDeletes == None
@@ -343,13 +361,17 @@ EndFunction
 ; After the conversation: take off TakeoffDelay seconds after the player comes within TakeoffApproachDistance of a
 ; finished ship (test 20261030b: 3 s after the conversation was too soon to see it), or after TakeoffMaxWait seconds.
 Function WaitForPlayerNearShips()
+  if TakeoffCountdown
+    Trace("Takeoff countdown already running", False)
+    return
+  endif
   Actor player = Game.GetPlayer()
   Int i = 0
   While i < PendingTakeoffs.Length
     Float distance = player.GetDistance(PendingTakeoffs[i])
     if distance < TakeoffApproachDistance
       Trace("Player is " + distance + " m from " + PendingTakeoffs[i] + "; taking off in " + TakeoffDelay + " s")
-      StartTimer(TakeoffDelay, TakeoffTimerID)
+      StartTakeoffCountdown()
       return
     endif
     Trace("Contract ship " + PendingTakeoffs[i] + " waits for the player (" + distance + " m away)")
@@ -360,9 +382,9 @@ Function WaitForPlayerNearShips()
 EndFunction
 
 Event OnDistanceLessThan(ObjectReference akObj1, ObjectReference akObj2, Float afDistance, Int aiEventID)
-  if aiEventID == TakeoffDistanceEventID && PendingTakeoffs != None && PendingTakeoffs.Length > 0
+  if aiEventID == TakeoffDistanceEventID && PendingTakeoffs != None && PendingTakeoffs.Length > 0 && !TakeoffCountdown
     Trace("Player came within " + afDistance + " m of a finished ship; taking off in " + TakeoffDelay + " s")
-    StartTimer(TakeoffDelay, TakeoffTimerID)
+    StartTakeoffCountdown()
   endif
 EndEvent
 
@@ -410,39 +432,7 @@ Function InitAria()
   endif
   InitAriaRunning = True
   InitAriaUnlocked()
-  RemoveExtraArias()
   InitAriaRunning = False
-EndFunction
-
-; Deletes script-placed Arias and walls within 20 m that no alias holds
-; (left in saves by the old double spawn).
-Function RemoveExtraArias()
-  ObjectReference wallRef = AriaWall.GetReference()
-  if wallRef == None || !wallRef.Is3DLoaded()
-    return
-  endif
-
-  ObjectReference[] extras = wallRef.FindAllReferencesOfType(AriaForm, 20.0)
-  Int i = 0
-  While i < extras.Length
-    if extras[i] != Aria.GetReference() && extras[i].IsCreated()
-      Trace("Removing extra Aria " + extras[i])
-      extras[i].Disable()
-      extras[i].Delete()
-    endif
-    i += 1
-  EndWhile
-
-  extras = wallRef.FindAllReferencesOfType(WallForm, 20.0)
-  i = 0
-  While i < extras.Length
-    if extras[i] != wallRef && extras[i].IsCreated()
-      Trace("Removing extra wall " + extras[i])
-      extras[i].Disable()
-      extras[i].Delete()
-    endif
-    i += 1
-  EndWhile
 EndFunction
 
 Function InitAriaUnlocked()
@@ -510,8 +500,6 @@ Event Actor.OnPlayerLoadGame(Actor akActor)
   Self.RegisterForMenuOpenCloseEvent("DialogueMenu")
   Self.UnRegisterForRemoteEvent(Game.GetPlayer() as ObjectReference, "OnCellLoad")
   Self.RegisterForRemoteEvent(Game.GetPlayer() as ObjectReference, "OnCellLoad")
-  ; 1.2.2: saves from before 1.2.2 never registered for boarding; registering twice is harmless.
-  Self.RegisterForRemoteEvent(Game.GetPlayer(), "OnEnterShipInterior")
   TheftBoxOpen = False
   ((Self as ScriptObject) as Astroneer:ResearchProjects).RegisterEvents()
 EndEvent
@@ -637,6 +625,12 @@ EndFunction
 
 ; Creates a ContractShip and adds it to the player's ship list
 spaceshipreference Function AddContractShip(Astroneer:Pack:Mission m)
+  ; A handed-in or abandoned ship may still wait on the pad for the player to watch it leave. The new contract's
+  ; ship lands on the same marker, so the waiting ship takes off now instead of sharing the pad.
+  if PendingTakeoffs != None && PendingTakeoffs.Length > 0
+    Trace("A new contract ship needs the pad; " + PendingTakeoffs.Length + " waiting ship(s) take off now")
+    TakeOffPendingShips()
+  endif
   ; HACK: This is a hack to get around the fact that the ship builder
   ; mutates the form it is given.
   Form ShipTemplate = Game.GetForm(m.ShipTemplate)
@@ -676,7 +670,9 @@ Function RemoveContractShip(spaceshipreference ship, Bool addToCollection)
   PendingTakeoffs.Add(ship)
   if DialogueOpen
     Trace("RemoveContractShip: " + ship + " waits until the conversation ends")
-    StartTimer(TakeoffMaxWait, TakeoffTimerID)
+    if !TakeoffCountdown
+      StartTimer(TakeoffMaxWait, TakeoffTimerID)
+    endif
   else
     WaitForPlayerNearShips()
   endif
@@ -931,8 +927,8 @@ Function HideBoardObjective()
   Trace("Mission board objective done")
 EndFunction
 
-; Points the board objective at the board, or at a stand-in marker while the board isn't loaded. Also repairs
-; saves made with 1.0.3, whose marker sits in the wilderness.
+; Points the board objective at the board, or at a stand-in marker while the board isn't loaded. A stand-in that
+; is already in place stays, so a cell load elsewhere doesn't replace it.
 Function UpdateBoardMarker()
   if BoardQuest == None || !BoardQuest.IsRunning()
     return
@@ -946,8 +942,7 @@ Function UpdateBoardMarker()
       DeleteBoardStandIn(current)
       Trace("Board objective on board " + board + " at " + board.GetPositionX() + ", " + board.GetPositionY() + ", " + board.GetPositionZ() + "; landing pad at " + ContractShipLandingMarker.GetPositionX() + ", " + ContractShipLandingMarker.GetPositionY() + ", " + ContractShipLandingMarker.GetPositionZ())
     endif
-  elseif current == None || current.GetBaseObject() == ShipMarkerForm
-    ; The 1.0.3 marker is replaced too: it was placed at the wrong position.
+  elseif current == None
     ObjectReference marker = ContractShipLandingMarker.PlaceAtMe(ShipMarkerForm, 1, True, False, False, None, None, False)
     marker.MoveTo(ContractShipLandingMarker, BoardOffsetX, BoardOffsetY, BoardOffsetZ, False, False)
     boardMarker.ForceRefTo(marker)

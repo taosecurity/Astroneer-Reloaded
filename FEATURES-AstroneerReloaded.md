@@ -1,6 +1,6 @@
 # Astroneer Reloaded
 
-Version: 1.2.9
+Version: 1.3.0
 Category: Ships
 Also fits: Gameplay
 Why: It's a ship-design career, because contracts, research and Aria are all about building ships.
@@ -15,7 +15,7 @@ Become a freelance starship designer. Take ship contracts from the mission board
 
 It's an update of [Astroneer](https://github.com/codegangsta/Astroneer) by codegangsta for the current version of Starfield. I'm Richard Bejtlich (taosecurity), and I was a fan of the original mod, but it hasn't been updated since December 10, 2023. Reloaded fixes the problems that kept it from working in today's game, and it adds new ways to finish, buy or steal a contract ship. The original's license, CC BY-NC 4.0, allows anyone to adapt and build on the mod for noncommercial use, as long as they credit the original and say what they changed, which this page does.
 
-It's a separate plugin (`Astroneer Reloaded.esm`), so don't install it alongside the original `Astroneer.esm`, and start it fresh rather than continue an Astroneer save.
+It's a separate plugin (`AstroneerReloaded.esm`), so don't install it alongside the original `Astroneer.esm`, and start it fresh rather than continue an Astroneer save.
 
 ### Features
 
@@ -50,7 +50,7 @@ Reloaded starts from codegangsta's source code on GitHub, last updated on Decemb
 - While you build a contract ship, a **message box in the ship builder** lists every requirement (current value / target, with [x] when it's met) after each change.
 - **"What do you think of this ship?"** checks the contract right away.
 - After Aria's introduction, a **quest marker** points to the mission board next to the New Atlantis landing pad until you accept a contract, and Aria's marker stays on her while you design.
-- A finished contract ship **waits on its pad** until you walk near it, then takes off a minute later, so you can watch it leave.
+- A finished contract ship **waits on its pad** until you walk near it, then takes off a minute later, so you can watch it leave. If you start the next contract first, it leaves at once to free the pad.
 - **Theft:** because the finished ship now waits on the pad, you can try to fly off in it, and that's theft. The objective says so, boarding it shows a notice, and its pilot seat asks Leave or Take it. Taking it means a United Colonies bounty (5,000 credits, plus the reward if you already handed it in) and UC security ships. A stolen ship is unregistered, so register it with a ship technician before you sell it.
 - **Shortcuts with Aria:** if you're short on time, you can bribe Aria for half the contract's credit reward, and she'll sign off the ship as it is. You get the salvage and XP, but the client pays no credits, and only the hand-in is left in her menu. You can also buy the ship for the contract's reward, and it's registered to you. Or you can pay her half of that to look the other way: the ship is yours at once, unregistered (a ship technician, Aria included, registers it), with no bounty and no UC security ships. A ship you pay for goes straight into your fleet, so the landing pad stays free for the next contract.
 - **Graf's Nova Galactic 1x1 habs** count toward contracts when that mod is installed (it isn't a master).
@@ -59,7 +59,7 @@ Reloaded starts from codegangsta's source code on GitHub, last updated on Decemb
 
 ### Install
 
-Install the download with Vortex or Mod Organizer 2 and enable `Astroneer Reloaded.esm`. It has two files: the plugin and `Astroneer Reloaded - Main.ba2` (scripts and Aria's voice).
+Install the download with Vortex or Mod Organizer 2 and enable `AstroneerReloaded.esm`. It has two files: the plugin and `AstroneerReloaded - Main.ba2` (scripts and Aria's voice).
 
 ### Adding to or removing from a save
 

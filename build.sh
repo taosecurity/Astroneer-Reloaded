@@ -2,7 +2,7 @@
 # Builds the Astroneer Reloaded release with sf-mod-build (https://github.com/taosecurity/sf-mod-build; the project
 # file is sfmod.json): it compiles src\ with the Creation Kit's Papyrus compiler (without -optimize, which matches the
 # build that was tested in game, and never -release), copies the plugin from records\, packs the scripts and Aria's
-# voice into "Astroneer Reloaded - Main.ba2" (stored uncompressed, like the game's own voice archives), writes
+# voice into "AstroneerReloaded - Main.ba2" (stored uncompressed, like the game's own voice archives), writes
 # out\AstroneerReloaded-<version>.zip and runs sf-mod-check's release check on it when sf-mod-check is found.
 #
 # Needs the Starfield Creation Kit (Steam), which installs Tools\Archive2, Tools\Papyrus Compiler and
@@ -17,7 +17,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 TOOLS="${HOUSE_TOOLS:-../tools}"   # optional house tools beside this repo
-P="Astroneer Reloaded"
+P="AstroneerReloaded"
 
 VERSION=$(sed -n 's/^ *"version": *"\([0-9.]*\)".*/\1/p' sfmod.json | head -1)
 [ -n "$VERSION" ] || { echo "sfmod.json has no version"; exit 1; }

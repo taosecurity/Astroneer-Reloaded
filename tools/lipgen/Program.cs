@@ -18,6 +18,7 @@ foreach (var response in mod.EnumerateMajorRecords().OfType<IDialogResponsesGett
     // The CK lip-syncs to the alternate lip text when a line has one.
     var text = string.IsNullOrWhiteSpace(response.AlternateLipText) ? response.ResponseText?.String : response.AlternateLipText;
     if (string.IsNullOrWhiteSpace(text)) continue;
-    lines[response.WEMFile.ToString("x8")] = text.Replace('\t', ' ').Replace('\n', ' ');
+    // One line per response: PowerShell also splits a line at a lone CR.
+    lines[response.WEMFile.ToString("x8")] = text.Replace('\t', ' ').Replace("\r\n", " ").Replace('\r', ' ').Replace('\n', ' ');
 }
 foreach (var (wem, text) in lines) Console.WriteLine($"{wem}\t{text}");

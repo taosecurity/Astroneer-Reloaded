@@ -1,14 +1,14 @@
 {
-  "plugin": "Astroneer Reloaded.esm",
+  "plugin": "AstroneerReloaded.esm",
   "name": "AstroneerReloaded",
-  "version": "1.2.9",
+  "version": "1.3.0",
   "scripts": {
     "source": "src",
     "files": ["Astroneer", "Astroneer/Aria", "Astroneer/Dialogue", "Astroneer/Pack", "Astroneer/ParentQuest", "Astroneer/ResearchProjects", "Astroneer/ShipContractMissionPack1", "Astroneer/ShipContractMissionScript", "Astroneer/TrafficManager"],
     "optimize": false
   },
   "assets": { "source": "out/assets" },
-  "builder": { "prebuilt": "records/Astroneer Reloaded.esm" },
+  "builder": { "prebuilt": "records/AstroneerReloaded.esm" },
   "dist": "out/dist",
   "stage": "out/stage",
   "zip": {

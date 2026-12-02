@@ -18,7 +18,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$Name = 'Astroneer Reloaded'
+$Name = 'AstroneerReloaded'
 $Root = Resolve-Path (Join-Path $PSScriptRoot '..\..')
 $VoiceDir = Join-Path $Root "sound\voice\$Name.esm\NPCFAria"
 $Work = Join-Path $Root 'out\lipgen'

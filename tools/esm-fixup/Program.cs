@@ -289,7 +289,7 @@ foreach (var scene in parentQuest.Scenes.Where(sc => sc.EditorID == "RefScene" |
 // Settings > Gameplay Options > Astroneer Reloaded > "Show Debug Messages", off by default: the mod's log lines also
 // appear on screen (Astroneer.psc Log). Same record shape as BuildKit's GameplayOptions (Clean Hit
 // 0.1.11, passed in game), written out here so this repo builds on its own. Fixed FormIDs, because Astroneer.psc
-// finds the option with Game.GetFormFromFile(0x00000AEF, "Astroneer Reloaded.esm"). No vanilla record is edited.
+// finds the option with Game.GetFormFromFile(0x00000AEF, "AstroneerReloaded.esm"). No vanilla record is edited.
 const uint DebugOptionId = 0x000AEF, OptionsGroupId = 0x000AF0;
 const ushort CkFormVersion = 582;
 // 1.2.5 (user decision 2026-11-27): BuildKit 0.6.2 (NuGet Taosecurity.Starfield.BuildKit) writes the option: "  Show Debug
@@ -1008,6 +1008,26 @@ foreach (var (editorId, text) in new[] {
     }
 }
 
+// ---- 1.3.0 (2026-12-02, from codegangsta's release 0.0.3) ----------------------------------------
+// The released Astroneer.esm differs from the GitHub repository's in two fixes this plugin didn't have yet: ParentQuest's
+// AriaCollins alias names Aria as its unique actor (the repository's plugin named FC_Neon_ALN_CityLife_Resident03A,
+// 366148:Starfield.esm, a Neon resident), and the cargo hab objective reads "Cargo Hall".
+{
+    var ariaNpc = mod.Npcs.Single(n => n.EditorID == "AriaCollins");
+    var ariaAlias = parentQuest.Aliases.OfType<QuestReferenceAlias>().Single(a => a.Name == "AriaCollins");
+    if (ariaAlias.UniqueActor.FormKey != ariaNpc.FormKey)
+    {
+        ariaAlias.UniqueActor.SetTo(ariaNpc.FormKey);
+        changes.Add($"QUST ParentQuest alias AriaCollins: unique actor is Aria ({ariaNpc.FormKey}), as in the original's release");
+    }
+    var cargo = mod.Messages.Single(m => m.EditorID == "ObjectiveHabCargo");
+    if (cargo.Name?.String != "Cargo Hall")
+    {
+        cargo.Name = "Cargo Hall";
+        changes.Add("MESG ObjectiveHabCargo: \"Cargo Hall\", as in the original's release");
+    }
+}
+
 // BlueprintShips-Starfield.esm was a master, but nothing in the plugin uses it (user request, 2026-10-30).
 var keepMasters = mod.ModHeader.MasterReferences.Select(m => m.Master)
     .Where(m => !m.FileName.String.StartsWith("BlueprintShips", StringComparison.OrdinalIgnoreCase)).ToArray();
@@ -1073,8 +1093,9 @@ if (keepMasters.Length != mod.ModHeader.MasterReferences.Count)
         mod.ModHeader.Flags |= StarfieldModHeader.HeaderFlag.Light;
         changes.Add("set the Light flag");
     }
+    // Only ever raised: lowering it after a record was removed would let a new record reuse a retired FormID.
     var maxId = mod.EnumerateMajorRecords().Where(r => r.FormKey.ModKey == mod.ModKey).Max(r => r.FormKey.ID);
-    if (mod.ModHeader.Stats.NextFormID != maxId + 1)
+    if (mod.ModHeader.Stats.NextFormID < maxId + 1)
     {
         mod.ModHeader.Stats.NextFormID = maxId + 1;
         changes.Add($"header Next Object ID = {maxId + 1:X3}");

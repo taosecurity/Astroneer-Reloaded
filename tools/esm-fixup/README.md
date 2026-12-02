@@ -1,6 +1,6 @@
 # esm-fixup
 
-Applies data fixes to `records/Astroneer Reloaded.esm` with [Mutagen](https://github.com/Mutagen-Modding/Mutagen), so the plugin doesn't need to be opened in the Creation Kit.
+Applies data fixes to `records/AstroneerReloaded.esm` with [Mutagen](https://github.com/Mutagen-Modding/Mutagen), so the plugin doesn't need to be opened in the Creation Kit.
 
 The plugin was built in xEdit before the Creation Kit existed. This tool fills in the fields that later versions of the game and xEdit's error check expect:
 
@@ -24,15 +24,15 @@ The tool keeps the original masters list and the header's Next Object ID. Each f
 Requires the .NET 9 SDK or later and a Starfield install; it reads the masters' flags from the game's `Data` folder.
 
 ```
-dotnet run -c Release --project tools/esm-fixup -- "records/Astroneer Reloaded.esm" "C:\Program Files (x86)\Steam\steamapps\common\Starfield\Data" --dry-run
-dotnet run -c Release --project tools/esm-fixup -- "records/Astroneer Reloaded.esm" "C:\Program Files (x86)\Steam\steamapps\common\Starfield\Data"
+dotnet run -c Release --project tools/esm-fixup -- "records/AstroneerReloaded.esm" "C:\Program Files (x86)\Steam\steamapps\common\Starfield\Data" --dry-run
+dotnet run -c Release --project tools/esm-fixup -- "records/AstroneerReloaded.esm" "C:\Program Files (x86)\Steam\steamapps\common\Starfield\Data"
 ```
 
 Run it again after regenerating the plugin with the xEdit scripts in `records/`.
 
 ## Checking the result
 
-Run the plugin check on the written plugin (since 2026-11-07; StarfieldPluginCheck, the Mutagen replacement for xEdit's error check): `..\..\..\StarfieldPluginCheck\src\bin\Release\net9.0\StarfieldPluginCheck.exe "<folder>\Astroneer Reloaded.esm"`. It reads the masters from the game's Data folder, so no copies are needed. Exit 0 = OK, 1 = errors, 2 = couldn't check; `tools\package-check.py` runs it too.
+Run the plugin check on the written plugin (since 2026-11-07; StarfieldPluginCheck, the Mutagen replacement for xEdit's error check): `..\..\..\StarfieldPluginCheck\src\bin\Release\net9.0\StarfieldPluginCheck.exe "<folder>\AstroneerReloaded.esm"`. It reads the masters from the game's Data folder, so no copies are needed. Exit 0 = OK, 1 = errors, 2 = couldn't check; `tools\package-check.py` runs it too.
 
 The items below come from the old xDump check (before 2026-11-07), after the fixes; they needed a decision rather than a default:
 
