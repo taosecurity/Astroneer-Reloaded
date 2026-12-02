@@ -959,6 +959,18 @@ if (!parentQuest.DialogTopics.Any(t => t.EditorID == "MAIN_PlayerBuyContractShip
     }
 }
 
+// ---- 1.2.8 (2026-12-02, user decision from the 1.2.7 test) --------------------------------------
+// A paid-for ship goes into the player's fleet instead of staying on landing pad 2, so its notice says where it is.
+foreach (var (editorId, text) in new[] {
+    ("Astroneer_ShipBought", "You bought the ship for %.0f credits. It's registered to you and waits in your fleet: pick it at a ship technician."),
+    ("Astroneer_LookAwayPaid", "Paid Aria %.0f credits to look the other way. The ship is yours, unregistered, and waits in your fleet: pick it at a ship technician.") })
+{
+    var msg = mod.Messages.Single(m => m.EditorID == editorId);
+    if (msg.Description?.String == text) continue;
+    msg.Description = text;
+    changes.Add($"MESG {editorId}: the notice says the ship waits in the player's fleet");
+}
+
 // BlueprintShips-Starfield.esm was a master, but nothing in the plugin uses it (user request, 2026-10-30).
 var keepMasters = mod.ModHeader.MasterReferences.Select(m => m.Master)
     .Where(m => !m.FileName.String.StartsWith("BlueprintShips", StringComparison.OrdinalIgnoreCase)).ToArray();

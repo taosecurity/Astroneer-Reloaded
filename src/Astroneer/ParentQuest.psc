@@ -818,15 +818,19 @@ Function TakeShip(spaceshipreference ship, Bool abPaid, Int aiPaid = 0, Bool abR
     if seat != None
       seat.BlockActivation(False, False)
     endif
-    if ship.IsDisabled()
-      Trace("TakeShip: " + ship + " was hidden; it's on the pad now")
-      ship.Enable(False)
-    endif
     ship.SetExteriorLoadDoorInaccessible(False)
     if abPaid
-      Trace("Ship paid for before the hand-in: " + ship + "; contract closed")
+      ; 1.2.8 (user decision 2026-12-02): a paid-for ship goes straight into the player's fleet, off the pad, the way
+      ; the game keeps any owned ship that isn't the home ship; the player picks it at a ship technician. Left on the
+      ; pad (1.2.4 to 1.2.7), the next contract's ship was placed on top of it (three ships on pad 2 in the 1.2.7 test).
+      ship.Disable(False)
+      Trace("Ship paid for before the hand-in: " + ship + "; it's in the player's fleet, off the pad; contract closed")
       mission.CloseBoughtContract()
     else
+      if ship.IsDisabled()
+        Trace("TakeShip: " + ship + " was hidden; it's on the pad now")
+        ship.Enable(False)
+      endif
       Trace("Ship stolen before the hand-in: " + ship + "; contract failed")
       ; StageFailed sees IsStolen and leaves the ship with the player instead of sending it off.
       mission.MissionFailed()
