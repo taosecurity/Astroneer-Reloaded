@@ -26,15 +26,14 @@ It's a separate plugin (`Astroneer Reloaded.esm`), so don't install it alongside
 
 ### What didn't work in the original source, and how Reloaded fixes it
 
-Reloaded starts from codegangsta's source code on GitHub, last updated on December 10, 2023. These are the problems we found in that source. The mod as codegangsta released it may have differed in places: for example, Aria appeared in the released mod, but a build from the final source didn't place her.
+Reloaded starts from codegangsta's source code on GitHub, last updated on December 10, 2023. We checked every item below against both that source and his last release, version 0.0.3.
 
-- **A build from the final source had no Aria,** because codegangsta's last change needed a location setting that the plugin in the repository didn't have yet. Reloaded fills it, and it also stops her from being placed twice.
-- **Aria had no lip sync,** because the source has no lip files. Reloaded generates them with the Creation Kit's own tools.
+- **Aria could be placed twice,** because her setup ran twice when the quest started. Reloaded places her once. (A build from the final source code didn't place her at all, because the repository's plugin lacked a setting that the released plugin had. Reloaded fills it.)
+- **Aria had no lip sync,** because the original shipped no lip files. Reloaded generates them with the Creation Kit's own tools.
 - **Nobody else could build the scripts,** because they used a community compiler and a build that ran on the author's own PC. Reloaded ports them to standard Papyrus, so they build with the Creation Kit's official compiler.
 - **The plugin was missing data the current game expects,** and it needed a master file (`BlueprintShips-Starfield.esm`) that it never used. Reloaded fills the missing data and drops that master.
 - **29 of the game's buildable exterior habs didn't count** toward contracts. Reloaded adds them.
 - **The contract didn't update while you talked to Aria,** so a ship you finished in the ship builder didn't count until you left the conversation. Reloaded checks it as soon as you close the builder.
-- **You could simply fly away in the client's finished ship.** In Reloaded, that's theft (see below).
 - **A contract ship vanished from the landing pad after a trip to space.** Reloaded shows it again when you return.
 - **Abandoned contract ships stayed in your save forever,** and every contract left nine permanent text records behind. Reloaded cleans both up.
 - **Resetting Aria lost the ship parts your Procurement research had unlocked.** Reloaded keeps them.
@@ -42,7 +41,7 @@ Reloaded starts from codegangsta's source code on GitHub, last updated on Decemb
 - **You could hand in a ship that no longer met the contract,** because the requirements were checked only until they were first met. Reloaded checks them after every change.
 - **Aria's questions menus had no way back** to her talk menu. Reloaded adds one.
 - **One of Aria's lines was silent** because its voice file had the wrong name. Reloaded fixes the name.
-- **Text had mistakes** in research descriptions, mission board texts and subtitles. Reloaded fixes them.
+- **Text had mistakes** in a research description, mission board texts and subtitles. Reloaded fixes them.
 - **The mod carried unused leftovers:** 84 voice files the game never loaded, two talks that nothing could start, test records and unused scripts. Reloaded leaves them out.
 
 ### What Reloaded adds
@@ -52,7 +51,7 @@ Reloaded starts from codegangsta's source code on GitHub, last updated on Decemb
 - **"What do you think of this ship?"** checks the contract right away.
 - After Aria's introduction, a **quest marker** points to the mission board next to the New Atlantis landing pad until you accept a contract, and Aria's marker stays on her while you design.
 - A finished contract ship **waits on its pad** until you walk near it, then takes off a minute later, so you can watch it leave.
-- **Theft:** flying off in a finished contract ship is theft. The objective says so, boarding it shows a notice, and its pilot seat asks Leave or Take it. Taking it means a United Colonies bounty (5,000 credits, plus the reward if you already handed it in) and UC security ships. A stolen ship is unregistered, so register it with a ship technician before you sell it.
+- **Theft:** because the finished ship now waits on the pad, you can try to fly off in it, and that's theft. The objective says so, boarding it shows a notice, and its pilot seat asks Leave or Take it. Taking it means a United Colonies bounty (5,000 credits, plus the reward if you already handed it in) and UC security ships. A stolen ship is unregistered, so register it with a ship technician before you sell it.
 - **Shortcuts with Aria:** if you're short on time, you can bribe Aria for half the contract's credit reward, and she'll sign off the ship as it is. You get the salvage and XP, but the client pays no credits, and only the hand-in is left in her menu. You can also buy the ship for the contract's reward, and it's registered to you. Or you can pay her half of that to look the other way: the ship is yours at once, unregistered (a ship technician, Aria included, registers it), with no bounty and no UC security ships. A ship you pay for goes straight into your fleet, so the landing pad stays free for the next contract.
 - **Graf's Nova Galactic 1x1 habs** count toward contracts when that mod is installed (it isn't a master).
 - **Show Debug Messages (PC only),** a Gameplay Option, shows the mod's log lines on screen.
