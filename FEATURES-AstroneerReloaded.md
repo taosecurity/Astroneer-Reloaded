@@ -159,7 +159,7 @@ The source is at [github.com/taosecurity/Astroneer-Reloaded](https://github.com/
 
 ## License
 
-codegangsta released Astroneer under [Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/). That license lets anyone share the mod and adapt it (remix, transform and build upon it) for any noncommercial purpose, as long as they give credit to the original author, link to the license and say what was changed. Astroneer Reloaded meets all three. The credits are below, the license is linked here, and every change is listed above in "What didn't work in the original source, and how Reloaded fixes it" and "What Reloaded adds".
+The original author, codegangsta, released Astroneer under [Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/). That license lets anyone share the mod and adapt it (remix, transform and build upon it) for any noncommercial purpose, as long as they give credit to the original author, link to the license and say what was changed. Astroneer Reloaded meets all three. The credits are below, the license is linked here, and every change is listed above in "What didn't work in the original source, and how Reloaded fixes it" and "What Reloaded adds".
 
 Astroneer Reloaded is licensed under the same CC BY-NC 4.0 license. The full text is in `LICENSE.md` in the source repository and in `LICENSE-AstroneerReloaded.md` in the zip. It is free and noncommercial, so there are no paywalls, paid downloads or paid early access.
 
