@@ -55,7 +55,40 @@ Reloaded starts from codegangsta's source code on GitHub, last updated on Decemb
 - **Shortcuts with Aria.** If you're short on time, you can bribe Aria for half the contract's credit reward, and she'll sign off the ship as it is. You get the salvage and XP, but the client pays no credits, and only the hand-in is left in her menu. You can also buy the ship for the contract's reward, and it's registered to you. Or you can pay her half of that to look the other way. The ship is yours at once, unregistered (a ship technician, Aria included, registers it), with no bounty and no UC security ships. A ship you pay for goes straight into your fleet, so the landing pad stays free for the next contract.
 - **Graf's Nova Galactic 1x1 habs.** The habs in this optional mod count toward contracts when it is installed. It isn't a master.
 - **Show Debug Messages (PC only).** This is a new Gameplay Option that shows the mod's log lines on screen.
-- **Research costs less than in the original's last release.** Five research lines have four levels each, costing 5, 7, 12 and 24 salvage, and the six Supply Chain projects cost 5 each, as in codegangsta's source code. His last release raised the first three levels to 10, 12 and 18 and the Supply Chain projects to 10.
+- **Research costs less than in the original's last release.** Five research lines have four levels each, costing 5, 7, 12 and 24 salvage, and five of the six Procurement projects cost 5 salvage, while Procurement: Trident costs 3. These are the costs in codegangsta's source code. His last release raised the first three levels to 10, 12 and 18 and the five 5-salvage Procurement projects to 10, and left Trident at 3. See "I need your help" below for details.
+
+### I need your help
+
+The original Astroneer shipped with a research system that players could unlock using the salvage parts Aria awards for completing contracts. However, I did not test this in game. While the cargo, grav drive, repair, and thruster projects appear sound, the targeting project seems doubtful. I need your help to test this part of the mod. If it does not work, particularly the targeting aspect, I will remove it in a future update.
+
+The research projects are in the game's own research station (the Research Lab), in its ship research category. They cost salvage, which contracts pay. A contract pays salvage of its ship type. A class A contract pays 3, class B pays 5, class C pays 7 and class M pays 11.
+
+There are five research lines with four levels each. Level 1 needs Starship Design rank 1, level 2 needs rank 2 and so on, and every level also needs the level before it. The levels cost 5, 7, 12 and 24 salvage. Each level replaces the one before it, so the bonus is +10%, +20%, +30% and then +50%, not added together.
+
+- **Cargo Capacity.** This raises ship cargo capacity and is paid with Hauler salvage. It uses the same game effect as the Payloads skill, so it should work.
+- **Grav Drive Tuning.** This raises grav jump distance and is paid with Explorer salvage. It uses the same game effect as the Astrodynamics skill, so it should work.
+- **Repair Network.** This raises the repair rate of ship systems and is paid with Luxury salvage. It uses the same game effect as the Starship Engineering skill, so it should work.
+- **Thruster Optimization.** This raises turn speed while boosting and is paid with Interceptor salvage. It uses the same game effect as the Piloting skill, so it should work.
+- **Targeting Systems.** This raises ship weapon accuracy and is paid with Fighter salvage. It is the doubtful one. No ship skill in the game uses this effect, and the game never shows ship weapon accuracy, so there is no way to see whether it does anything.
+
+There are also six Procurement projects, named "Procurement: Deimos", "Procurement: HopeTech", "Procurement: Nova Galactic", "Procurement: Stroud-Eklund", "Procurement: Taiyo" and "Procurement: Trident". Each one makes that manufacturer's ship parts available in Aria's shop, at her 20% discount. Each needs Negotiation rank 1 and rank 1 in one ship skill.
+
+- **Procurement: Deimos.** This needs Targeting Control Systems rank 1 and costs 5 Fighter salvage.
+- **Procurement: HopeTech.** This needs Payloads rank 1 and costs 5 Hauler salvage.
+- **Procurement: Nova Galactic.** This needs Engine Systems rank 1 and costs 5 Explorer salvage.
+- **Procurement: Stroud-Eklund.** This needs Starship Design rank 1 and costs 5 Luxury salvage.
+- **Procurement: Taiyo.** This needs Piloting rank 1 and costs 5 Interceptor salvage.
+- **Procurement: Trident.** This needs Ship Command rank 1 and costs 3 Explorer salvage.
+
+One question is still open about the Procurement projects. It is whether the unlocked parts are still in Aria's shop after you save and reload. If they vanish, the console command `cgf "Astroneer.DebugResetAria"` brings Aria back with the parts of every finished Procurement project.
+
+Here is how you can help.
+
+- **Test cargo.** Finish Cargo Capacity 1 and check that the cargo value in the ship builder goes up.
+- **Test the grav drive.** Finish Grav Drive Tuning 1 and check that your jump range goes up.
+- **Test Procurement.** Finish a Procurement project and check Aria's shop. Then save, reload and check her shop again.
+- **Watch targeting.** If you finish a Targeting Systems level, report anything you notice in ship combat.
+- **Send your results.** Post them on the Astroneer Reloaded page, with your Papyrus log if you can (see "Logging" below). Each finished project adds an `OnPlayerCompleteResearch` line to the log.
 
 ### Install
 
