@@ -53,8 +53,8 @@ Reloaded starts from codegangsta's source code on GitHub, last updated on Decemb
 - A finished contract ship **waits on its pad** until you walk near it, then takes off a minute later, so you can watch it leave. If you start the next contract first, it leaves at once to free the pad.
 - **Theft:** Because the finished ship now waits on the pad, you can try to fly off in it, and that's theft. The objective says so, boarding it shows a notice, and its pilot seat asks Leave or Take it. Taking it means a United Colonies bounty (5,000 credits, plus the reward if you already handed it in) and UC security ships. A stolen ship is unregistered, so register it with a ship technician before you sell it.
 - **Shortcuts with Aria:** If you're short on time, you can bribe Aria for half the contract's credit reward, and she'll sign off the ship as it is. You get the salvage and XP, but the client pays no credits, and only the hand-in is left in her menu. You can also buy the ship for the contract's reward, and it's registered to you. Or you can pay her half of that to look the other way: the ship is yours at once, unregistered (a ship technician, Aria included, registers it), with no bounty and no UC security ships. A ship you pay for goes straight into your fleet, so the landing pad stays free for the next contract.
-- **Graf's Nova Galactic 1x1 habs** count toward contracts when that mod is installed (it isn't a master).
-- **Show Debug Messages (PC only),** a Gameplay Option, shows the mod's log lines on screen.
+- **Graf's Nova Galactic 1x1 habs.** The habs in this optional mod count toward contracts when it is installed. It isn't a master.
+- **Show Debug Messages (PC only).** This is a new Gameplay Option that shows the mod's log lines on screen.
 - **Research costs follow codegangsta's source code** (5, 7 and 12 salvage per tier, and 5 for Supply Chain), which is less than his last release charged (10, 12 and 18, and 10).
 
 ### Install
