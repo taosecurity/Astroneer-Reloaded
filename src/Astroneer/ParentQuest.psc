@@ -294,7 +294,7 @@ Event OnTimer(Int aiTimerID)
       return
     endif
     if aiTimerID == TakeoffAboardTimerID
-      Trace("Player left the finished ship; taking off in " + TakeoffDelay + " s")
+      Trace("Player is no longer aboard a waiting ship (left it, or stole it); the waiting ships take off in " + TakeoffDelay + " s")
       StartTakeoffCountdown()
       return
     endif
@@ -490,8 +490,6 @@ Event Actor.OnPlayerLoadGame(Actor akActor)
   ; A save made while InitAria ran would otherwise keep the lock forever.
   InitAriaRunning = False
   DialogueOpen = False
-  ; Restart the takeoff wait from scratch, so a countdown flag the save kept can't hold a ship on the pad.
-  TakeoffCountdown = False
   if PendingTakeoffs != None && PendingTakeoffs.Length > 0
     WaitForPlayerNearShips()
   endif
@@ -844,6 +842,9 @@ Function TakeShip(spaceshipreference ship, Bool abPaid, Int aiPaid = 0, Bool abR
     ShowBoardObjective()
   else
     Trace("Ship stolen after the hand-in: " + ship)
+    if PendingTakeoffs == None
+      PendingTakeoffs = new spaceshipreference[0]
+    endif
     Int i = PendingTakeoffs.Find(ship)
     if i >= 0
       PendingTakeoffs.Remove(i)

@@ -1095,11 +1095,14 @@ if (keepMasters.Length != mod.ModHeader.MasterReferences.Count)
     }
     // Only ever raised: lowering it after a record was removed would let a new record reuse a retired FormID.
     // The one exception is a value left from the full-plugin numbering, outside the light range 0x800-0xFFF.
+    // The floor counts every ID light-formids.tsv ever handed out, retired ones included, so none is reused.
     var maxId = mod.EnumerateMajorRecords().Where(r => r.FormKey.ModKey == mod.ModKey).Max(r => r.FormKey.ID);
-    if (mod.ModHeader.Stats.NextFormID < maxId + 1 || mod.ModHeader.Stats.NextFormID > 0xFFF)
+    var headerFloor = Math.Max(maxId, lightMap.Count > 0 ? lightMap.Values.Max() : 0u) + 1;
+    if (headerFloor > 0xFFF) throw new Exception($"the light range 0x800-0xFFF is full (next free ID would be {headerFloor:X3})");
+    if (mod.ModHeader.Stats.NextFormID < headerFloor || mod.ModHeader.Stats.NextFormID > 0xFFF)
     {
-        mod.ModHeader.Stats.NextFormID = maxId + 1;
-        changes.Add($"header Next Object ID = {maxId + 1:X3}");
+        mod.ModHeader.Stats.NextFormID = headerFloor;
+        changes.Add($"header Next Object ID = {headerFloor:X3}");
     }
     if (!dryRun && remap.Count > 0)
         File.WriteAllLines(lightMapPath, new[] { "# Astroneer Reloaded light-plugin FormID map (esm-fixup, 2026-11-04): original\tnew" }
