@@ -93,6 +93,10 @@ To see the same lines on screen while you play, set **Settings > Gameplay Option
 - **Some of Aria's answers are silent.** Her answers in her questions menus have no recording, as in the original, so they show as subtitles only. Her "Let me take a look." is silent too.
 - **Prices come from the contract's reward.** Papyrus can't read a ship's value, so every price comes from the contract's reward. The fee at a ship technician to register a stolen or looked-away ship still comes from the ship's real value.
 
+### Built with Public Modding Tools
+
+Richard built this mod using his Public Modding Tools. Learn more about them at [taosecurity.github.io/starfield-pmt-guide](https://taosecurity.github.io/starfield-pmt-guide/), and see his other Starfield modding resources at [taosecurity.github.io](https://taosecurity.github.io/).
+
 ## Requirements
 
 The mod needs only the base game (`Starfield.esm`). It doesn't need SFSE. Graf's Nova Galactic 1x1 habs are optional.

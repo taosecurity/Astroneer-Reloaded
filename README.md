@@ -134,6 +134,10 @@ cgf "Astroneer.DebugResetAria"
 
 Mods that add new habs or completely replace existing habs may keep Astroneer Reloaded from detecting the type of a hab. To fix this, there must be a patch for your mod and Astroneer Reloaded. Graf's Nova Galactic 1x1 habs are supported without a patch. Please report problems with this version on the Astroneer Reloaded page, with a detailed list of the mods you use, not to the original author.
 
+## Built with Public Modding Tools
+
+Richard built this mod using his Public Modding Tools. Learn more about them at [taosecurity.github.io/starfield-pmt-guide](https://taosecurity.github.io/starfield-pmt-guide/), and see his other Starfield modding resources at [taosecurity.github.io](https://taosecurity.github.io/).
+
 ## Credits
 
 - **The original mod.** Jeremy Saenz (codegangsta) made the original [Astroneer](https://github.com/codegangsta/Astroneer), including its game design, scripting and narrative.
