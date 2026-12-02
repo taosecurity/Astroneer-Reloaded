@@ -7,7 +7,7 @@ Why: It's a ship-design career, because contracts, research and Aria are all abo
 
 ## Short description
 
-Become a freelance starship designer. Take ship contracts from the mission board, design Explorers, Fighters, Haulers, Luxury ships and Interceptors with Aria Collins of Atlas Astronautics, earn salvage for 25+ research projects, and meet your creations in space. This is an update of codegangsta's Astroneer for current Starfield.
+Become a freelance starship designer. Take ship contracts from the mission board, design Explorers, Fighters, Haulers, Luxury ships and Interceptors with Aria Collins of Atlas Astronautics, earn salvage that pays for ship research and new parts, and meet your creations in space. This is an update of codegangsta's Astroneer for current Starfield.
 
 ## Full description
 
@@ -21,7 +21,7 @@ It's a separate plugin (`AstroneerReloaded.esm`), so don't install it alongside 
 
 - **Ship contracts.** The mission board offers a variety of contracts, each for a type of vessel (Explorers, Fighters, Haulers, Luxury ships and Interceptors) and each with its own requirements.
 - **Meet Aria Collins.** Aria, your guide and collaborator from Atlas Astronautics, is a witty, hands-on ship designer who works with you on every project.
-- **Progression.** Contracts earn XP, credits and salvage. You can spend salvage on over 25 research projects for global upgrades and new ship parts, and Aria sells ship parts to you at a 20% discount from the start.
+- **Progression.** Contracts earn XP and credits. Aria hands you salvage when you hand in a contract ship. It comes in five kinds, one for each ship type, and the amount depends on the contract's class. Salvage has one purpose, which is to pay for Astroneer's 26 research projects at a Research Lab. Those projects raise your ships' cargo, jump distance, repair rate, turning while boosting and weapon accuracy, and they make ship parts from six manufacturers available in Aria's shop. Each research line uses one kind of salvage, so the contracts you take decide what you can research. Aria also sells ship parts to you at a 20% discount from the start. See "I need your help" below for the details.
 - **Space encounters.** You can meet your creations out in space, as friendly traffic or as enemies. Fly with them, fight them, or try a little piracy.
 
 ### What didn't work in the original source, and how Reloaded fixes it
