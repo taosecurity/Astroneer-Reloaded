@@ -86,13 +86,13 @@ It's a light plugin now, not a full master:
 It doesn't use up one of the game's limited full plugin slots. The map from old to new record IDs is kept in records/light-formids.tsv in the source repository, so the IDs stay the same whenever the plugin is rebuilt.
 
 A requirements box in the ship builder:
-While you build a contract ship, a message box inside the ship builder lists every requirement (current value / target, with [x] when it's met) after each change that alters the list. After you leave the builder, the quest objectives and a "Contract requirements met: N of M" line show them again.
+While you build a contract ship, a message box inside the ship builder lists every requirement (current value / target, with an x added once a requirement is met) after each change that alters the list. After you leave the builder, the quest objectives and a "Contract requirements met: N of M" line show them again.
 
 Aria checks the ship when you ask:
 "What do you think of this ship?" in her menu checks the contract ship right away. If it's done, the hand-in line is there when her menu comes back.
 
 Help getting started:
-After Aria's introduction, a message explains how contracts start, and a quest, [Atlas] Ship Contracts, marks the mission board straight ahead of the New Atlantis landing pad until you accept a contract. The contract's own "Speak with Aria Collins" then takes over. The marker comes back when you ask Aria for different contracts or abandon one. Aria's quest marker stays on her while you design the ship.
+After Aria's introduction, a message explains how contracts start, and a quest that shows in your quest log as Atlas Ship Contracts marks the mission board straight ahead of the New Atlantis landing pad until you accept a contract. The contract's own "Speak with Aria Collins" then takes over. The marker comes back when you ask Aria for different contracts or abandon one. Aria's quest marker stays on her while you design the ship.
 
 You can watch a finished ship leave:
 A finished contract ship waits on its landing pad until you walk within 50 m of it, then takes off 60 seconds later (or after 5 minutes if you never go to it). While you're aboard, it waits, and it takes off 60 seconds after you leave. If you start the next contract's design before it leaves, it takes off at once, so the new ship has the pad to itself.
@@ -101,13 +101,13 @@ Stealing a contract ship:
 In the original, the pilot seat stayed blocked until the hand-in, and the ship flew off at once afterward. In Reloaded the finished ship waits on the pad (see above), so taking it is now a choice with consequences. Once a contract ship meets every requirement, the objective reads "Hand the ship to Aria. Flying off in it is theft." Until the ship takes off after the hand-in, boarding it shows a notice that taking its pilot seat is theft, and using the pilot seat asks Leave or Take it. Leave keeps you where you are. Take it makes the ship yours, unregistered like any stolen ship (a ship technician can register it, and then you can sell it), and puts a United Colonies bounty on you. The bounty is 5,000 credits, plus the contract's reward if you already handed the ship in. Two UC security ships come after you the first time you reach space in it. Taking it before the hand-in fails the contract.
 
 Bribing Aria:
-While you're building a contract ship, and only if you carry the price, her menu offers "[Bribe: N credits] Let's call this one finished, Aria." The price is half the contract's credit reward. She answers "You got it!", the credits are spent, and the ship counts as meeting every requirement, so you can hand it in at once. A bribed contract pays its salvage and XP but no credits, and Aria's closing lines don't mention a payment. After a bribe, her menu offers only the hand-in, "I'd like to modify my ships." and her questions.
+While you're building a contract ship, and only if you carry the price, her menu offers a "Bribe: N credits" choice, and your line is "Let's call this one finished, Aria." The price is half the contract's credit reward. She answers "You got it!", the credits are spent, and the ship counts as meeting every requirement, so you can hand it in at once. A bribed contract pays its salvage and XP but no credits, and Aria's closing lines don't mention a payment. After a bribe, her menu offers only the hand-in, "I'd like to modify my ships." and her questions.
 
 Buying the contract ship:
-Until you hand the ship in, and only if you carry the price, her menu offers "[Buy the ship: N credits] I'd like to keep this one, Aria." The price is the contract's credit reward. She answers "Absolutely!", the contract ends with no reward and no failure, and the ship is yours and registered, so you can sell it at once. There's no bounty and no theft warning.
+Until you hand the ship in, and only if you carry the price, her menu offers a "Buy the ship: N credits" choice, and your line is "I'd like to keep this one, Aria." The price is the contract's credit reward. She answers "Absolutely!", the contract ends with no reward and no failure, and the ship is yours and registered, so you can sell it at once. There's no bounty and no theft warning.
 
 Paying Aria to look the other way:
-From the design stage until the hand-in, and only if you carry the price, her menu offers "[Look the other way: N credits] I'm taking this one, Aria. You never saw me." The price is half the buy price. She answers "Of course!", and the ship is yours at once, unregistered, with no bounty and no UC security ships. The contract closes quietly, like a purchase. A ship technician (Aria is one) has to register the ship before you can modify or sell it, and the game charges that fee from the ship's real value.
+From the design stage until the hand-in, and only if you carry the price, her menu offers a "Look the other way: N credits" choice, and your line is "I'm taking this one, Aria. You never saw me." The price is half the buy price. She answers "Of course!", and the ship is yours at once, unregistered, with no bounty and no UC security ships. The contract closes quietly, like a purchase. A ship technician (Aria is one) has to register the ship before you can modify or sell it, and the game charges that fee from the ship's real value.
 
 A ship you pay for goes into your fleet:
 A bought or looked-away ship leaves the landing pad at once, so the next contract's ship has room to land. Pick it with Aria's "I'd like to modify my ships." or at any ship technician. A bribed contract can't be bought, and Aria won't look the other way after a bribe.
@@ -227,7 +227,7 @@ bEnableLogging=1
 bEnableTrace=1
 bLoadDebugInformation=1
 
-The log is Documents\My Games\Starfield\Logs\Script\Papyrus.0.log. Astroneer Reloaded's lines start with the script's name in lowercase, for example [astroneer:parentquest <ParentQuest (FE01180D)>] ..., or with [astroneer] (console helpers), so search for astroneer without matching case. The Prices: contract reward R, buy price R, bribe B, look-away L line shows the contract's prices, and Ship contracts are mission type N shows the mission board's index for ship contracts.
+The log is Documents\My Games\Starfield\Logs\Script\Papyrus.0.log. Astroneer Reloaded's lines start with a tag that names the script in lowercase, such as astroneer:parentquest followed by the quest's name and form ID, while console helpers use the tag astroneer, so search for astroneer without matching case. The Prices: contract reward R, buy price R, bribe B, look-away L line shows the contract's prices, and Ship contracts are mission type N shows the mission board's index for ship contracts.
 
 To see the same lines on screen while you play, set Settings > Gameplay Options > Astroneer Reloaded > Show Debug Messages (PC only) to ENABLE (the default is DISABLE). Frequent lines, such as menu events and per-objective updates, stay in the log only. Xbox and PlayStation can't show debug lines.
 
@@ -276,7 +276,7 @@ Its README describes each fix and addition in more detail.
 
 LICENSE
 
-The original author, codegangsta, released Astroneer under Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0) (https://creativecommons.org/licenses/by-nc/4.0/). That license lets anyone share the mod and adapt it (remix, transform and build upon it) for any noncommercial purpose, as long as they give credit to the original author, link to the license and say what was changed. Astroneer Reloaded meets all three. The credits are below, the license is linked here, and every change is listed above in "What didn't work in the original source, and how Reloaded fixes it" and "What Reloaded adds".
+The original author, codegangsta, released Astroneer under Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0) at https://creativecommons.org/licenses/by-nc/4.0/. That license lets anyone share the mod and adapt it (remix, transform and build upon it) for any noncommercial purpose, as long as they give credit to the original author, link to the license and say what was changed. Astroneer Reloaded meets all three. The credits are below, the license is linked here, and every change is listed above in "What didn't work in the original source, and how Reloaded fixes it" and "What Reloaded adds".
 
 Astroneer Reloaded is licensed under the same CC BY-NC 4.0 license. The full text is in LICENSE.md in the source repository and in LICENSE-AstroneerReloaded.md in the zip. It is free and noncommercial, so there are no paywalls, paid downloads or paid early access.
 
@@ -303,6 +303,4 @@ Starfield and the Creation Kit:
 Bethesda Game Studios made Starfield (https://bethesda.net/en/game/starfield) and the Creation Kit (https://store.steampowered.com/app/2722710/Starfield_Creation_Kit/), whose Papyrus compiler built the scripts.
 
 Claude:
-Claude (https://www.anthropic.com/claude) (Anthropic's AI model, Claude Opus 5.5, in Claude Code (https://claude.com/claude-code)) helped program and test the mod.
-
-Version 1.3.0
+Claude (https://www.anthropic.com/claude) helped program and test the mod. Claude is Anthropic's AI model, and the model used was Claude Opus 5.5, running in Claude Code (https://claude.com/claude-code).
