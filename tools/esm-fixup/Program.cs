@@ -971,6 +971,43 @@ foreach (var (editorId, text) in new[] {
     changes.Add($"MESG {editorId}: the notice says the ship waits in the player's fleet");
 }
 
+// ---- 1.2.9 (2026-12-02, from the 1.2.8 test) ------------------------------------------------------
+// After a bribe Aria's menu showed only "I'd like to modify my ships." and the questions: the menu was rebuilt after
+// MarkBribed (so the ::Bribed_var == 0 lines were gone) but before EvaluateShip had set stage 30 and ReadyForTurnIn
+// (11:56:20 and 11:56:21 in the log). The hand-in lines now also show for a bribed contract:
+// [GetStage == 30 OR Bribed == 1] AND [ReadyForTurnIn == 1 OR Bribed == 1] (OR binds before AND in conditions).
+{
+    var bribedTemplate = parentQuest.DialogTopics.Single(t => t.EditorID == "MAIN_PlayerBribeAria").Responses.Single()
+        .Conditions.OfType<ConditionFloat>().Single(c => c.Data is GetVMQuestVariableConditionData d && d.SecondParameter == "::Bribed_var");
+    foreach (var handIn in parentQuest.DialogTopics.Single(t => t.EditorID == "04_Player").Responses)
+    {
+        if (handIn.Conditions.Count(c => c.Data is GetVMQuestVariableConditionData d && d.SecondParameter == "::Bribed_var") == 2) continue;
+        var rebuilt = new List<Condition>();
+        int widened = 0;
+        foreach (var c in handIn.Conditions)
+        {
+            bool isStage = c.Data is GetStageConditionData;
+            bool isReady = c.Data is GetVMQuestVariableConditionData d && d.SecondParameter == "::ReadyForTurnIn_var";
+            if (!isStage && !isReady) { rebuilt.Add(c); continue; }
+            c.Flags |= Condition.Flag.OR;
+            rebuilt.Add(c);
+            var bribed = (ConditionFloat)bribedTemplate.DeepCopy();
+            bribed.ComparisonValue = 1;
+            bribed.Flags &= ~Condition.Flag.OR;
+            rebuilt.Add(bribed);
+            widened++;
+        }
+        if (widened != 2)
+        {
+            Console.Error.WriteLine($"INFO {handIn.EditorID}: expected the stage and ReadyForTurnIn conditions, found {widened}");
+            return 1;
+        }
+        handIn.Conditions.Clear();
+        handIn.Conditions.AddRange(rebuilt);
+        changes.Add($"INFO {handIn.EditorID}: also shows for a bribed contract (stage 30 OR bribed, ready OR bribed)");
+    }
+}
+
 // BlueprintShips-Starfield.esm was a master, but nothing in the plugin uses it (user request, 2026-10-30).
 var keepMasters = mod.ModHeader.MasterReferences.Select(m => m.Master)
     .Where(m => !m.FileName.String.StartsWith("BlueprintShips", StringComparison.OrdinalIgnoreCase)).ToArray();
