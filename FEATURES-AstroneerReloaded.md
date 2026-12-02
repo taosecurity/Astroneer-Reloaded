@@ -40,7 +40,7 @@ Reloaded starts from codegangsta's source code on GitHub, last updated on Decemb
 - **Every ship contract counted as a Bounty mission.** The mission board counted them under the wrong type. Reloaded counts them as ship contracts, even when another mod adds its own mission type first.
 - **You could hand in a ship that no longer met the contract.** The requirements were checked only until they were first met. Reloaded checks them after every change.
 - **Aria's questions menus had no way back.** Reloaded adds a line that returns you to her talk menu.
-- **One of Aria's lines was silent.** Its voice file had the wrong name. Reloaded fixes the name.
+- **One of Aria's lines was silent.** Her voice file had the wrong name. Reloaded fixes the name.
 - **Text had mistakes.** A research description, mission board texts and subtitles had errors. Reloaded fixes them.
 - **The mod carried unused leftovers.** It had 84 voice files the game never loaded, two talks that nothing could start, test records and unused scripts. Reloaded leaves them out.
 
