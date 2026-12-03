@@ -59,7 +59,7 @@ No other mods are required, and the mod doesn't use SFSE. The only master is Sta
 
 - Third-party content: Yes. This mod is an update of another author's mod.
 - File credits:
-  - codegangsta (Jeremy Saenz): the original Astroneer, including its game design, scripting and narrative, https://github.com/codegangsta/Astroneer
+  - codegangsta (Jeremy Saenz): the original Astroneer, including its game design, scripting and narrative, https://github.com/codegangsta/Astroneer and https://www.nexusmods.com/starfield/mods/7515 (the Nexus link was added on 2026-12-02, after the page went live)
   - Elisabeth Saenz: the voice of Aria, and contributor to the narrative
   - Graf: Nova Galactic 1x1 habs, supported without a patch (optional)
 - Author's instructions (custom permissions):
