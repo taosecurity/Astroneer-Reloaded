@@ -1047,9 +1047,9 @@ foreach (var (editorId, text) in new[] {
     }
     int props = 0;
     foreach (var quest in mod.Quests)
-        foreach (var script in quest.VirtualMachineAdapter?.Scripts ?? Enumerable.Empty<ScriptEntry>())
+        foreach (var script in (quest.VirtualMachineAdapter?.Scripts ?? Enumerable.Empty<ScriptEntry>()).Where(s => s.Name == "Astroneer:ResearchProjects"))
             props += script.Properties.RemoveAll(p => p.Name is "SupplyChainResearchTrident" or "ShipPartsTrident");
-    if (tridentKeys.Count > 0)
+    if (tridentKeys.Count > 0 || props > 0)
     {
         var dangling = mod.EnumerateMajorRecords().Where(r => r.EnumerateFormLinks().Any(l => tridentKeys.Contains(l.FormKey)))
             .Select(r => r.EditorID ?? r.FormKey.ToString()).ToList();
