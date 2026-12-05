@@ -1028,6 +1028,40 @@ foreach (var (editorId, text) in new[] {
     }
 }
 
+// ---- 1.3.2 (2026-12-05, from a Nexus question) ---------------------------------------------------
+// Procurement: Trident unlocked nothing. Its list held VendorSM_Trident_Bridge (143C9C) and
+// VendorSM_Trident_Habitat-Struct_Common (143C9D), and no ship-module recipe in Starfield.esm checks either keyword, so
+// Aria's shop gained no parts (the one Trident-named hab, the Siren of the Stars Ballroom, is sold under a Taiyo keyword).
+// The project, its list and the two ResearchProjects script properties are removed, then the plugin is searched for links.
+{
+    var tridentKeys = new HashSet<FormKey>();
+    foreach (var rspj in mod.ResearchProjects.Where(r => r.EditorID == "SupplyChainResearchTrident").ToList())
+    {
+        tridentKeys.Add(rspj.FormKey);
+        mod.ResearchProjects.Remove(rspj.FormKey);
+    }
+    foreach (var list in mod.FormLists.Where(f => f.EditorID == "ShipPartsTrident").ToList())
+    {
+        tridentKeys.Add(list.FormKey);
+        mod.FormLists.Remove(list.FormKey);
+    }
+    int props = 0;
+    foreach (var quest in mod.Quests)
+        foreach (var script in quest.VirtualMachineAdapter?.Scripts ?? Enumerable.Empty<ScriptEntry>())
+            props += script.Properties.RemoveAll(p => p.Name is "SupplyChainResearchTrident" or "ShipPartsTrident");
+    if (tridentKeys.Count > 0)
+    {
+        var dangling = mod.EnumerateMajorRecords().Where(r => r.EnumerateFormLinks().Any(l => tridentKeys.Contains(l.FormKey)))
+            .Select(r => r.EditorID ?? r.FormKey.ToString()).ToList();
+        if (dangling.Count > 0)
+        {
+            Console.Error.WriteLine($"Procurement: Trident is still linked from: {string.Join(", ", dangling)}; nothing written");
+            return 1;
+        }
+        changes.Add($"removed Procurement: Trident (RSPJ SupplyChainResearchTrident, FLST ShipPartsTrident) and {props} script properties: it unlocked no parts");
+    }
+}
+
 // BlueprintShips-Starfield.esm was a master, but nothing in the plugin uses it (user request, 2026-10-30).
 var keepMasters = mod.ModHeader.MasterReferences.Select(m => m.Master)
     .Where(m => !m.FileName.String.StartsWith("BlueprintShips", StringComparison.OrdinalIgnoreCase)).ToArray();

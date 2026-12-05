@@ -31,7 +31,6 @@ Group ResearchProjects
   researchproject Property SupplyChainResearchNova Auto Const Mandatory
   researchproject Property SupplyChainResearchStroud Auto Const Mandatory
   researchproject Property SupplyChainResearchTaiyo Auto Const Mandatory
-  researchproject Property SupplyChainResearchTrident Auto Const Mandatory
 EndGroup
 
 Group Perks
@@ -48,7 +47,6 @@ Group ShipPartsLists
   FormList Property ShipPartsNova Auto Const Mandatory
   FormList Property ShipPartsStroud Auto Const Mandatory
   FormList Property ShipPartsTaiyo Auto Const Mandatory
-  FormList Property ShipPartsTrident Auto Const Mandatory
 EndGroup
 
 Event OnQuestInit()
@@ -86,8 +84,6 @@ Event Actor.OnPlayerCompleteResearch(Actor akActor, ObjectReference akBench, Loc
     AddShipParts(ShipPartsStroud)
   elseif akProject == SupplyChainResearchTaiyo
     AddShipParts(ShipPartsTaiyo)
-  elseif akProject == SupplyChainResearchTrident
-    AddShipParts(ShipPartsTrident)
   endif
 
 EndEvent
@@ -101,7 +97,6 @@ Function RestoreShipParts()
   restored += RestoreParts(SupplyChainResearchNova, ShipPartsNova)
   restored += RestoreParts(SupplyChainResearchStroud, ShipPartsStroud)
   restored += RestoreParts(SupplyChainResearchTaiyo, ShipPartsTaiyo)
-  restored += RestoreParts(SupplyChainResearchTrident, ShipPartsTrident)
   Trace("RestoreShipParts: " + restored + " finished Procurement projects added back to Aria", False)
 EndFunction
 

@@ -1,6 +1,6 @@
 # Astroneer Reloaded
 
-Version: 1.3.1
+Version: 1.3.2
 Category: Ships
 Also fits: Gameplay
 Why: It's a ship-design career, because contracts, research and Aria are all about building ships.
@@ -23,7 +23,7 @@ It's a separate plugin (`AstroneerReloaded.esm`), so don't install it alongside 
 
 - **Ship contracts.** The mission board offers a variety of contracts, each tailored to a specific type of vessel (Explorers, Fighters, Haulers, Luxury ships and Interceptors). Whether it's maximizing firepower for a Fighter or ensuring the opulence of a Luxury cruiser, each contract comes with its own challenges and requirements.
 - **Meet Aria Collins.** Aria, from Atlas Astronautics, is your guide and collaborator in the shipbuilding world. She's a witty, hands-on ship designer who works with you on every project. She's more at home with a wrench in hand than behind a desk, and she brings personality and expertise to your journey.
-- **Progression.** Your work pays off. Completing contracts earns you XP and credits. Aria hands you salvage when you hand in a contract ship. It comes in five kinds, one for each ship type, and the amount depends on the contract's class. Salvage has one purpose, which is to pay for Astroneer's 26 research projects at a Research Lab. Those projects raise your ships' cargo, jump distance, repair rate, turning while boosting and weapon accuracy, and they make ship parts from six manufacturers available in Aria's shop. Each research line uses one kind of salvage, so the contracts you take decide what you can research. Aria also sells ship parts to you at a 20% discount from the start. See the research item under "What Reloaded adds" for the details.
+- **Progression.** Your work pays off. Completing contracts earns you XP and credits. Aria hands you salvage when you hand in a contract ship. It comes in five kinds, one for each ship type, and the amount depends on the contract's class. Salvage has one purpose, which is to pay for Astroneer's 25 research projects at a Research Lab. Those projects raise your ships' cargo, jump distance, repair rate, turning while boosting and weapon accuracy, and they make ship parts from five manufacturers available in Aria's shop. Each research line uses one kind of salvage, so the contracts you take decide what you can research. Aria also sells ship parts to you at a 20% discount from the start. See the research item under "What Reloaded adds" for the details.
 - **Space encounters.** Your ships don't disappear after they leave the dock. You'll meet your creations out in space, as friendly traffic or as enemies. Fly with them, fight them, or try a little space piracy. The choice is yours!
 
 **Ready to take the helm of your shipbuilding career?** Download Astroneer Reloaded and start forging the future of space travel in Starfield!
@@ -46,6 +46,7 @@ Reloaded starts from codegangsta's source code on GitHub, which was last updated
 - **Resetting Aria cost you research.** After `cgf "Astroneer.DebugResetAria"`, the ship parts that your Procurement research had unlocked were gone from her shop. Reloaded gives them back to the new Aria.
 - **Every ship contract counted as a Bounty mission.** The mission board counted finished ship contracts under the wrong mission type. Reloaded counts them as ship contracts, and it still does so when another mod adds its own mission type to the board first.
 - **You could hand in a ship that no longer met the contract.** The requirements were checked only until they were first met. Reloaded checks them again after every change, so if you break one, you have to fix it before Aria takes the ship (or ask her to switch contracts).
+- **Procurement: Trident unlocked nothing.** Trident sells no ship parts in Starfield, and no part uses the two vendor keywords that the project added to Aria's shop, so finishing it never made a part available. Reloaded removes the project, and a Nexus player's question about what the Trident parts look like is how we found this.
 - **Aria's questions menus had no way back.** Reloaded adds "Let's talk about something else.", which returns you to her talk menu.
 - **One of Aria's lines was silent.** Her Explorer hand-in line "Love it! It's like a toolbox of space wonders." pointed at a voice file that didn't exist, although its recording was in the archive under another number. Reloaded gives the recording the right name.
 - **Text had mistakes.** Thruster Optimization didn't say its turn bonus works only while boosting, a research preview item had no model, and the mission board texts, Aria's introduction subtitles and some of her lines had wrong dashes, commas and words. Reloaded fixes them.
@@ -68,7 +69,7 @@ Reloaded starts from codegangsta's source code on GitHub, which was last updated
 - **Show Debug Messages (PC only).** This is a new Gameplay Option that shows the mod's log lines on screen as well (see "Logging" below).
 - **A test helper.** The console command `cgf "Astroneer.DebugHackContract"` makes the current contract ship meet every requirement as it is, after Aria has started the design. Hand it in to Aria as usual.
 - **One archive.** Scripts and Aria's voice ship in one archive, `AstroneerReloaded - Main.ba2`.
-- **Research costs less than in the original's last release.** Five research lines (cargo, grav drive, repair, thrusters and weapons) have four levels each, costing 5, 7, 12 and 24 salvage. Each line uses salvage from one ship type, such as Fighter salvage for weapons. Five of the six Procurement projects cost 5 salvage, and Procurement: Trident costs 3. These are the costs in codegangsta's source code. His last release raised the first three levels to 10, 12 and 18, raised the five 5-salvage Procurement projects to 10 and left Trident at 3. Reloaded keeps the lower costs. Each level of a research line needs the matching Starship Design rank (level 1 needs rank 1, up to level 4 needing rank 4) and the level before it, and each Procurement project needs Negotiation rank 1 plus rank 1 in one ship skill. I did not test the research in game, so please see "I need your help" below to learn how you can help test it.
+- **Research costs less than in the original's last release.** Five research lines (cargo, grav drive, repair, thrusters and weapons) have four levels each, costing 5, 7, 12 and 24 salvage. Each line uses salvage from one ship type, such as Fighter salvage for weapons. All five Procurement projects cost 5 salvage. These are the costs in codegangsta's source code. His last release raised the first three levels to 10, 12 and 18 and raised the 5-salvage Procurement projects to 10. Reloaded keeps the lower costs. Each level of a research line needs the matching Starship Design rank (level 1 needs rank 1, up to level 4 needing rank 4) and the level before it, and each Procurement project needs Negotiation rank 1 plus rank 1 in one ship skill. I did not test the research in game, so please see "I need your help" below to learn how you can help test it.
 
 ### I need your help
 
@@ -84,14 +85,13 @@ There are five research lines with four levels each. Level 1 needs Starship Desi
 - **Thruster Optimization.** This raises turn speed while boosting and is paid with Interceptor salvage. It uses the same game effect as the Piloting skill, so it should work.
 - **Targeting Systems.** This raises ship weapon accuracy and is paid with Fighter salvage. It is the doubtful one. No ship skill in the game uses this effect, and the game never shows ship weapon accuracy, so there is no way to see whether it does anything.
 
-There are also six Procurement projects, named "Procurement: Deimos", "Procurement: HopeTech", "Procurement: Nova Galactic", "Procurement: Stroud-Eklund", "Procurement: Taiyo" and "Procurement: Trident". Each one makes that manufacturer's ship parts available in Aria's shop, at her 20% discount. Each needs Negotiation rank 1 and rank 1 in one ship skill.
+There are also five Procurement projects, named "Procurement: Deimos", "Procurement: HopeTech", "Procurement: Nova Galactic", "Procurement: Stroud-Eklund" and "Procurement: Taiyo". Each one makes that manufacturer's ship parts available in Aria's shop, at her 20% discount. Each needs Negotiation rank 1 and rank 1 in one ship skill.
 
 - **Procurement: Deimos.** This needs Targeting Control Systems rank 1 and costs 5 Fighter salvage.
 - **Procurement: HopeTech.** This needs Payloads rank 1 and costs 5 Hauler salvage.
 - **Procurement: Nova Galactic.** This needs Engine Systems rank 1 and costs 5 Explorer salvage.
 - **Procurement: Stroud-Eklund.** This needs Starship Design rank 1 and costs 5 Luxury salvage.
 - **Procurement: Taiyo.** This needs Piloting rank 1 and costs 5 Interceptor salvage.
-- **Procurement: Trident.** This needs Ship Command rank 1 and costs 3 Explorer salvage.
 
 One question is still open about the Procurement projects. It involves whether the unlocked parts are still in Aria's shop after you save and reload. If they vanish, the console command `cgf "Astroneer.DebugResetAria"` brings Aria back with the parts of every finished Procurement project.
 
