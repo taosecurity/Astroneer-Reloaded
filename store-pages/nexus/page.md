@@ -1,13 +1,13 @@
-# Astroneer Reloaded on Nexus Mods (posted 2026-12-02, updated to 1.3.2 on 2026-12-05)
+# Astroneer Reloaded on Nexus Mods (posted 2026-12-02, updated to 1.3.3 on 2026-12-09)
 
 Page: https://www.nexusmods.com/starfield/mods/19004
-The current file is `AstroneerReloaded-1.3.2.zip` (SHA-256 3aef40b325bc4ae321c8bf3255efb2da5e6ca96ef342bfa91624b7ce714fb8c8). It is the same zip that is attached to the GitHub release v1.3.2.
+The current file is `AstroneerReloaded-1.3.3.zip` (SHA-256 dee3679cea98d43eb78a31ee6e50535714b04cfe860bf792beb9a46cc38acb41). It is the same zip that is attached to the GitHub release v1.3.3.
 
 ## General
 
 - Mod name: Astroneer Reloaded
 - Category: Ships
-- Mod version: 1.3.2
+- Mod version: 1.3.3
 - Author: taosecurity
 - Language: Any
 - Tags: AI-Generated Content, Gameplay
@@ -48,8 +48,9 @@ Images 7 to 9 were added to the page shortly after it went live on 2026-12-02.
 
 ## Files
 
-- Astroneer Reloaded 1.3.2: category Main, primary file, file version 1.3.2, mod manager download allowed. Changelog: "Removes Procurement: Trident, which unlocked no ship parts because no part is sold under Trident's vendor keywords. Corrects the research description."
-- Astroneer Reloaded 1.3.1: moved to old versions. Changelog: "Initial release." Earlier versions were test builds that were never posted.
+- Astroneer Reloaded 1.3.3: category Main, primary file, file version 1.3.3, mod manager download allowed, uploaded as an update of the 1.3.2 file. Changelog (one entry per line): the requirements box and the "Contract requirements met: N of M" line now show on Xbox and PlayStation as well as PC; only one box shows at a time; the box shows whole numbers, and a value that falls short never shows as the target; the cargo row says "Cargo Hall"; the description records codegangsta's public permission of 2026-12-09.
+- Astroneer Reloaded 1.3.2: archived. Changelog: "Removes Procurement: Trident, which unlocked no ship parts because no part is sold under Trident's vendor keywords. Corrects the research description."
+- Astroneer Reloaded 1.3.1: archived. Changelog: "Initial release." Earlier versions were test builds that were never posted.
 
 ## Requirements
 
