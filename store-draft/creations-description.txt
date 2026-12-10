@@ -15,7 +15,7 @@ Meet Aria Collins:
 Aria, from Atlas Astronautics, is your guide and collaborator in the shipbuilding world. She's a witty, hands-on ship designer who works with you on every project. She's more at home with a wrench in hand than behind a desk, and she brings personality and expertise to your journey.
 
 Progression:
-Your work pays off. Completing contracts earns you XP and credits. Aria hands you salvage when you hand in a contract ship. It comes in five kinds, one for each ship type, and the amount depends on the contract's class. Salvage has one purpose, which is to pay for Astroneer's 25 research projects at a Research Lab. Those projects raise your ships' cargo, jump distance, repair rate, turning while boosting and weapon accuracy, and they make ship parts from five manufacturers available in Aria's shop. Each research line uses one kind of salvage, so the contracts you take decide what you can research. Aria also sells ship parts to you at a 20% discount from the start. See the research item under "What Reloaded adds" for the details.
+Your work pays off. Completing contracts earns you XP and credits. Aria hands you salvage when you hand in a contract ship. It comes in five kinds, one for each ship type, and the amount depends on the contract's class. Salvage has one purpose, which is to pay for Astroneer's 25 research projects at a Research Lab. Those projects raise your ships' cargo, jump distance, repair rate, turning while boosting and weapon accuracy, and they make ship parts from five manufacturers available in Aria's shop. Each research line uses one kind of salvage, so the contracts you take decide what you can research. Aria also sells ship parts to you at a 20% discount from the start.
 
 Space encounters:
 Your ships don't disappear after they leave the dock. You'll meet your creations out in space, as friendly traffic or as enemies. Fly with them, fight them, or try a little space piracy. The choice is yours!
@@ -70,7 +70,7 @@ The original author, codegangsta, released Astroneer under Creative Commons Attr
 
 Permission. codegangsta gave his permission publicly on 2026-12-09, in a comment on the Astroneer Reloaded Nexus Mods page (https://www.nexusmods.com/starfield/mods/19004?tab=posts). He wrote that Richard has his full permission to publish Astroneer Reloaded on Nexus Mods and on Bethesda Creations as a free mod, with credit and a link back to the original. He also wrote that Elisabeth Saenz, the voice of Aria, is happy for her voice lines to be included. The original Astroneer is on GitHub (https://github.com/codegangsta/Astroneer) and on Nexus Mods (https://www.nexusmods.com/starfield/mods/7515).
 
-Astroneer Reloaded is licensed under the same CC BY-NC 4.0 license. The full text is in LICENSE.md in the source repository and in LICENSE-AstroneerReloaded.md in the zip. It is free and noncommercial, so there are no paywalls, paid downloads or paid early access.
+Astroneer Reloaded is licensed under the same CC BY-NC 4.0 license. It is free and noncommercial, so there are no paywalls, paid downloads or paid early access.
 
 Astroneer Reloaded is an unofficial update. It is not affiliated with or endorsed by codegangsta or the original Astroneer team.
 

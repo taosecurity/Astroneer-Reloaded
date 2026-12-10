@@ -48,6 +48,22 @@ Message Property CompleteMessage Auto Const Mandatory
 Form Property TextReplacementForm Auto Const Mandatory
 Message Property BlankMessage Auto Const Mandatory
 
+; 1.3.3 (Creations, user decision 2026-12-09): Xbox and PlayStation show no Debug.MessageBox or Debug.Notification, so
+; the requirements box and the "Contract requirements met" line are Message records (tools\esm-fixup, BejASTN_*), shown
+; with Show() on every platform in the PC wording. The boxes use the quest's text replacement: the requirement names and
+; numbers come from the objectives' own aliases and globals, and the marks and reactor class letter from the aliases below.
+Group RequirementMessages
+  Message Property RequirementsMetMessage Auto Const     ; "Contract requirements met: %.0f of %.0f"
+  Message Property RequirementsDoneMessage Auto Const    ; the same, plus " - return to Aria"
+  Message[] Property BuilderBoxes Auto Const             ; index BuilderBoxIndex(reactor row, all met, rows)
+  Message Property MarkMet Auto Const                    ; "[x]"
+  Message Property MarkUnmet Auto Const                  ; "[ ]"
+  Message[] Property ReactorClassLetters Auto Const      ; A, B, C, M
+  Int Property MarkReactorAlias = 23 Auto Const
+  Int Property MarkAlias01 = 24 Auto Const               ; 24-28: the marks for requirements 1-5
+  Int Property ReactorClassAlias = 29 Auto Const
+EndGroup
+
 Astroneer:Pack:Mission Property Mission Auto
 spaceshipreference Property ContractShip Auto
 
@@ -384,7 +400,112 @@ Function ShowBuilderRequirements()
   endif
   LastBuilderReport = report
   Trace("Builder requirements box:\n" + report, False)
-  Debug.MessageBox(report)
+  ShowBuilderBox()
+EndFunction
+
+; 1.3.3: the box as a Message record (see RequirementMessages). Same numbers and marks as RequirementsReport.
+Function ShowBuilderBox()
+  Bool reactor = UseReactorClass()
+  Int total = 0
+  Int met = 0
+  if reactor
+    total += 1
+    if SetMark(MarkReactorAlias, ShipObjective_ReactorClass)
+      met += 1
+    endif
+    SetAliasText(ReactorClassAlias, ReactorClassLetter())
+  endif
+  Message[] types = new Message[5]
+  types[0] = Mission.Objective01
+  types[1] = Mission.Objective02
+  types[2] = Mission.Objective03
+  types[3] = Mission.Objective04
+  types[4] = Mission.Objective05
+  Int rows = 0
+  Int i = 0
+  While i < types.Length
+    if types[i] != None
+      if i != rows
+        ; Every contract fills its requirements from the first slot on, so this never happens; the box would show the
+        ; wrong rows, so say so in the log.
+        Trace("WARNING: requirement slot " + (i + 1) + " is filled after an empty slot; the box shows slots 1-" + rows, False)
+      else
+        rows += 1
+        total += 1
+        if SetMark(MarkAlias01 + i, ShipObjective_01 + i)
+          met += 1
+        endif
+      endif
+    endif
+    i += 1
+  EndWhile
+  Int index = BuilderBoxIndex(reactor, met == total, rows)
+  if BuilderBoxes == None || index >= BuilderBoxes.Length || BuilderBoxes[index] == None
+    Trace("WARNING: no requirements box record for layout " + index + " (BuilderBoxes property empty); nothing shown", False)
+    return
+  endif
+  Trace("Requirements box shown: layout " + index + ", " + met + " of " + total + " met", False)
+  BuilderBoxes[index].Show(met, total)
+EndFunction
+
+; The esm-fixup order: reactor row (0, 1) x all met (0, 1) x requirement rows (0-5).
+Int Function BuilderBoxIndex(Bool abReactor, Bool abAllMet, Int aiRows)
+  Int index = aiRows
+  if abAllMet
+    index += 6
+  endif
+  if abReactor
+    index += 12
+  endif
+  return index
+EndFunction
+
+; Sets the mark alias to "[x]" or "[ ]" for the objective, and returns whether it is met.
+Bool Function SetMark(Int aiAlias, Int aiObjective)
+  Bool done = IsObjectiveCompleted(aiObjective)
+  if done
+    SetAliasText(aiAlias, MarkMet)
+  else
+    SetAliasText(aiAlias, MarkUnmet)
+  endif
+  return done
+EndFunction
+
+; Renames the alias's text reference, placing one the first time (FillRef). A box shows the text current when it opens.
+Function SetAliasText(Int aiAlias, Message akText)
+  ReferenceAlias textAlias = Self.GetAlias(aiAlias) as ReferenceAlias
+  if textAlias == None
+    Trace("WARNING: alias " + aiAlias + " is missing; the requirements box can't show its text", False)
+    return
+  endif
+  ObjectReference textRef = textAlias.GetReference()
+  if textRef != None && textRef.GetBaseObject() == TextReplacementForm
+    if akText != None
+      textRef.SetOverrideName(akText)
+    else
+      textRef.SetOverrideName(BlankMessage)
+    endif
+  else
+    FillRef(textAlias, akText)
+  endif
+EndFunction
+
+; The reactor class letter's Message (A, B, C or M), as ReactorClassName says it.
+Message Function ReactorClassLetter()
+  if ReactorClassLetters == None || ReactorClassLetters.Length < 4
+    return None
+  endif
+  Keyword target = GetObjectiveReactorClass()
+  if target == ShipModuleClassA
+    return ReactorClassLetters[0]
+  elseif target == ShipModuleClassB
+    return ReactorClassLetters[1]
+  elseif target == ShipModuleClassC
+    return ReactorClassLetters[2]
+  elseif target == ShipModuleClassM
+    return ReactorClassLetters[3]
+  endif
+  return None
 EndFunction
 
 String Function RequirementsReport()
@@ -530,7 +651,7 @@ String Function ObjectiveName(Message objectiveType)
   elseif objectiveType == c.ObjectiveHabCaptainsQuarters
     return "Captain's Quarters"
   elseif objectiveType == c.ObjectiveHabCargo
-    return "Cargo Bay"
+    return "Cargo Hall" ; 1.3.3: the record's name since 1.3.0, which the objectives and the requirements box show
   elseif objectiveType == c.ObjectiveHabComputerCore
     return "Computer Core"
   elseif objectiveType == c.ObjectiveHabControl
@@ -601,11 +722,18 @@ Function ShowRequirements()
     i += 1
   EndWhile
   String summary = "Contract requirements met: " + met + " of " + total
+  ; 1.3.3: a Message record (Show works on Xbox and PlayStation, Debug.Notification doesn't), with the same text.
+  Message line = RequirementsMetMessage
   if met == total
     summary += " - return to Aria"
+    line = RequirementsDoneMessage
   endif
-  Debug.Notification(summary)
-  Trace(summary, False) ; already on screen
+  if line != None
+    line.Show(met, total)
+    Trace(summary, False) ; already on screen
+  else
+    Trace("WARNING: RequirementsMetMessage or RequirementsDoneMessage is empty; not shown: " + summary, False)
+  endif
 EndFunction
 
 ; 1.2.3: half the contract's credit reward (Aria's bribe price).

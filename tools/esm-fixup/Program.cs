@@ -1062,6 +1062,113 @@ foreach (var (editorId, text) in new[] {
     }
 }
 
+// ---- 1.3.3 (2026-12-09, for Creations: user decision "Fix in 1.3.3 first") -------------------------------------
+// Xbox and PlayStation show no Debug.MessageBox or Debug.Notification, so the ship builder's requirements box and the
+// "Contract requirements met" line were missing there. Both become Message records that ShipContractMissionScript
+// shows with Show() on every platform, in the PC wording:
+// - two HUD lines, "Contract requirements met: %.0f of %.0f" and the same with " - return to Aria";
+// - 24 message boxes, one per layout (reactor row or not, all met or not, 0-5 requirement rows). Each is owned by
+//   ShipContractMission, so its text uses the quest's own text replacement, as the objectives do: <Alias=Objective0N>
+//   for the requirement's name and <Global=ObjectiveValue_0N> / <Global=ObjectiveTotal_0N> for the numbers (vanilla
+//   message boxes such as RM_Display_Leaderboard1stMSG do the same). Seven new aliases (IDs 23-29, copies of
+//   Objective01's shape) carry the "[x]" / "[ ]" marks and the reactor class letter, filled like the objective names
+//   (a TextReplacementForm reference renamed with a Message).
+// New records are named BejASTN_ (Astroneer's code; BejASTR_ is Astrid Romance's). No vanilla record is edited.
+{
+    var contractScript = contractQuest.VirtualMachineAdapter!.Scripts.Single(sc => sc.Name == "Astroneer:ShipContractMissionScript");
+    Message Mesg(string editorId, Action<Message> fill)
+    {
+        var existing = mod.Messages.SingleOrDefault(m => m.EditorID == editorId);
+        if (existing != null) return existing;
+        var msg = new Message(mod.GetNextFormKey(), StarfieldRelease.Starfield)
+        {
+            EditorID = editorId, FormVersion = CkFormVersion, INAM = 0, BNAM = 0xFFFFFFFF,
+        };
+        fill(msg);
+        mod.Messages.Add(msg);
+        changes.Add($"added MESG {editorId} {msg.FormKey.ID:X6}");
+        return msg;
+    }
+    // Text pieces for the aliases: SetOverrideName shows a Message's Name.
+    Message Piece(string editorId, string name) => Mesg(editorId, m => { m.Name = name; m.Description = ""; m.Flags = 0; });
+    Message Hud133(string editorId, string text) => Mesg(editorId, m => { m.Description = text; m.Flags = 0; m.DisplayTime = 4; });
+
+    var metLine = Hud133("BejASTN_RequirementsMet", "Contract requirements met: %.0f of %.0f");
+    var doneLine = Hud133("BejASTN_RequirementsMetDone", "Contract requirements met: %.0f of %.0f - return to Aria");
+    var markMet = Piece("BejASTN_MarkMet", "[x]");
+    var markUnmet = Piece("BejASTN_MarkUnmet", "[ ]");
+    var letters = new[] { "A", "B", "C", "M" }.Select(l => Piece($"BejASTN_ReactorClass{l}", l)).ToList();
+
+    // Aliases 23 (reactor mark), 24-28 (marks for requirements 1-5) and 29 (reactor class letter).
+    var objectiveAlias = contractQuest.Aliases.OfType<QuestReferenceAlias>().Single(a => a.Name == "Objective01");
+    var newAliases = new (uint Id, string Name)[] {
+        (23, "MarkReactor"), (24, "Mark01"), (25, "Mark02"), (26, "Mark03"), (27, "Mark04"), (28, "Mark05"), (29, "ReactorClass") };
+    foreach (var (id, name) in newAliases)
+    {
+        var have = contractQuest.Aliases.OfType<QuestReferenceAlias>().SingleOrDefault(a => a.ID == id);
+        if (have != null)
+        {
+            if (have.Name != name)
+            {
+                Console.Error.WriteLine($"ShipContractMission alias {id} is \"{have.Name}\", not \"{name}\"; nothing written");
+                return 1;
+            }
+            continue;
+        }
+        var alias = (QuestReferenceAlias)objectiveAlias.DeepCopy();
+        alias.ID = id;
+        alias.Name = name;
+        contractQuest.Aliases.Add(alias);
+        changes.Add($"ShipContractMission: added alias {id} {name} (text replacement, like Objective01)");
+    }
+
+    // Box text: the PC box is summary + "\n" + one "\n" + line per requirement (ShipContractMissionScript.RequirementsReport).
+    var boxes = new List<Message>();
+    for (int reactor = 0; reactor < 2; reactor++)
+        for (int done = 0; done < 2; done++)
+            for (int rows = 0; rows <= 5; rows++)
+            {
+                var text = "Contract requirements met: %.0f of %.0f";
+                if (done == 1) text += "\r\nAll done: leave the builder and talk to Aria.";
+                text += "\r\n";
+                if (reactor == 1) text += "\r\n<Alias=MarkReactor> Reactor class <Alias=ReactorClass>";
+                for (int i = 1; i <= rows; i++)
+                    text += $"\r\n<Alias=Mark0{i}> <Alias=Objective0{i}>: <Global=ObjectiveValue_0{i}> / <Global=ObjectiveTotal_0{i}>";
+                var t = text;
+                boxes.Add(Mesg($"BejASTN_BuilderBox_R{reactor}D{done}N{rows}", m =>
+                {
+                    m.Description = t;
+                    m.Flags = Message.Flag.MessageBox;
+                    m.OwnerQuest.SetTo(contractQuest.FormKey);
+                }));
+            }
+
+    void ObjProp(string name, FormKey target)
+    {
+        if (contractScript.Properties.Any(p => p.Name == name)) return;
+        contractScript.Properties.Add(new ScriptObjectProperty
+        {
+            Name = name, Flags = ScriptProperty.Flag.Edited, Object = new FormLink<IStarfieldMajorRecordGetter>(target),
+        });
+        changes.Add($"ShipContractMissionScript: property {name}");
+    }
+    void ListProp(string name, IEnumerable<Message> targets)
+    {
+        if (contractScript.Properties.Any(p => p.Name == name)) return;
+        var list = new ScriptObjectListProperty { Name = name, Flags = ScriptProperty.Flag.Edited };
+        foreach (var m in targets)
+            list.Objects.Add(new ScriptObjectProperty { Object = new FormLink<IStarfieldMajorRecordGetter>(m.FormKey) });
+        contractScript.Properties.Add(list);
+        changes.Add($"ShipContractMissionScript: property {name} ({list.Objects.Count} messages)");
+    }
+    ObjProp("RequirementsMetMessage", metLine.FormKey);
+    ObjProp("RequirementsDoneMessage", doneLine.FormKey);
+    ObjProp("MarkMet", markMet.FormKey);
+    ObjProp("MarkUnmet", markUnmet.FormKey);
+    ListProp("ReactorClassLetters", letters);
+    ListProp("BuilderBoxes", boxes);
+}
+
 // BlueprintShips-Starfield.esm was a master, but nothing in the plugin uses it (user request, 2026-10-30).
 var keepMasters = mod.ModHeader.MasterReferences.Select(m => m.Master)
     .Where(m => !m.FileName.String.StartsWith("BlueprintShips", StringComparison.OrdinalIgnoreCase)).ToArray();
