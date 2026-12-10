@@ -1089,19 +1089,38 @@ foreach (var (editorId, text) in new[] {
         Console.Error.WriteLine("ShipContractMission: an alias has no readable ID, so the alias ID check can't run; nothing written");
         return 1;
     }
-    Message Mesg(string editorId, Action<Message> fill)
+    // Review round 2: a 1.3.3 record that is already in the plugin is compared with the record this build expects
+    // (made with the existing FormID) and brought up to date field by field, so a plugin written by an earlier 1.3.3
+    // build gets the current text, title and shape. When it already matches, nothing changes (the plugin stays
+    // byte-identical on a rerun).
+    Message Ensure(string editorId, Func<FormKey, Message> make, string what)
     {
         var existing = mod.Messages.SingleOrDefault(m => m.EditorID == editorId);
-        if (existing != null) return existing;
-        var msg = new Message(mod.GetNextFormKey(), StarfieldRelease.Starfield)
+        var expected = make(existing?.FormKey ?? mod.GetNextFormKey());
+        if (existing == null)
+        {
+            mod.Messages.Add(expected);
+            changes.Add($"added MESG {editorId} {expected.FormKey.ID:X6}{what}");
+            return expected;
+        }
+        if (!existing.Equals(expected))
+        {
+            existing.DeepCopyIn(expected);
+            if (!existing.Equals(expected))
+                throw new InvalidOperationException($"MESG {editorId}: could not bring the existing record up to date");
+            changes.Add($"updated MESG {editorId} {existing.FormKey.ID:X6} to the current 1.3.3 text and shape{what}");
+        }
+        return existing;
+    }
+    Message Mesg(string editorId, Action<Message> fill) => Ensure(editorId, key =>
+    {
+        var msg = new Message(key, StarfieldRelease.Starfield)
         {
             EditorID = editorId, FormVersion = CkFormVersion, INAM = 0, BNAM = 0xFFFFFFFF,
         };
         fill(msg);
-        mod.Messages.Add(msg);
-        changes.Add($"added MESG {editorId} {msg.FormKey.ID:X6}");
         return msg;
-    }
+    }, "");
     // Text pieces for the aliases: SetOverrideName shows a Message's Name.
     Message Piece(string editorId, string name) => Mesg(editorId, m => { m.Name = name; m.Description = ""; m.Flags = 0; });
     Message Hud133(string editorId, string text) => Mesg(editorId, m => { m.Description = text; m.Flags = 0; m.DisplayTime = 4; });
@@ -1161,24 +1180,19 @@ foreach (var (editorId, text) in new[] {
                 for (int i = 1; i <= rows; i++)
                     text += $"\r\n<Alias=Mark0{i}> <Alias=Objective0{i}>: %.0f / <Global=ObjectiveTotal_0{i}>";
                 var editorId = $"BejASTN_BuilderBox_R{reactor}D{done}N{rows}";
-                var existing = mod.Messages.SingleOrDefault(m => m.EditorID == editorId);
-                if (existing != null)
-                {
-                    boxes.Add(existing);
-                    continue;
-                }
                 // The vanilla box shape (the NewMessage route of 1.2.2): a copy of MissionBoardAcceptMessage with our
                 // title, text and owner quest, and no buttons (the game shows OK).
-                var box = (Message)boxTemplate.Duplicate(mod.GetNextFormKey());
-                box.EditorID = editorId;
-                box.FormVersion = CkFormVersion;
-                box.Name = "Contract Requirements";
-                box.Description = text;
-                box.MenuButtons.Clear();
-                box.OwnerQuest.SetTo(contractQuest.FormKey);
-                mod.Messages.Add(box);
-                boxes.Add(box);
-                changes.Add($"added MESG {editorId} {box.FormKey.ID:X6} (box, copy of MissionBoardAcceptMessage)");
+                boxes.Add(Ensure(editorId, key =>
+                {
+                    var box = (Message)boxTemplate.Duplicate(key);
+                    box.EditorID = editorId;
+                    box.FormVersion = CkFormVersion;
+                    box.Name = "Contract Requirements";
+                    box.Description = text;
+                    box.MenuButtons.Clear();
+                    box.OwnerQuest.SetTo(contractQuest.FormKey);
+                    return box;
+                }, " (box, copy of MissionBoardAcceptMessage)"));
             }
 
     void ObjProp(string name, FormKey target)

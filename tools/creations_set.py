@@ -39,6 +39,7 @@ from xml.sax.saxutils import quoteattr
 
 PLATFORMS = {"xbox": "XboxCreation", "ps": "PS5Creation"}
 FMT_OPUS_WEM = 0x3041
+WORK_MARKER = "creations_set-work.txt"
 DEFAULT_GAME = Path(r"C:\Program Files (x86)\Steam\steamapps\common\Starfield")
 DEFAULT_WWISE = Path(r"C:\Audiokinetic\Wwise2021.1.14.8108\Authoring\x64\Release\bin\WwiseConsole.exe")
 
@@ -130,8 +131,30 @@ def main():
         if others:
             sys.exit(f"ERROR: --out {args.out} holds files this tool didn't make ({', '.join(others[:5])}); "
                      "give an empty or new folder")
-    work = args.work
+    # --work: this tool clears its own subfolders there on every run (set, pc, wav, wwise, stage-*, check-*), so it
+    # must be a new or empty folder, or one this tool used before (it holds WORK_MARKER). It may not hold the inputs
+    # or the output, nor sit inside the output.
+    work = args.work.resolve()
+
+    def within(path, folder):
+        return path == folder or folder in path.parents
+
+    for flag, path in (("--plugin", args.plugin), ("--main", args.main)):
+        if within(path.resolve(), work):
+            sys.exit(f"ERROR: {flag} {path} is inside --work {args.work}, which this tool clears; copy it elsewhere first")
+    if within(out, work):
+        sys.exit(f"ERROR: --out {args.out} is --work or inside it; give two separate folders")
+    if within(work, out):
+        sys.exit(f"ERROR: --work {args.work} is --out or inside it; give two separate folders")
+    if work.exists():
+        if not work.is_dir():
+            sys.exit(f"ERROR: --work {args.work} is a file")
+        if any(work.iterdir()) and not (work / WORK_MARKER).is_file():
+            sys.exit(f"ERROR: --work {args.work} holds files this tool didn't make (no {WORK_MARKER}); "
+                     "give an empty or new folder")
     work.mkdir(parents=True, exist_ok=True)
+    (work / WORK_MARKER).write_text("Work folder of AstroneerReloaded tools\\creations_set.py. "
+                                    "Each run clears its own subfolders here.\n", encoding="utf-8")
     log = work / "creations_set.log"
     log.write_text("", encoding="utf-8")
     problems = []

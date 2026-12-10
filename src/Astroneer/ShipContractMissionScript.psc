@@ -413,11 +413,14 @@ EndEvent
 Bool BuilderOpen = False
 String LastBuilderReport = ""
 
-; 1.3.3 (review round 1): Message.Show waits until the player closes the box, and every ship change runs this again. The
-; marks are shared aliases, so only one box shows at a time: a change made while it is open is noted, and once it
-; closes the newest list shows once (if it differs from the one just shown and the builder is still open).
+; 1.3.3 (review rounds 1 and 2): Message.Show waits until the player closes the box, and every ship change runs this
+; again. The marks are shared aliases, so only one box shows at a time: a change made while it is open is noted, and
+; once it closes the newest list shows once (if what the box would show changed and the builder is still open).
+; Opening the builder clears a stuck flag and starts a new BoxGeneration, so a Show() left from an earlier visit that
+; returns late can't clear the flag of a newer box or show another one.
 Bool BoxShowing = False
 Bool BoxPending = False
+Int BoxGeneration = 0
 
 Function ShowBuilderRequirements()
   if BoxShowing
@@ -428,38 +431,51 @@ Function ShowBuilderRequirements()
     return
   endif
   BoxShowing = True
-  ShowBuilderBoxIfChanged()
-  While BoxPending && BuilderOpen
+  BoxGeneration += 1
+  Int generation = BoxGeneration
+  ShowBuilderBox()
+  While BoxPending && BuilderOpen && generation == BoxGeneration
     BoxPending = False
     Trace("Requirements box closed; showing the newest list", False)
-    ShowBuilderBoxIfChanged()
+    ShowBuilderBox()
   EndWhile
-  BoxPending = False
-  BoxShowing = False
+  if generation == BoxGeneration
+    BoxPending = False
+    BoxShowing = False
+  else
+    Trace("A requirements box from an earlier builder visit closed late; the newer box keeps its flag", False)
+  endif
 EndFunction
 
-Function ShowBuilderBoxIfChanged()
-  String report = RequirementsReport()
-  if report == LastBuilderReport
-    return
+; Called when the builder opens: no box of ours can be open there yet.
+Function ResetBoxFlags()
+  BoxGeneration += 1
+  if BoxShowing
+    Trace("WARNING: the requirements box was still marked open when the builder opened; reset", False)
   endif
-  LastBuilderReport = report
-  Trace("Builder requirements box:\n" + report, False)
-  ShowBuilderBox()
+  BoxShowing = False
+  BoxPending = False
 EndFunction
 
 ; 1.3.3: the box as a Message record (see RequirementMessages). Same marks as RequirementsReport. The current values
 ; are Show() arguments 3-7, rounded so they agree with the mark: text replacement can't show a decimal, and 29.6 of an
 ; "at least 30" requirement shown as "30 / 30" next to "[ ]" would look met. So "at least" values round down and the
-; "at most" one (Max Mass) rounds up. The targets are whole numbers in every contract.
+; "at most" one (Max Mass) rounds up. The targets are whole numbers in every contract. With the HackContract test
+; helper on, a met row shows its target, because the ship's value isn't what made it count as met.
+; Review round 2: the box is shown again only when what it shows changes (layout, marks and shown values), which is
+; read from the same globals and objectives the box uses.
 Function ShowBuilderBox()
   Bool reactor = UseReactorClass()
   Int total = 0
   Int met = 0
+  String marks = ""
   if reactor
     total += 1
     if SetMark(MarkReactorAlias, ShipObjective_ReactorClass)
       met += 1
+      marks += "x"
+    else
+      marks += "-"
     endif
     SetAliasText(ReactorClassAlias, ReactorClassLetter())
   endif
@@ -475,6 +491,12 @@ Function ShowBuilderBox()
   values[2] = ObjectiveValue_03
   values[3] = ObjectiveValue_04
   values[4] = ObjectiveValue_05
+  Float[] targets = new Float[5]
+  targets[0] = Mission.ObjectiveTarget01
+  targets[1] = Mission.ObjectiveTarget02
+  targets[2] = Mission.ObjectiveTarget03
+  targets[3] = Mission.ObjectiveTarget04
+  targets[4] = Mission.ObjectiveTarget05
   Float[] shown = new Float[5]
   String shownLog = ""
   Int rows = 0
@@ -488,21 +510,38 @@ Function ShowBuilderBox()
       else
         rows += 1
         total += 1
-        if SetMark(MarkAlias01 + i, ShipObjective_01 + i)
+        Bool rowMet = SetMark(MarkAlias01 + i, ShipObjective_01 + i)
+        if rowMet
           met += 1
+          marks += "x"
+        else
+          marks += "-"
         endif
-        shown[i] = ShownValue(values[i], types[i])
+        if HackContract && rowMet
+          shown[i] = targets[i]
+        else
+          shown[i] = ShownValue(values[i], types[i])
+        endif
         shownLog += " " + (shown[i] as Int)
       endif
     endif
     i += 1
   EndWhile
   Int index = BuilderBoxIndex(reactor, met == total, rows)
+  String shownKey = "layout " + index + ", " + met + " of " + total + " met; marks " + marks + "; values shown:" + shownLog
+  if shownKey == LastBuilderReport
+    return
+  endif
+  LastBuilderReport = shownKey
+  Trace("Builder requirements box:\n" + RequirementsReport(), False)
   if BuilderBoxes == None || index >= BuilderBoxes.Length || BuilderBoxes[index] == None
     Trace("WARNING: no requirements box record for layout " + index + " (BuilderBoxes property empty); nothing shown", False)
     return
   endif
-  Trace("Requirements box shown: layout " + index + ", " + met + " of " + total + " met; values shown:" + shownLog, False)
+  if HackContract
+    Trace("HackContract is on: met rows show their targets, not the ship's values", False)
+  endif
+  Trace("Requirements box shown: " + shownKey, False)
   BuilderBoxes[index].Show(met, total, shown[0], shown[1], shown[2], shown[3], shown[4])
 EndFunction
 
@@ -757,10 +796,8 @@ Event OnMenuOpenCloseEvent(String menuName, Bool open)
     BuilderOpen = open
     LastBuilderReport = ""
     ; 1.3.3: a box can only be open inside the builder, so when it opens no box of ours is showing.
-    if open && BoxShowing
-      Trace("WARNING: the requirements box was still marked open when the builder opened; reset", False)
-      BoxShowing = False
-      BoxPending = False
+    if open
+      ResetBoxFlags()
     endif
   endif
   if menuName == "SpaceshipEditorMenu" && !open && Self.ContractShip != None
