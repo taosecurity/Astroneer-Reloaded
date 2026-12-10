@@ -173,8 +173,6 @@ The original author, codegangsta, released Astroneer under [url=https://creative
 
 Astroneer Reloaded is licensed under the same CC BY-NC 4.0 license. The full text is in [b]LICENSE.md[/b] in the source repository and in [b]LICENSE-AstroneerReloaded.md[/b] in the zip. It is free and noncommercial, so there are no paywalls, paid downloads or paid early access.
 
-Astroneer Reloaded is an unofficial update. It is not affiliated with or endorsed by codegangsta or the original Astroneer team.
-
 [size=4][b][color=#d98f40]Credits and thank yous[/color][/b][/size]
 [list]
 [*][b][color=#d98f40]The original mod.[/color][/b] Jeremy Saenz (codegangsta) made the original [url=https://github.com/codegangsta/Astroneer]Astroneer[/url] ([url=https://www.nexusmods.com/starfield/mods/7515]Nexus Mods page[/url]), including its game design, scripting and narrative.
