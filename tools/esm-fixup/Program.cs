@@ -1069,13 +1069,26 @@ foreach (var (editorId, text) in new[] {
 // - two HUD lines, "Contract requirements met: %.0f of %.0f" and the same with " - return to Aria";
 // - 24 message boxes, one per layout (reactor row or not, all met or not, 0-5 requirement rows). Each is owned by
 //   ShipContractMission, so its text uses the quest's own text replacement, as the objectives do: <Alias=Objective0N>
-//   for the requirement's name and <Global=ObjectiveValue_0N> / <Global=ObjectiveTotal_0N> for the numbers (vanilla
-//   message boxes such as RM_Display_Leaderboard1stMSG do the same). Seven new aliases (IDs 23-29, copies of
-//   Objective01's shape) carry the "[x]" / "[ ]" marks and the reactor class letter, filled like the objective names
-//   (a TextReplacementForm reference renamed with a Message).
+//   for the requirement's name and <Global=ObjectiveTotal_0N> for the target (vanilla message boxes such as
+//   RM_Display_Leaderboard1stMSG do the same). The current values are Show() arguments 3-7 (%.0f), not
+//   <Global=ObjectiveValue_0N>: text replacement shows a global as a whole number, so 29.6 of 30 would read "30 / 30"
+//   next to "[ ]". The script passes each value rounded the way that agrees with the mark (down for "at least", up for
+//   Max Mass). Seven new aliases (IDs 23-29, copies of Objective01's shape) carry the "[x]" / "[ ]" marks and the
+//   reactor class letter, filled like the objective names (a TextReplacementForm reference renamed with a Message).
+//   Review round 1 (2026-12-09): the boxes are copies of vanilla MissionBoardAcceptMessage, like Astroneer_IntroHowTo
+//   (passed in game 2026-11-12), so they carry the same fields; the only field the first build lacked was the title
+//   (FULL), now "Contract Requirements".
 // New records are named BejASTN_ (Astroneer's code; BejASTR_ is Astrid Romance's). No vanilla record is edited.
 {
     var contractScript = contractQuest.VirtualMachineAdapter!.Scripts.Single(sc => sc.Name == "Astroneer:ShipContractMissionScript");
+    // The ID and name of an alias of any type (reference, location, collection), read the same way for all of them.
+    static uint? AliasId(object alias) => alias.GetType().GetProperty("ID")?.GetValue(alias) is uint id ? id : null;
+    static string AliasName(object alias) => alias.GetType().GetProperty("Name")?.GetValue(alias)?.ToString() ?? "(no name)";
+    if (contractQuest.Aliases.Any(a => AliasId(a) == null))
+    {
+        Console.Error.WriteLine("ShipContractMission: an alias has no readable ID, so the alias ID check can't run; nothing written");
+        return 1;
+    }
     Message Mesg(string editorId, Action<Message> fill)
     {
         var existing = mod.Messages.SingleOrDefault(m => m.EditorID == editorId);
@@ -1105,12 +1118,13 @@ foreach (var (editorId, text) in new[] {
         (23, "MarkReactor"), (24, "Mark01"), (25, "Mark02"), (26, "Mark03"), (27, "Mark04"), (28, "Mark05"), (29, "ReactorClass") };
     foreach (var (id, name) in newAliases)
     {
-        var have = contractQuest.Aliases.OfType<QuestReferenceAlias>().SingleOrDefault(a => a.ID == id);
-        if (have != null)
+        // Every alias type counts (21 is a location alias): an ID held by anything but our own reference alias stops the tool.
+        var same = contractQuest.Aliases.Where(a => AliasId(a) == id).ToList();
+        if (same.Count > 0)
         {
-            if (have.Name != name)
+            if (same.Count > 1 || same[0] is not QuestReferenceAlias mine || mine.Name != name)
             {
-                Console.Error.WriteLine($"ShipContractMission alias {id} is \"{have.Name}\", not \"{name}\"; nothing written");
+                Console.Error.WriteLine($"ShipContractMission alias ID {id} is already used ({string.Join(", ", same.Select(a => a.GetType().Name + " " + AliasName(a)))}), not only by reference alias \"{name}\"; nothing written");
                 return 1;
             }
             continue;
@@ -1123,6 +1137,18 @@ foreach (var (editorId, text) in new[] {
     }
 
     // Box text: the PC box is summary + "\n" + one "\n" + line per requirement (ShipContractMissionScript.RequirementsReport).
+    // Show(met, total, value1, ..., value5): requirement row i takes argument 2 + i.
+    IMessageGetter boxTemplate;
+    using (var sf = StarfieldMod.CreateFromBinaryOverlay(Path.Combine(dataFolder, "Starfield.esm"), StarfieldRelease.Starfield))
+    {
+        var found = sf.Messages.SingleOrDefault(m => m.EditorID == "MissionBoardAcceptMessage");
+        if (found == null)
+        {
+            Console.Error.WriteLine("Starfield.esm: MissionBoardAcceptMessage not found");
+            return 1;
+        }
+        boxTemplate = found.DeepCopy();
+    }
     var boxes = new List<Message>();
     for (int reactor = 0; reactor < 2; reactor++)
         for (int done = 0; done < 2; done++)
@@ -1133,14 +1159,26 @@ foreach (var (editorId, text) in new[] {
                 text += "\r\n";
                 if (reactor == 1) text += "\r\n<Alias=MarkReactor> Reactor class <Alias=ReactorClass>";
                 for (int i = 1; i <= rows; i++)
-                    text += $"\r\n<Alias=Mark0{i}> <Alias=Objective0{i}>: <Global=ObjectiveValue_0{i}> / <Global=ObjectiveTotal_0{i}>";
-                var t = text;
-                boxes.Add(Mesg($"BejASTN_BuilderBox_R{reactor}D{done}N{rows}", m =>
+                    text += $"\r\n<Alias=Mark0{i}> <Alias=Objective0{i}>: %.0f / <Global=ObjectiveTotal_0{i}>";
+                var editorId = $"BejASTN_BuilderBox_R{reactor}D{done}N{rows}";
+                var existing = mod.Messages.SingleOrDefault(m => m.EditorID == editorId);
+                if (existing != null)
                 {
-                    m.Description = t;
-                    m.Flags = Message.Flag.MessageBox;
-                    m.OwnerQuest.SetTo(contractQuest.FormKey);
-                }));
+                    boxes.Add(existing);
+                    continue;
+                }
+                // The vanilla box shape (the NewMessage route of 1.2.2): a copy of MissionBoardAcceptMessage with our
+                // title, text and owner quest, and no buttons (the game shows OK).
+                var box = (Message)boxTemplate.Duplicate(mod.GetNextFormKey());
+                box.EditorID = editorId;
+                box.FormVersion = CkFormVersion;
+                box.Name = "Contract Requirements";
+                box.Description = text;
+                box.MenuButtons.Clear();
+                box.OwnerQuest.SetTo(contractQuest.FormKey);
+                mod.Messages.Add(box);
+                boxes.Add(box);
+                changes.Add($"added MESG {editorId} {box.FormKey.ID:X6} (box, copy of MissionBoardAcceptMessage)");
             }
 
     void ObjProp(string name, FormKey target)

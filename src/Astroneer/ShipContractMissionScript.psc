@@ -221,6 +221,24 @@ Function ResetAliases()
   FillRef(Self.GetAlias(15) as ReferenceAlias, BlankMessage)
   FillRef(Self.GetAlias(16) as ReferenceAlias, BlankMessage)
   FillRef(Self.GetAlias(17) as ReferenceAlias, BlankMessage)
+  ClearBoxAliases()
+EndFunction
+
+; 1.3.3 (review round 1): the requirements box's text aliases (marks and reactor class letter) are emptied with the
+; other text aliases, and at the end of a contract, so their placed text references go away between contracts.
+Function ClearBoxAliases()
+  Int id = MarkReactorAlias
+  While id <= ReactorClassAlias
+    ReferenceAlias textAlias = Self.GetAlias(id) as ReferenceAlias
+    if textAlias != None
+      ; Like FillRef: delete only our own text references, then empty the alias.
+      if textAlias.IsFilled() && textAlias.GetReference().GetBaseObject() == TextReplacementForm
+        textAlias.TryToDelete()
+      endif
+      textAlias.Clear()
+    endif
+    id += 1
+  EndWhile
 EndFunction
 
 Function ResetGlobals()
@@ -312,6 +330,7 @@ Function StageCompleted()
   (Self.GetAlias(20) as ReferenceAlias).Clear()
   (Self.GetAlias(21) as LocationAlias).Clear()
   (Self.GetAlias(22) as ReferenceAlias).Clear()
+  ClearBoxAliases()
   ; 1.2.5 (A3): a theft after the hand-in adds what the client paid to the bounty.
   AstroneerParent.RecordHandInReward(Self.ContractShip, paid)
   AstroneerParent.RemoveContractShip(Self.ContractShip, True)
@@ -340,6 +359,7 @@ Function StageFailed()
   (Self.GetAlias(20) as ReferenceAlias).Clear()
   (Self.GetAlias(21) as LocationAlias).Clear()
   (Self.GetAlias(22) as ReferenceAlias).Clear()
+  ClearBoxAliases()
   if stolen
     Trace("StageFailed: contract ship was stolen; it stays with the player")
   elseif Self.ContractShip == None
@@ -393,7 +413,32 @@ EndEvent
 Bool BuilderOpen = False
 String LastBuilderReport = ""
 
+; 1.3.3 (review round 1): Message.Show waits until the player closes the box, and every ship change runs this again. The
+; marks are shared aliases, so only one box shows at a time: a change made while it is open is noted, and once it
+; closes the newest list shows once (if it differs from the one just shown and the builder is still open).
+Bool BoxShowing = False
+Bool BoxPending = False
+
 Function ShowBuilderRequirements()
+  if BoxShowing
+    if !BoxPending
+      Trace("Requirements box still open; the newest list shows after it closes", False)
+    endif
+    BoxPending = True
+    return
+  endif
+  BoxShowing = True
+  ShowBuilderBoxIfChanged()
+  While BoxPending && BuilderOpen
+    BoxPending = False
+    Trace("Requirements box closed; showing the newest list", False)
+    ShowBuilderBoxIfChanged()
+  EndWhile
+  BoxPending = False
+  BoxShowing = False
+EndFunction
+
+Function ShowBuilderBoxIfChanged()
   String report = RequirementsReport()
   if report == LastBuilderReport
     return
@@ -403,7 +448,10 @@ Function ShowBuilderRequirements()
   ShowBuilderBox()
 EndFunction
 
-; 1.3.3: the box as a Message record (see RequirementMessages). Same numbers and marks as RequirementsReport.
+; 1.3.3: the box as a Message record (see RequirementMessages). Same marks as RequirementsReport. The current values
+; are Show() arguments 3-7, rounded so they agree with the mark: text replacement can't show a decimal, and 29.6 of an
+; "at least 30" requirement shown as "30 / 30" next to "[ ]" would look met. So "at least" values round down and the
+; "at most" one (Max Mass) rounds up. The targets are whole numbers in every contract.
 Function ShowBuilderBox()
   Bool reactor = UseReactorClass()
   Int total = 0
@@ -421,6 +469,14 @@ Function ShowBuilderBox()
   types[2] = Mission.Objective03
   types[3] = Mission.Objective04
   types[4] = Mission.Objective05
+  GlobalVariable[] values = new GlobalVariable[5]
+  values[0] = ObjectiveValue_01
+  values[1] = ObjectiveValue_02
+  values[2] = ObjectiveValue_03
+  values[3] = ObjectiveValue_04
+  values[4] = ObjectiveValue_05
+  Float[] shown = new Float[5]
+  String shownLog = ""
   Int rows = 0
   Int i = 0
   While i < types.Length
@@ -435,6 +491,8 @@ Function ShowBuilderBox()
         if SetMark(MarkAlias01 + i, ShipObjective_01 + i)
           met += 1
         endif
+        shown[i] = ShownValue(values[i], types[i])
+        shownLog += " " + (shown[i] as Int)
       endif
     endif
     i += 1
@@ -444,8 +502,24 @@ Function ShowBuilderBox()
     Trace("WARNING: no requirements box record for layout " + index + " (BuilderBoxes property empty); nothing shown", False)
     return
   endif
-  Trace("Requirements box shown: layout " + index + ", " + met + " of " + total + " met", False)
-  BuilderBoxes[index].Show(met, total)
+  Trace("Requirements box shown: layout " + index + ", " + met + " of " + total + " met; values shown:" + shownLog, False)
+  BuilderBoxes[index].Show(met, total, shown[0], shown[1], shown[2], shown[3], shown[4])
+EndFunction
+
+; The value the box shows for a requirement: the objective global (the value the objective was checked against),
+; rounded down for "at least" requirements and up for Max Mass (ModObjectiveGlobal counts down only for mass), so a
+; shown value reaches the whole-number target only when the requirement is met.
+Float Function ShownValue(GlobalVariable akValue, Message akType)
+  if akValue == None
+    Trace("WARNING: an ObjectiveValue global is missing; the box shows 0 for it", False)
+    return 0.0
+  endif
+  Float value = akValue.GetValue()
+  Astroneer:Pack consts = (AstroneerParent as ScriptObject) as Astroneer:Pack
+  if akType == consts.ObjectiveMass
+    return Math.Ceiling(value) as Float
+  endif
+  return Math.Floor(value) as Float
 EndFunction
 
 ; The esm-fixup order: reactor row (0, 1) x all met (0, 1) x requirement rows (0-5).
@@ -493,6 +567,7 @@ EndFunction
 ; The reactor class letter's Message (A, B, C or M), as ReactorClassName says it.
 Message Function ReactorClassLetter()
   if ReactorClassLetters == None || ReactorClassLetters.Length < 4
+    Trace("WARNING: ReactorClassLetters is empty or has fewer than 4 letters; the box shows no reactor class letter", False)
     return None
   endif
   Keyword target = GetObjectiveReactorClass()
@@ -681,6 +756,12 @@ Event OnMenuOpenCloseEvent(String menuName, Bool open)
   if menuName == "SpaceshipEditorMenu"
     BuilderOpen = open
     LastBuilderReport = ""
+    ; 1.3.3: a box can only be open inside the builder, so when it opens no box of ours is showing.
+    if open && BoxShowing
+      Trace("WARNING: the requirements box was still marked open when the builder opened; reset", False)
+      BoxShowing = False
+      BoxPending = False
+    endif
   endif
   if menuName == "SpaceshipEditorMenu" && !open && Self.ContractShip != None
     Trace("Ship builder closed; checking the contract ship")

@@ -13,7 +13,8 @@ PS5Creation platforms. This tool does the same from the command line:
    PS5Creation, using a copy of the Creation Kit's Wwise project.
 3. It checks every console .wem is WEM Opus (format tag 0x3041) and plays as long as
    its PC file (within 0.1 s).
-4. It writes the set to --out: the plugin and the PC Main as they are, plus
+4. It builds the set in <work>\\set and, only when every check passes, copies it into --out (which may hold only an
+   earlier set, never the inputs or other files): the plugin and the PC Main as they are, plus
    "<Base> - Main_xbox.ba2" and "<Base> - Main_ps.ba2", packed from the unpacked files
    with each voice .wem swapped for its console copy (-compression=None, like the PC
    Main; the lip files and scripts are the PC ones). It unpacks each console archive
@@ -34,6 +35,7 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+from xml.sax.saxutils import quoteattr
 
 PLATFORMS = {"xbox": "XboxCreation", "ps": "PS5Creation"}
 FMT_OPUS_WEM = 0x3041
@@ -115,6 +117,19 @@ def main():
     base = args.main.name[:-len(" - Main.ba2")] if args.main.name.endswith(" - Main.ba2") else None
     if not base:
         sys.exit("ERROR: --main must be named '<Base> - Main.ba2'")
+    # The set is built in <work>\set and copied into --out only when every check passes. --out may hold only the four
+    # files this tool writes (an earlier set), and never the inputs, so a mistyped --out can't lose anything.
+    set_names = {args.plugin.name, args.main.name} | {f"{base} - Main_{s}.ba2" for s in PLATFORMS}
+    out = args.out.resolve()
+    if out in (args.plugin.resolve().parent, args.main.resolve().parent):
+        sys.exit(f"ERROR: --out {args.out} holds --plugin or --main; give an empty or new folder")
+    if out.exists():
+        if not out.is_dir():
+            sys.exit(f"ERROR: --out {args.out} is a file")
+        others = sorted(p.name for p in out.iterdir() if not (p.is_file() and p.name in set_names))
+        if others:
+            sys.exit(f"ERROR: --out {args.out} holds files this tool didn't make ({', '.join(others[:5])}); "
+                     "give an empty or new folder")
     work = args.work
     work.mkdir(parents=True, exist_ok=True)
     log = work / "creations_set.log"
@@ -134,6 +149,16 @@ def main():
     wems = sorted(p for p in pc.rglob("*.wem"))
     if not wems:
         sys.exit("ERROR: no .wem files in the PC Main")
+    # The WAVs and the converted files are named by stem, so two voice files with the same name in different
+    # voice-type folders would share one console copy. Stop instead.
+    stems = {}
+    for w in wems:
+        stems.setdefault(w.stem.upper(), []).append(w.relative_to(pc).as_posix())
+    shared = {k: v for k, v in stems.items() if len(v) > 1}
+    if shared:
+        k, v = next(iter(shared.items()))
+        sys.exit(f"ERROR: {len(shared)} voice file name(s) appear in more than one folder (e.g. {k}: {', '.join(v)}); "
+                 "this tool names converted files by file name only")
 
     # 2. Decode to WAV, then convert with the Creation Kit's Wwise project (a copy).
     wavdir = work / "wav"
@@ -150,19 +175,18 @@ def main():
     shutil.copytree(ck_wwise, wproj_dir)
     wsources = work / "convert.wsources"
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
-             f'<ExternalSourcesList SchemaVersion="1" Root="{wavdir}">']
-    lines += [f'  <Source Path="{w.stem.upper()}.wav" Conversion="Voice Conversion" Destination="{w.stem.upper()}.wem"/>'
-              for w in wems]
+             f'<ExternalSourcesList SchemaVersion="1" Root={quoteattr(str(wavdir))}>']
+    lines += [f'  <Source Path={quoteattr(w.stem.upper() + ".wav")} Conversion="Voice Conversion" '
+              f'Destination={quoteattr(w.stem.upper() + ".wem")}/>' for w in wems]
     lines.append("</ExternalSourcesList>")
     wsources.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     pc_len = {w.stem.upper(): duration(args.vgmstream, w, log) for w in wems}
-    args.out.mkdir(parents=True, exist_ok=True)
-    for old in args.out.iterdir():
-        if old.is_file():
-            old.unlink()
-    shutil.copy2(args.plugin, args.out / args.plugin.name)
-    shutil.copy2(args.main, args.out / args.main.name)
+    setdir = work / "set"
+    shutil.rmtree(setdir, ignore_errors=True)
+    setdir.mkdir()
+    shutil.copy2(args.plugin, setdir / args.plugin.name)
+    shutil.copy2(args.main, setdir / args.main.name)
 
     pc_files = files_of(pc)
     for suffix, plat in PLATFORMS.items():
@@ -195,7 +219,7 @@ def main():
                     problems.append(f"{plat}: {wem.name} lasts {d:.3f} s, the PC file {pc_len[name]:.3f} s")
             shutil.copy2(c, wem)
             swapped += 1
-        dest = args.out / f"{base} - Main_{suffix}.ba2"
+        dest = setdir / f"{base} - Main_{suffix}.ba2"
         archive2(a2, stage, dest, log, "-compression=None")
 
         # Unpack the console archive again: only the .wem files may differ from the PC set.
@@ -219,15 +243,18 @@ def main():
         print(f"{suffix:<9}{dest.name}: {swapped} of {len(wems)} voice files are {plat} Opus "
               f"(longest length gap {worst:.3f} s); {same} other files identical to PC")
 
-    xs, ps = (sha(args.out / f"{base} - Main_{s}.ba2") for s in PLATFORMS)
+    xs, ps = (sha(setdir / f"{base} - Main_{s}.ba2") for s in PLATFORMS)
     print(f"compare  Main_xbox and Main_ps are {'byte-identical' if xs == ps else 'different files'}")
-    for p in sorted(args.out.iterdir()):
+    for p in sorted(setdir.iterdir()):
         print(f"file     {p.name}  {p.stat().st_size:,} bytes  sha256 {sha(p)}")
     if problems:
         for p in problems[:20]:
             print("PROBLEM  " + p)
-        print(f"RESULT: FAIL, {len(problems)} problem(s); log {log}")
+        print(f"RESULT: FAIL, {len(problems)} problem(s); {args.out} left as it was, the set is in {setdir}; log {log}")
         return 1
+    out.mkdir(parents=True, exist_ok=True)
+    for p in setdir.iterdir():
+        shutil.copy2(p, out / p.name)
     print(f"RESULT: OK, Creations set in {args.out}")
     return 0
 
