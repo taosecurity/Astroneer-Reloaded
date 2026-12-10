@@ -15,7 +15,7 @@ Become a freelance starship designer. Take ship contracts from a mission board, 
 
 **Live your dream as a starship designer!** Welcome to **Astroneer Reloaded**, a mod for Starfield that puts you in the shoes of a freelance ship designer. With this mod, you're not just exploring the galaxy. You're shaping it, one ship at a time!
 
-**Astroneer Reloaded** is an update of the original [Astroneer](https://github.com/codegangsta/Astroneer) mod published by codegangsta. I'm Richard Bejtlich (taosecurity), and I was a fan of the original mod, but it hasn't been updated since December 10, 2023. Reloaded fixes the problems that kept the original from working in today's game, and it adds new ways to finish, buy or steal a contract ship. The original's license, CC BY-NC 4.0, allows anyone to adapt and build on the mod for noncommercial use, as long as they credit the original and say what they changed (see "License" below). I tried contacting codegangsta by various methods, but did not hear a response. This mod complies with his original license, so I am publishing it within the guidelines of his wishes.
+**Astroneer Reloaded** is an update of the original [Astroneer](https://github.com/codegangsta/Astroneer) mod published by codegangsta. I'm Richard Bejtlich (taosecurity), and I was a fan of the original mod, but it hasn't been updated since December 10, 2023. Reloaded fixes the problems that kept the original from working in today's game, and it adds new ways to finish, buy or steal a contract ship. The original's license, CC BY-NC 4.0, allows anyone to adapt and build on the mod for noncommercial use, as long as they credit the original and say what they changed (see "License" below). On 2026-12-09, codegangsta gave his public permission to publish Astroneer Reloaded on Nexus Mods and Bethesda Creations as a free mod (see "License" below).
 
 It's a separate plugin (`AstroneerReloaded.esm`), so don't install it alongside the original `Astroneer.esm`, and start it fresh rather than continue an Astroneer save.
 
@@ -173,7 +173,9 @@ The source is at [github.com/taosecurity/Astroneer-Reloaded](https://github.com/
 
 ## License
 
-The original author, codegangsta, released Astroneer under [Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/). That license lets anyone share the mod and adapt it (remix, transform and build upon it) for any noncommercial purpose, as long as they give credit to the original author, link to the license and say what was changed. Astroneer Reloaded meets all three. The credits are below, the license is linked here, and every change is listed above in "What didn't work in the original source, and how Reloaded fixes it" and "What Reloaded adds".
+The original author, codegangsta, released Astroneer under [Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/). That license lets anyone share the mod and adapt it (remix, transform and build upon it) for any noncommercial purpose, as long as they give credit to the original author, link to the license and say what was changed. Astroneer Reloaded meets all three. The credits are below and the license is linked here. Every change is listed in the sections "What didn't work in the original source, and how Reloaded fixes it" and "What Reloaded adds" of the full description, which is on the [Nexus Mods page](https://www.nexusmods.com/starfield/mods/19004) and in the [source repository's README](https://github.com/taosecurity/Astroneer-Reloaded).
+
+**Permission.** codegangsta gave his permission publicly on 2026-12-09, in a comment on the [Astroneer Reloaded Nexus Mods page](https://www.nexusmods.com/starfield/mods/19004?tab=posts). He wrote that Richard has his full permission to publish Astroneer Reloaded on Nexus Mods and on Bethesda Creations as a free mod, with credit and a link back to the original. He also wrote that Elisabeth Saenz, the voice of Aria, is happy for her voice lines to be included. The original Astroneer is on [GitHub](https://github.com/codegangsta/Astroneer) and on [Nexus Mods](https://www.nexusmods.com/starfield/mods/7515).
 
 Astroneer Reloaded is licensed under the same CC BY-NC 4.0 license. The full text is in `LICENSE.md` in the source repository and in `LICENSE-AstroneerReloaded.md` in the zip. It is free and noncommercial, so there are no paywalls, paid downloads or paid early access.
 
@@ -181,7 +183,7 @@ Astroneer Reloaded is an unofficial update. It is not affiliated with or endorse
 
 ## Credits and thank yous
 
-- **The original mod.** Jeremy Saenz (codegangsta) made the original [Astroneer](https://github.com/codegangsta/Astroneer), including its game design, scripting and narrative.
+- **The original mod.** Jeremy Saenz (codegangsta) made the original [Astroneer](https://github.com/codegangsta/Astroneer) ([Nexus Mods page](https://www.nexusmods.com/starfield/mods/7515)), including its game design, scripting and narrative.
 - **Aria's voice.** Elisabeth Saenz is the voice of Aria and contributed to the narrative.
 - **This update.** Richard Bejtlich (taosecurity) made the Astroneer Reloaded update.
 - **Nova Galactic habs.** Graf made Nova Galactic 1x1 habs, which are supported without a patch.
