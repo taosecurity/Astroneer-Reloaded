@@ -7,7 +7,7 @@ Why: It's a ship-design career, because contracts, research and Aria are all abo
 
 ## Short description
 
-Become a freelance starship designer. Take ship contracts, design ships with Aria Collins, earn salvage for research and new parts, and meet your creations in space.
+Become a freelance starship designer! Take ship contracts from Aria, design them and/or steal them, earn salvage for research, and meet your creations in space.
 
 ## Introduction
 
