@@ -6,7 +6,7 @@
 
 It's a separate plugin ([b]AstroneerReloaded.esm[/b]), so don't install it alongside the original [b]Astroneer.esm[/b], and start it fresh rather than continue an Astroneer save.
 
-[size=4][b][color=#d98f40]Features[/color][/b][/size]
+[size=4][b][color=#6fa8dc]Features[/color][/b][/size]
 [list]
 [*][b][color=#d98f40]Ship contracts.[/color][/b] The mission board offers a variety of contracts, each tailored to a specific type of vessel (Explorers, Fighters, Haulers, Luxury ships and Interceptors). Whether it's maximizing firepower for a Fighter or ensuring the opulence of a Luxury cruiser, each contract comes with its own challenges and requirements.
 [*][b][color=#d98f40]Meet Aria Collins.[/color][/b] Aria, from Atlas Astronautics, is your guide and collaborator in the shipbuilding world. She's a witty, hands-on ship designer who works with you on every project. She's more at home with a wrench in hand than behind a desk, and she brings personality and expertise to your journey.
@@ -16,7 +16,7 @@ It's a separate plugin ([b]AstroneerReloaded.esm[/b]), so don't install it along
 
 [b]Ready to take the helm of your shipbuilding career?[/b] Download Astroneer Reloaded and start forging the future of space travel in Starfield!
 
-[size=4][b][color=#d98f40]What didn't work in the original source, and how Reloaded fixes it[/color][/b][/size]
+[size=4][b][color=#6fa8dc]What didn't work in the original source, and how Reloaded fixes it[/color][/b][/size]
 Reloaded starts from codegangsta's source code on GitHub, which was last updated on December 10, 2023, for an early version of Starfield. We checked every item below against both that source and his last release, version 0.0.3, which he uploaded the same evening. The release's scripts match the final source.
 
 [list]
@@ -41,7 +41,7 @@ Reloaded starts from codegangsta's source code on GitHub, which was last updated
 [*][b][color=#d98f40]The mod carried unused leftovers.[/color][/b] It had 84 voice files that the game never loaded, two talks about Aria's sister that nothing could start (and that have no recordings), a test topic, a template scene, a test scene that could never run, thirteen unused messages and three scripts that the plugin never used. Reloaded leaves them out. Their source is still in the repository's history.
 [/list]
 
-[size=4][b][color=#d98f40]What Reloaded adds[/color][/b][/size]
+[size=4][b][color=#6fa8dc]What Reloaded adds[/color][/b][/size]
 [list]
 [*][b][color=#d98f40]It's a light plugin now, not a full master.[/color][/b] It doesn't use up one of the game's limited full plugin slots. The map from old to new record IDs is kept in [b]records/light-formids.tsv[/b] in the source repository, so the IDs stay the same whenever the plugin is rebuilt.
 [*][b][color=#d98f40]A requirements box in the ship builder.[/color][/b] While you build a contract ship, a message box inside the ship builder lists every requirement (current value / target, with an x added once a requirement is met) after each change that alters the list. After you leave the builder, the quest objectives and a "Contract requirements met: N of M" line show them again. Both also show on Xbox and PlayStation. The box shows whole numbers, and a value that falls short never shows as the target.
@@ -61,7 +61,7 @@ Reloaded starts from codegangsta's source code on GitHub, which was last updated
 [*][b][color=#d98f40]Research costs less than in the original's last release.[/color][/b] Five research lines (cargo, grav drive, repair, thrusters and weapons) have four levels each, costing 5, 7, 12 and 24 salvage. Each line uses salvage from one ship type, such as Fighter salvage for weapons. All five Procurement projects cost 5 salvage. These are the costs in codegangsta's source code. His last release raised the first three levels to 10, 12 and 18 and raised the 5-salvage Procurement projects to 10. Reloaded keeps the lower costs. Each level of a research line needs the matching Starship Design rank (level 1 needs rank 1, up to level 4 needing rank 4) and the level before it, and each Procurement project needs Negotiation rank 1 plus rank 1 in one ship skill. I did not test the research in game, so please see "I need your help" below to learn how you can help test it.
 [/list]
 
-[size=4][b][color=#d98f40]I need your help[/color][/b][/size]
+[size=4][b][color=#6fa8dc]I need your help[/color][/b][/size]
 The original Astroneer shipped with a research system that players could unlock using the salvage parts Aria awards for completing contracts. However, I did not test this in game. While the cargo, grav drive, repair, and thruster projects appear sound, the targeting project seems doubtful. I need your help to test this part of the mod. If it does not work, particularly the targeting aspect, I will remove it in a future update.
 
 The research projects are in the game's own research station (the Research Lab), in its ship research category. They cost salvage, which contracts pay. A contract pays salvage of its ship type. A class A contract pays 3, class B pays 5, class C pays 7 and class M pays 11.
@@ -98,7 +98,7 @@ Here is how you can help.
 [*][b][color=#d98f40]Send your results.[/color][/b] Post them on the Astroneer Reloaded page, with your Papyrus log if you can (see "Logging" below). Each finished project adds an [b]OnPlayerCompleteResearch[/b] line to the log.
 [/list]
 
-[size=4][b][color=#d98f40]Installation[/color][/b][/size]
+[size=4][b][color=#6fa8dc]Installation[/color][/b][/size]
 The mod has two files: [b]AstroneerReloaded.esm[/b] (the plugin) and [b]AstroneerReloaded - Main.ba2[/b] (scripts and Aria's voice). It needs no script extender or other mods. Starfield loads the plugin itself, and it loads the archive automatically with it.
 
 [list]
@@ -115,14 +115,14 @@ The mod has two files: [b]AstroneerReloaded.esm[/b] (the plugin) and [b]Astronee
 [*]Start the game normally.
 [/list]
 
-[size=4][b][color=#d98f40]Adding to or removing from a save[/color][/b][/size]
+[size=4][b][color=#6fa8dc]Adding to or removing from a save[/color][/b][/size]
 [list]
 [*][b][color=#d98f40]Adding.[/color][/b] You can add it to a game in progress. Contracts appear on mission boards once it's installed.
 [*][b][color=#d98f40]Removing.[/color][/b] Finish or abandon any open ship contract first, then save and remove the mod. Aria and her contracts disappear. Ships you bought from Aria or took stay yours, and ships you handed in belong to the client.
 [*][b][color=#d98f40]Coming from codegangsta's Astroneer.[/color][/b] Start a new game. Reloaded is a different plugin with different record IDs, so it can't take over an Astroneer save.
 [/list]
 
-[size=4][b][color=#d98f40]Logging[/color][/b][/size]
+[size=4][b][color=#6fa8dc]Logging[/color][/b][/size]
 For a full log, add these lines to [b]Documents\My Games\Starfield\StarfieldCustom.ini[/b] and restart the game:
 
 [code]
@@ -136,13 +136,13 @@ The log is [b]Documents\My Games\Starfield\Logs\Script\Papyrus.0.log[/b]. Astron
 
 To see the same lines on screen while you play, set [b]Settings > Gameplay Options > Astroneer Reloaded > Show Debug Messages (PC only)[/b] to ENABLE (the default is DISABLE). Frequent lines, such as menu events and per-objective updates, stay in the log only. Xbox and PlayStation can't show debug lines.
 
-[size=4][b][color=#d98f40]Known issues[/color][/b][/size]
+[size=4][b][color=#6fa8dc]Known issues[/color][/b][/size]
 [list]
 [*][b][color=#d98f40]Some of Aria's answers are silent.[/color][/b] Her answers in her questions menus (her colony life, why she chose a startup, how she feels about her work, the corporate road, hobbies, legacy, sacrifices and family) have no recording, as in the original, so they show as subtitles only. Her answer "Let me take a look." to "What do you think of this ship?" is silent too.
 [*][b][color=#d98f40]Prices come from the contract's reward.[/color][/b] Papyrus can't read a ship's value ([b]GetGoldValue[/b] returns -1 for ships, and no other function exists), so every price comes from the contract's reward. Buying costs the reward, the bribe costs half of it, and looking the other way costs half the buy price. The theft bounty is 5,000 credits, plus the credits the client paid you for the ship if you already handed it in. A bribed contract pays no credits. The log's [b]Prices:[/b] line shows them (see "Logging"). The registration fee at a ship technician, which a stolen or looked-away ship needs, still comes from the ship's real value.
 [/list]
 
-[size=4][b][color=#d98f40]Common issues[/color][/b][/size]
+[size=4][b][color=#6fa8dc]Common issues[/color][/b][/size]
 There may be bugs or conflicts with other mods. Here are some common issues and ways to fix them.
 
 [list]
@@ -151,29 +151,29 @@ There may be bugs or conflicts with other mods. Here are some common issues and 
 [*][b][color=#d98f40]Hab calculations not working properly.[/color][/b] Mods that add new habs or completely replace existing habs may keep Astroneer Reloaded from detecting the type of a hab. To fix this, there must be a patch for your mod and Astroneer Reloaded. Graf's Nova Galactic 1x1 habs are supported without a patch. Please report problems with this version on the Astroneer Reloaded page, with a detailed list of the mods you use, not to the original author.
 [/list]
 
-[size=4][b][color=#d98f40]Building from source[/color][/b][/size]
+[size=4][b][color=#6fa8dc]Building from source[/color][/b][/size]
 With the Starfield Creation Kit installed from Steam and [url=https://github.com/taosecurity/sf-mod-build]sf-mod-build[/url] 0.5.1 or later, run [b]./build.sh[/b] in Git Bash. It compiles [b]src\[/b] with the Creation Kit's Papyrus compiler, packs the scripts and voice files with Archive2, and writes the release zip to [b]out\[/b] (the project file is [b]sfmod.json[/b]). If sf-mod-build isn't on your PATH, set [b]SF_MOD_BUILD[/b] to its program. If Starfield isn't in the default Steam folder, set [b]GAME_DIR[/b] to the Starfield folder.
 
-[size=4][b][color=#d98f40]Built with Public Modding Tools[/color][/b][/size]
+[size=4][b][color=#6fa8dc]Built with Public Modding Tools[/color][/b][/size]
 Richard built this mod using his Public Modding Tools. Learn more about them at [url=https://taosecurity.github.io/starfield-pmt-guide/]taosecurity.github.io/starfield-pmt-guide[/url], and see his other Starfield modding resources at [url=https://taosecurity.github.io/]taosecurity.github.io[/url].
 
-[size=4][b][color=#d98f40]Requirements[/color][/b][/size]
+[size=4][b][color=#6fa8dc]Requirements[/color][/b][/size]
 The mod needs only the base game ([b]Starfield.esm[/b]). It doesn't need SFSE. Graf's Nova Galactic 1x1 habs are optional.
 
-[size=4][b][color=#d98f40]Tested game version[/color][/b][/size]
+[size=4][b][color=#6fa8dc]Tested game version[/color][/b][/size]
 It was tested on Starfield 1.16.244 (Steam), with a new character, on 2026-12-02.
 
-[size=4][b][color=#d98f40]Source code[/color][/b][/size]
+[size=4][b][color=#6fa8dc]Source code[/color][/b][/size]
 The source is at [url=https://github.com/taosecurity/Astroneer-Reloaded]github.com/taosecurity/Astroneer-Reloaded[/url]. Its README describes each fix and addition in more detail.
 
-[size=4][b][color=#d98f40]License[/color][/b][/size]
+[size=4][b][color=#6fa8dc]License[/color][/b][/size]
 The original author, codegangsta, released Astroneer under [url=https://creativecommons.org/licenses/by-nc/4.0/]Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)[/url]. That license lets anyone share the mod and adapt it (remix, transform and build upon it) for any noncommercial purpose, as long as they give credit to the original author, link to the license and say what was changed. Astroneer Reloaded meets all three. The credits are below and the license is linked here. Every change is listed in the sections "What didn't work in the original source, and how Reloaded fixes it" and "What Reloaded adds" of the full description, which is on the [url=https://www.nexusmods.com/starfield/mods/19004]Nexus Mods page[/url] and in the [url=https://github.com/taosecurity/Astroneer-Reloaded]source repository's README[/url].
 
 [b]Permission.[/b] codegangsta gave his permission publicly on 2026-12-09, in a comment on the [url=https://www.nexusmods.com/starfield/mods/19004?tab=posts]Astroneer Reloaded Nexus Mods page[/url]. He wrote that Richard has his full permission to publish Astroneer Reloaded on Nexus Mods and on Bethesda Creations as a free mod, with credit and a link back to the original. He also wrote that Elisabeth Saenz, the voice of Aria, is happy for her voice lines to be included. The original Astroneer is on [url=https://github.com/codegangsta/Astroneer]GitHub[/url] and on [url=https://www.nexusmods.com/starfield/mods/7515]Nexus Mods[/url].
 
 Astroneer Reloaded is licensed under the same CC BY-NC 4.0 license. The full text is in [b]LICENSE.md[/b] in the source repository and in [b]LICENSE-AstroneerReloaded.md[/b] in the zip. It is free and noncommercial, so there are no paywalls, paid downloads or paid early access.
 
-[size=4][b][color=#d98f40]Credits and thank yous[/color][/b][/size]
+[size=4][b][color=#6fa8dc]Credits and thank yous[/color][/b][/size]
 [list]
 [*][b][color=#d98f40]The original mod.[/color][/b] Jeremy Saenz (codegangsta) made the original [url=https://github.com/codegangsta/Astroneer]Astroneer[/url] ([url=https://www.nexusmods.com/starfield/mods/7515]Nexus Mods page[/url]), including its game design, scripting and narrative.
 [*][b][color=#d98f40]Aria's voice.[/color][/b] Elisabeth Saenz is the voice of Aria and contributed to the narrative.
