@@ -1,0 +1,6 @@
+# Logging exceptions for Astroneer Reloaded (user, 2026-12-19): scripts another author wrote that ship without
+# Debug.Trace. tools\package-check.py's [logging] rule (R15) passes the scripts listed here and fails any
+# other script that doesn't log. One script name per line, as sf-mod-check triage's Scripts table names it;
+# Name* for a prefix; a # comment says whose it is. Never add a script of ours here.
+Astroneer:Pack  # the original author's data script; it calls no function at all
+Astroneer:ShipContractMissionPack1  # the original author's data script: it returns random picks, calling only FormList and Utility
