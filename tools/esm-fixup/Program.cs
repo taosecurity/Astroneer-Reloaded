@@ -1224,7 +1224,7 @@ foreach (var (editorId, text) in new[] {
 // ---- 1.3.4 (2026-12-25) ---------------------------------------------------------------------------
 // The five research perks did nothing. Each effect stored a condition tab count of 0, as in the original, and the game
 // skips an effect whose count isn't the one it uses for that entry point. The counts below are Starfield.esm's own.
-// Only rank 1's effect had a perk entry ID (EPFB). Every effect in Starfield.esm has one, and no perk uses one twice,
+// Only rank 1's effect had a perk entry ID (EPFB). Every entry point effect in Starfield.esm has one, and no perk uses one twice,
 // so the four ranks get 0 to 3, as in the vanilla skill Payloads.
 var tabCounts = new (string Perk, APerkEntryPointEffect.EntryType EntryPoint, byte Count)[]
 {

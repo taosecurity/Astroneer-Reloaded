@@ -21,7 +21,7 @@ The tool drops the unused `BlueprintShips-Starfield.esm` master and keeps the re
 
 ## Usage
 
-Requires the .NET 9 SDK or later and a Starfield install; it reads the masters' flags from the game's `Data` folder.
+Requires the .NET 9 SDK (or a later SDK with the .NET 9 runtime) and a Starfield install; it reads the masters' flags from the game's `Data` folder.
 
 ```
 dotnet run -c Release --project tools/esm-fixup -- "records/AstroneerReloaded.esm" "C:\Program Files (x86)\Steam\steamapps\common\Starfield\Data" --dry-run

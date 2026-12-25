@@ -4,8 +4,8 @@
 # ffxc against the StarfieldHumanFemale actor.
 #
 # Needs the Creation Kit (Tools\LipGenerator, Tools\FaceFX), the .NET 10 SDK
-# or later and vgmstream-cli (decodes Wwise .wem). Run it again after adding or changing
-# voiced lines, then run build.ps1.
+# (or a later SDK with the .NET 10 runtime) and vgmstream-cli (decodes Wwise .wem). Run it again after adding or changing
+# voiced lines, then run build.sh.
 #
 # Usage (PowerShell 7): .\tools\lipgen\generate-lips.ps1 -Vgmstream <vgmstream-cli.exe> [-GameDir <Starfield folder>] [-Only <wem names>]
 # -Only (1.2.5) makes lip files for the named .wem files only (for example -Only 00f0ec3e) and leaves the others as they are.
