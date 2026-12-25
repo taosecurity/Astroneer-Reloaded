@@ -53,6 +53,7 @@ Reloaded starts from codegangsta's source code on GitHub, which was last updated
 - Resetting Aria cost you research. After cgf "Astroneer.DebugResetAria", the ship parts that your Procurement research had unlocked were gone from her shop. Reloaded gives them back to the new Aria.
 - Every ship contract counted as a Bounty mission. The mission board counted finished ship contracts under the wrong mission type. Reloaded counts them as ship contracts, and it still does so when another mod adds its own mission type to the board first.
 - You could hand in a ship that no longer met the contract. The requirements were checked only until they were first met. Reloaded checks them again after every change. If you break one, you have to fix it before Aria takes the ship. You can also ask her to switch contracts.
+- The five research upgrades did nothing. You could pay the salvage and finish Cargo Capacity, Grav Drive Tuning, Repair Network, Thruster Optimization, or Targeting Systems, but the game skipped their bonuses because of one wrong number in each bonus's record. The original has this bug, and Reloaded had it up to version 1.3.3. Since 1.3.4 each bonus has the number that the game's own skills use. Krawphish37's notes on the game's plugin files helped find it.
 - Procurement: Trident unlocked nothing. Trident has no ship parts of its own in Starfield. No ship part is sold under the two Trident vendor keywords that the project gave Aria, so finishing it never made a part available. Reloaded removes the project, and a Nexus player's question about what the Trident parts look like is how we found this.
 - Aria's questions menus had no way back. Reloaded adds "Let's talk about something else.", which returns you to her talk menu.
 - One of Aria's lines was silent. Her Explorer hand-in line "Love it! It's like a toolbox of space wonders." pointed at a voice file that didn't exist, although its recording was in the archive under another number. Reloaded gives the recording the right name.
@@ -69,7 +70,7 @@ It was tested on Starfield 1.16.244 (Steam), with a new character.
 
 I NEED YOUR HELP
 
-The original Astroneer shipped with a research system that players could unlock using the salvage parts Aria awards for completing contracts. However, I did not test this in game. While the cargo, grav drive, repair, and thruster projects appear sound, the targeting project seems doubtful. I need your help to test this part of the mod. If it does not work, particularly the targeting aspect, I will remove it in a future update.
+The original Astroneer shipped with a research system that players could unlock using the salvage parts Aria awards for completing contracts. Its five upgrade lines did nothing, in the original and in Reloaded up to version 1.3.3. Version 1.3.4 fixes the cause, but I have not tested the fix in game, so I need your help to test it. Research you already finished shouldn't have to be done again, because the fix is in the bonus itself. The targeting project is still doubtful. If it does not work, I will remove it in a future update.
 
 The research projects are in the game's own research station (the Research Lab), in its ship research category. They cost salvage, which contracts pay. A contract pays salvage of its ship type. A class A contract pays 3, class B pays 5, class C pays 7, and class M pays 11.
 
@@ -93,7 +94,7 @@ One question is still open about the Procurement projects. It involves whether t
 
 Here is how you can help.
 
-- Test cargo. Finish Cargo Capacity 1 and check that the cargo value in the ship builder goes up.
+- Test cargo. Note your ship's cargo capacity, finish Cargo Capacity 1, and check that the number goes up by about 10%. If you already finished a level with an older version, compare the number before and after you install 1.3.4.
 - Test the grav drive. Finish Grav Drive Tuning 1 and check that your jump range goes up.
 - Test Procurement. Finish a Procurement project and check Aria's shop. Then save, reload, and check her shop again.
 - Watch targeting. If you finish a Targeting Systems level, report anything you notice in ship combat.
@@ -138,6 +139,7 @@ These people and tools helped make this mod possible.
 - Aria's voice. Elisabeth Saenz is the voice of Aria and contributed to the narrative.
 - This update. Richard Bejtlich (taosecurity) made the Astroneer Reloaded update.
 - Nova Galactic habs. Graf made Nova Galactic 1x1 habs, which are supported without a patch.
+- The research fix. Krawphish37, the author of BethAgent (https://github.com/Krawphish37/BethAgent), shared notes that helped find why the research upgrades did nothing.
 - Mutagen. The Mutagen team's Mutagen (https://github.com/Mutagen-Modding/Mutagen) was used to fix up the plugin.
 - Starfield and the Creation Kit. Bethesda Game Studios made Starfield (https://bethesda.net/en/game/starfield) and the Creation Kit (https://store.steampowered.com/app/2722710/Starfield_Creation_Kit/), whose Papyrus compiler built the scripts.
 - Claude. Claude (https://www.anthropic.com/claude) (Anthropic's AI model, Claude Opus 5.5, in Claude Code at https://claude.com/claude-code) helped program and test the mod.

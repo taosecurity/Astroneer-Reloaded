@@ -1221,6 +1221,27 @@ foreach (var (editorId, text) in new[] {
     ListProp("BuilderBoxes", boxes);
 }
 
+// ---- 1.3.4 (2026-12-25) ---------------------------------------------------------------------------
+// The five research perks did nothing. Each effect stored a condition tab count of 0, as in the original, and the game
+// skips an effect whose count isn't the one it uses for that entry point. The counts below are Starfield.esm's own.
+var tabCounts = new (string Perk, APerkEntryPointEffect.EntryType EntryPoint, byte Count)[]
+{
+    ("ResearchCargoBuff", (APerkEntryPointEffect.EntryType)170, 2),     // Mod Ship Cargo Max
+    ("ResearchGravBuff", (APerkEntryPointEffect.EntryType)188, 1),      // Mod Ship Grav Jump Distance
+    ("ResearchRepairBuff", (APerkEntryPointEffect.EntryType)163, 1),    // Mod Ship System Repair Rate
+    ("ResearchThrustersBuff", (APerkEntryPointEffect.EntryType)197, 1), // Mod Ship Turn Speed (Boost Mode)
+    ("ResearchWeaponsBuff", (APerkEntryPointEffect.EntryType)195, 1),   // Mod Ship Weapon Accuracy
+};
+foreach (var (perkId, entryPoint, count) in tabCounts)
+{
+    var effects = mod.Perks.Single(p => p.EditorID == perkId).Ranks.SelectMany(r => r.Effects).ToList();
+    if (effects.Count != 4 || effects.Any(e => e is not APerkEntryPointEffect ep || ep.EntryPoint != entryPoint))
+        throw new Exception($"{perkId}: expected 4 effects on entry point {(int)entryPoint}, one per rank");
+    var wrong = effects.Cast<APerkEntryPointEffect>().Where(e => e.PerkConditionTabCount != count).ToList();
+    foreach (var e in wrong) e.PerkConditionTabCount = count;
+    if (wrong.Count > 0) changes.Add($"PERK {perkId}: condition tab count {count} on {wrong.Count} effects, so the game applies them");
+}
+
 // BlueprintShips-Starfield.esm was a master, but nothing in the plugin uses it (user request, 2026-10-30).
 var keepMasters = mod.ModHeader.MasterReferences.Select(m => m.Master)
     .Where(m => !m.FileName.String.StartsWith("BlueprintShips", StringComparison.OrdinalIgnoreCase)).ToArray();
