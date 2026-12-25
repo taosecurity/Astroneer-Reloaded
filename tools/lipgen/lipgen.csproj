@@ -11,7 +11,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Exact pin: plugin round-trip verified against xEdit with this version. -->
+    <!-- Exact pin, so that every build uses the same version. -->
     <PackageReference Include="Mutagen.Bethesda.Starfield" Version="[0.55.0]" />
   </ItemGroup>
 

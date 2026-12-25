@@ -1224,6 +1224,8 @@ foreach (var (editorId, text) in new[] {
 // ---- 1.3.4 (2026-12-25) ---------------------------------------------------------------------------
 // The five research perks did nothing. Each effect stored a condition tab count of 0, as in the original, and the game
 // skips an effect whose count isn't the one it uses for that entry point. The counts below are Starfield.esm's own.
+// Only rank 1's effect had a perk entry ID (EPFB). Every effect in Starfield.esm has one, and no perk uses one twice,
+// so the four ranks get 0 to 3, as in the vanilla skill Payloads.
 var tabCounts = new (string Perk, APerkEntryPointEffect.EntryType EntryPoint, byte Count)[]
 {
     ("ResearchCargoBuff", (APerkEntryPointEffect.EntryType)170, 2),     // Mod Ship Cargo Max
@@ -1234,12 +1236,18 @@ var tabCounts = new (string Perk, APerkEntryPointEffect.EntryType EntryPoint, by
 };
 foreach (var (perkId, entryPoint, count) in tabCounts)
 {
-    var effects = mod.Perks.Single(p => p.EditorID == perkId).Ranks.SelectMany(r => r.Effects).ToList();
-    if (effects.Count != 4 || effects.Any(e => e is not APerkEntryPointEffect ep || ep.EntryPoint != entryPoint))
-        throw new Exception($"{perkId}: expected 4 effects on entry point {(int)entryPoint}, one per rank");
-    var wrong = effects.Cast<APerkEntryPointEffect>().Where(e => e.PerkConditionTabCount != count).ToList();
-    foreach (var e in wrong) e.PerkConditionTabCount = count;
-    if (wrong.Count > 0) changes.Add($"PERK {perkId}: condition tab count {count} on {wrong.Count} effects, so the game applies them");
+    var ranks = mod.Perks.Single(p => p.EditorID == perkId).Ranks;
+    if (ranks.Count != 4 || ranks.Any(r => r.Effects.Count != 1 || r.Effects[0] is not APerkEntryPointEffect ep || ep.EntryPoint != entryPoint))
+        throw new Exception($"{perkId}: expected 4 ranks, each with one effect on entry point {(int)entryPoint}");
+    var effects = ranks.Select(r => (APerkEntryPointEffect)r.Effects[0]).ToList();
+    var (counts, ids) = (0, 0);
+    for (ushort i = 0; i < effects.Count; i++)
+    {
+        if (effects[i].PerkConditionTabCount != count) { effects[i].PerkConditionTabCount = count; counts++; }
+        if (effects[i].PerkEntryID != i) { effects[i].PerkEntryID = i; ids++; }
+    }
+    if (counts > 0) changes.Add($"PERK {perkId}: condition tab count {count} on {counts} effects, so the game applies them");
+    if (ids > 0) changes.Add($"PERK {perkId}: perk entry IDs 0 to 3 ({ids} effects changed)");
 }
 
 // BlueprintShips-Starfield.esm was a master, but nothing in the plugin uses it (user request, 2026-10-30).
