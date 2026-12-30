@@ -72,7 +72,7 @@ EndFunction
 ; dialogue condition already checked the stage and the player's credits; check again before taking them.
 Function BribeAria(ObjectReference speaker)
   Astroneer:ShipContractMissionScript mission = GetMission()
-  if mission.ContractShip == None || mission.GetStage() != mission.DesignStage || mission.Bribed
+  if mission.ContractShip == None || mission.GetStage() != mission.DesignStage || mission.Bribed || IsOver(mission)
     Trace("BribeAria: no unbribed contract at the design stage; nothing paid")
     return
   endif
@@ -114,7 +114,7 @@ Function PayForContractShip(String asWhat, Int aiCost, Bool abRegister)
   Astroneer:ShipContractMissionScript mission = GetMission()
   Int stage = mission.GetStage()
   spaceshipreference ship = mission.ContractShip
-  if ship == None || stage < mission.DesignStage || stage > mission.TurnInStage || mission.Bribed
+  if ship == None || stage < mission.DesignStage || stage > mission.TurnInStage || mission.Bribed || IsOver(mission)
     Trace(asWhat + ": no unbribed contract ship (stage " + stage + ", bribed " + mission.Bribed + "); nothing paid")
     return
   endif
@@ -127,6 +127,11 @@ Function PayForContractShip(String asWhat, Int aiCost, Bool abRegister)
   player.RemoveItem(credits, aiCost) ; 1.2.5 (A2): spent, not given to Aria
   Trace(asWhat + ": paid " + aiCost + " credits for " + ship)
   pq.TakeShip(ship, True, aiCost, abRegister)
+EndFunction
+
+; 1.3.5: the hand-in marks the contract complete about a second before its stage says so.
+Bool Function IsOver(Astroneer:ShipContractMissionScript mission)
+  return mission.PlayerCompletedQuest || mission.PlayerFailedQuest
 EndFunction
 
 Function CompleteDialogueReflect(ObjectReference speaker)

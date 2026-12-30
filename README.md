@@ -1,6 +1,6 @@
 # Astroneer Reloaded
 
-Version: 1.3.4
+Version: 1.3.5
 Category: Ships
 Also fits: Gameplay
 Why: It's a ship-design career, because contracts, research and Aria are all about building ships.
@@ -58,13 +58,18 @@ Reloaded starts from codegangsta's source code on GitHub, which was last updated
 - **The plugin needed a file it never used.** It listed `BlueprintShips-Starfield.esm` as a master although nothing used it. Reloaded removes that master, so `Starfield.esm` is the only one.
 - **Many of the game's habs didn't count.** The hab lists missed 29 of the game's buildable exterior habs, so ships built with them could fail a hab requirement. Reloaded adds them (see `docs/hab_types.md` in the source repository).
 - **The contract didn't update while you talked to Aria.** The game reports ship changes only after a conversation ends, so a ship you finished in the ship builder didn't count until you left Aria and came back. Reloaded checks the contract as soon as you close the ship builder.
-- **A contract ship vanished after a trip to space.** The ship was hidden while you were in space and was never shown again, so it was gone from the landing pad when you came back. Reloaded shows it again when you return to the spaceport.
+- **A contract ship vanished after a trip to space.** The ship was hidden while you were in space and was never shown again, so it was gone from the landing pad when you came back. Reloaded leaves it on the pad.
 - **Abandoned contract ships stayed in your save forever.** Reloaded deletes them after they take off.
 - **Contracts left clutter in your save.** Every new contract left nine permanent text records behind. Reloaded lets the game delete them when they're no longer used.
 - **Resetting Aria cost you research.** After `cgf "Astroneer.DebugResetAria"`, the ship parts that your Procurement research had unlocked were gone from her shop. Reloaded gives them back to the new Aria.
 - **Every ship contract counted as a Bounty mission.** The mission board counted finished ship contracts under the wrong mission type. Reloaded counts them as ship contracts, and it still does so when another mod adds its own mission type to the board first.
 - **You could hand in a ship that no longer met the contract.** The requirements were checked only until they were first met. Reloaded checks them again after every change. If you break one, you have to fix it before Aria takes the ship. You can also ask her to switch contracts.
 - **The five research upgrades did nothing.** You could pay the salvage and finish Cargo Capacity, Grav Drive Tuning, Repair Network, Thruster Optimization, or Targeting Systems, but the game skipped their bonuses because of one wrong number in each bonus's record. The original has this bug, and Reloaded had it up to version 1.3.3. Since 1.3.4 each bonus has the number that the game's own perks use. Krawphish37's notes on the game's plugin files helped find it.
+- **Space encounters never began in a new game.** If the mod was installed when you started your character, you never met your finished ships in space, and no UC security ships came after you when you stole one. The part of the mod that does this needs your ship, and a new game does not have one yet. The original has this bug, and Reloaded had it up to version 1.3.4. It now starts in every game, including your current one.
+- **A finished ship could be in two places.** A ship that still waited on the pad could also be picked to meet you in space. Reloaded sends out only the ships that have taken off.
+- **Weapon power counted only one kind of weapon.** If you fitted two different weapons of the type that a contract asked for, only the first one counted. A weapon power of 7 could show as 6. Reloaded adds them all and rounds the result.
+- **Rejecting a contract left the board empty.** When you rejected a ship contract in the Missions menu, the board had no new one until it refreshed. A new one is there at once now, as it is when you give up a contract with Aria.
+- **Three research projects showed the wrong picture.** Targeting Systems 1 to 3 showed the picture of level 4.
 - **Procurement: Trident unlocked nothing.** Trident has no ship parts of its own in Starfield. No ship part is sold under the two Trident vendor keywords that the project gave Aria, so finishing it never made a part available. Reloaded removes the project, and a Nexus player's question about what the Trident parts look like is how we found this.
 - **Aria's questions menus had no way back.** Reloaded adds "Let's talk about something else.", which returns you to her talk menu.
 - **One of Aria's lines was silent.** Her Explorer hand-in line "Love it! It's like a toolbox of space wonders." pointed at a voice file that didn't exist, although its recording was in the archive under another number. Reloaded gives the recording the right name.
@@ -101,11 +106,11 @@ There are also five Procurement projects, named "Procurement: Deimos", "Procurem
 - **Procurement: Stroud-Eklund.** This needs Starship Design rank 1 and costs 5 Luxury salvage.
 - **Procurement: Taiyo.** This needs Piloting rank 1 and costs 5 Interceptor salvage.
 
-One question is still open about the Procurement projects. It involves whether the unlocked parts are still in Aria's shop after you save and reload. If they vanish, the console command `cgf "Astroneer.DebugResetAria"` brings Aria back with the parts of every finished Procurement project.
+One question was open about the Procurement projects. It involved whether the unlocked parts are still in Aria's shop after you save and reload. Reloaded now adds them again every time you load a save. If they are ever missing, the console command `cgf "Astroneer.DebugResetAria"` brings Aria back with the parts of every finished Procurement project.
 
 Here is how you can help.
 
-- **Test cargo.** Note your ship's cargo capacity, finish Cargo Capacity 1, and check that the number goes up by about 10%. If you already finished a level with an older version, compare the number before and after you install 1.3.4.
+- **Test cargo.** Note your ship's cargo capacity, finish Cargo Capacity 1, and check that the number goes up by about 10%. If you already finished a level with an older version, compare the number before and after you update.
 - **Test the next level.** Finish Cargo Capacity 2 and check that the bonus grows from 10% to 20%.
 - **Test the grav drive.** Finish Grav Drive Tuning 1 and check that your jump range goes up.
 - **Test Procurement.** Finish a Procurement project and check Aria's shop. Then save, reload, and check her shop again.

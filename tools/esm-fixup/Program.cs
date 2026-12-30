@@ -1250,6 +1250,80 @@ foreach (var (perkId, entryPoint, count) in tabCounts)
     if (ids > 0) changes.Add($"PERK {perkId}: perk entry IDs 0 to 3 ({ids} effects changed)");
 }
 
+// ---- 1.3.5 (2026-12-30, from an audit of 1.3.4) ---------------------------------------------------
+{
+    // The traffic quest needed the player's ship before it could start, and a new game has none yet, so it never started
+    // there. Its alias is now optional, and its script follows SQ_PlayerShip's own alias (the same number, 0).
+    var traffic = mod.Quests.Single(q => q.EditorID == "Astroneer_TrafficManager");
+    var shipAlias = traffic.Aliases.OfType<QuestReferenceAlias>().Single(a => a.Name == "PlayerShip");
+    var shipQuest = shipAlias.External!.Quest.FormKey;
+    if (!shipAlias.Flags.GetValueOrDefault().HasFlag(AQuestAlias.Flag.Optional))
+    {
+        shipAlias.Flags = shipAlias.Flags.GetValueOrDefault() | AQuestAlias.Flag.Optional;
+        changes.Add("QUST Astroneer_TrafficManager: alias PlayerShip is optional, so the quest starts in a new game");
+    }
+    if (traffic.Data!.Flags.HasFlag(Quest.Flag.RunOnce))
+    {
+        traffic.Data.Flags &= ~Quest.Flag.RunOnce;
+        changes.Add("QUST Astroneer_TrafficManager: no longer Run Once, so a script can start it in an older save");
+    }
+    var shipProperty = traffic.VirtualMachineAdapter!.Scripts.Single(sc => sc.Name == "Astroneer:TrafficManager")
+        .Properties.OfType<ScriptObjectProperty>().Single(p => p.Name == "PlayerShip");
+    if (shipProperty.Object.FormKey != shipQuest)
+    {
+        shipProperty.Object.SetTo(shipQuest);
+        changes.Add("QUST Astroneer_TrafficManager: script property PlayerShip is SQ_PlayerShip's own alias");
+    }
+
+    // "What do you think of this ship?": the check runs when Aria starts her answer, so the hand-in line is there when
+    // her menu comes back (as 1.2.7 did for the bribe and the purchase).
+    var check = parentQuest.DialogTopics.Single(t => t.EditorID == "MAIN_AriaCheckContractShipResponse").Responses.Single().VirtualMachineAdapter?.ScriptFragments;
+    if (check?.OnBegin?.FragmentName != "CheckContractShip")
+    {
+        if (check?.OnEnd?.FragmentName != "CheckContractShip")
+        {
+            Console.Error.WriteLine("MAIN_AriaCheckContractShipResponse: no CheckContractShip fragment");
+            return 1;
+        }
+        check.OnBegin = check.OnEnd;
+        check.OnEnd = null;
+        changes.Add("INFO MAIN_AriaCheckContractShipResponse01: CheckContractShip runs when Aria starts her answer (OnBegin)");
+    }
+
+    // Each Targeting Systems project shows its own picture; 1 to 3 showed the picture of 4.
+    foreach (var (project, picture) in new[] { ("StarshipResearchWeapons1", 0x001194u), ("StarshipResearchWeapons2", 0x001195u), ("StarshipResearchWeapons3", 0x001196u) })
+    {
+        var research = mod.ResearchProjects.Single(r => r.EditorID == project);
+        var item = new FormKey(mod.ModKey, Id(picture));
+        if (research.CreatedItem.FormKey == item) continue;
+        research.CreatedItem.SetTo(item);
+        changes.Add($"RSPJ {project}: its own picture {item}");
+    }
+
+    // Two message boxes copied from a vanilla one still named a Bethesda bounty quest as their owner.
+    foreach (var editorId in new[] { "Astroneer_IntroHowTo", "Astroneer_TheftWarning" })
+    {
+        var msg = mod.Messages.Single(m => m.EditorID == editorId);
+        if (msg.OwnerQuest.FormKey == parentQuest.FormKey) continue;
+        msg.OwnerQuest.SetTo(parentQuest.FormKey);
+        changes.Add($"MESG {editorId}: owned by Astroneer's quest");
+    }
+
+    // Texts.
+    foreach (var research in mod.ResearchProjects)
+        if (research.Description?.String is { } text && text.Contains("the Atlas\u2019 ship customization"))
+        {
+            research.Description = text.Replace("the Atlas\u2019 ship customization", "Atlas\u2019 ship customization");
+            changes.Add($"RSPJ {research.EditorID}: \"the Atlas'\" is \"Atlas'\"");
+        }
+    foreach (var msg in mod.Messages)
+        if (msg.Name?.String is { } name && name.Contains("Blackhole"))
+        {
+            msg.Name = name.Replace("Blackhole", "Black Hole");
+            changes.Add($"MESG {msg.EditorID}: \"{msg.Name}\"");
+        }
+}
+
 // BlueprintShips-Starfield.esm was a master, but nothing in the plugin uses it (user request, 2026-10-30).
 var keepMasters = mod.ModHeader.MasterReferences.Select(m => m.Master)
     .Where(m => !m.FileName.String.StartsWith("BlueprintShips", StringComparison.OrdinalIgnoreCase)).ToArray();

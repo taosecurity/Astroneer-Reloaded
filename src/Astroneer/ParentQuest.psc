@@ -505,7 +505,23 @@ Event Actor.OnPlayerLoadGame(Actor akActor)
   Self.RegisterForRemoteEvent(Game.GetPlayer() as ObjectReference, "OnCellLoad")
   TheftBoxOpen = False
   ((Self as ScriptObject) as Astroneer:ResearchProjects).RegisterEvents()
+  ; 1.3.5: the Procurement unlocks are keywords added to Aria by script; add them again in case the save didn't keep them.
+  ((Self as ScriptObject) as Astroneer:ResearchProjects).RestoreShipParts()
+  StartTrafficManager()
 EndEvent
+
+; 1.3.5: a game started with 1.3.4 or earlier installed never started the traffic quest (see TrafficManager), so it
+; starts here. 0008E2 is Astroneer_TrafficManager.
+Function StartTrafficManager()
+  Astroneer:TrafficManager traffic = Game.GetFormFromFile(0x000008E2, "AstroneerReloaded.esm") as Astroneer:TrafficManager
+  if traffic == None
+    Trace("WARNING: Astroneer_TrafficManager not found")
+  elseif traffic.IsRunning()
+    traffic.RegisterEvents()
+  else
+    Trace("Traffic quest wasn't running; started: " + traffic.Start(), False)
+  endif
+EndFunction
 
 ; Hab modules from other mods use their own records, so contracts never counted them (test 20261030a:
 ; a Nova Galactic 1x1 Engineering bay did not qualify). When such a mod is installed, its habs are added to
@@ -637,7 +653,7 @@ spaceshipreference Function AddContractShip(Astroneer:Pack:Mission m)
   ; HACK: This is a hack to get around the fact that the ship builder
   ; mutates the form it is given.
   Form ShipTemplate = Game.GetForm(m.ShipTemplate)
-  spaceshipreference ship = GetLandingMarker().PlaceShipAtMe(ShipTemplate, Game.GetPlayerLevel(), True, True, True, False, None, None, None, True)
+  spaceshipreference ship = GetLandingMarker().PlaceShipAtMe(ShipTemplate, 4, True, True, True, False, None, None, None, True)
   Trace("Created ship " + ship + " from template " + m.ShipTemplate)
 
   ship.AddKeyword(CannotBeSoldShipKeyword)
@@ -687,6 +703,11 @@ EndFunction
 ; In the 1.2.1 test the ship was handed in at 18:54:27 and flown off at 18:55 while it waited on the pad: the hand-in
 ; had unblocked the pilot seat. A ship is guarded from "all requirements met" (TurnInStage) until it takes off.
 
+; 1.3.5: a handed-in or given-up ship that still waits on the pad.
+Bool Function IsPendingTakeoff(spaceshipreference ship)
+  return ship != None && PendingTakeoffs != None && PendingTakeoffs.Find(ship) >= 0
+EndFunction
+
 Bool Function IsStolen(spaceshipreference ship)
   return ship != None && StolenShips != None && StolenShips.Find(ship) >= 0
 EndFunction
@@ -695,7 +716,7 @@ Bool Function IsGuardedShip(spaceshipreference ship)
   if ship == None || IsStolen(ship)
     return False
   endif
-  if PendingTakeoffs != None && PendingTakeoffs.Find(ship) >= 0
+  if IsPendingTakeoff(ship)
     return True
   endif
   Astroneer:ShipContractMissionScript mission = ContractMission as Astroneer:ShipContractMissionScript
@@ -712,11 +733,20 @@ Function GuardSeat(spaceshipreference ship, ObjectReference seat)
     GuardedShips = new spaceshipreference[0]
     GuardedSeats = new ObjectReference[0]
   endif
-  if GuardedShips.Find(ship) < 0
+  Int i = GuardedShips.Find(ship)
+  if i < 0
     GuardedShips.Add(ship)
     GuardedSeats.Add(seat)
     Self.RegisterForRemoteEvent(seat, "OnActivate")
     Trace("Theft guard on " + ship + ", pilot seat " + seat, False)
+  elseif GuardedSeats[i] != seat
+    ; 1.3.5: a change in the ship builder can give the ship a new pilot seat.
+    if GuardedSeats[i] != None
+      Self.UnregisterForRemoteEvent(GuardedSeats[i], "OnActivate")
+    endif
+    GuardedSeats[i] = seat
+    Self.RegisterForRemoteEvent(seat, "OnActivate")
+    Trace("Theft guard on " + ship + " moved to its new pilot seat " + seat, False)
   endif
   seat.BlockActivation(True, False)
 EndFunction
@@ -1008,7 +1038,7 @@ Float Function GetObjectiveValue(spaceshipreference ship, Form objectiveType)
     return ship.GetValue(SpaceshipPassengerSlots)
 
   elseif (objectiveType == consts.ObjectiveEnginePower)
-    return Math.Round(1.0 / ship.GetValue(SpaceshipBuildableEnginePower))
+    return Math.Round(PowerOf(ship, SpaceshipBuildableEnginePower))
 
   elseif (objectiveType == consts.ObjectiveFuel)
     return ship.GetBaseValue(SpaceshipGravJumpFuel)
@@ -1035,14 +1065,13 @@ Float Function GetObjectiveValue(spaceshipreference ship, Form objectiveType)
     return ship.GetValue(SpaceshipShieldHealth)
 
   elseif (objectiveType == consts.ObjectiveShieldpower)
-    return Math.Round(1.0 / ship.GetValue(SpaceshipBuildableShieldPower))
+    return Math.Round(PowerOf(ship, SpaceshipBuildableShieldPower))
 
   elseif (objectiveType == consts.ObjectiveTopSpeed)
     return ship.GetValue(SpaceshipTopSpeed)
 
   elseif (objectiveType == consts.ObjectiveTotalWeaponPower)
-    ; TODO: fix divide by zero bug here
-    return Math.Round((1.0/ship.GetValue(SpaceshipWeaponPowerGroup1)) + (1.0/ship.GetValue(SpaceshipWeaponPowerGroup2)) + (1.0/ship.GetValue(SpaceshipWeaponPowerGroup3)))
+    return Math.Round(PowerOf(ship, SpaceshipWeaponPowerGroup1) + PowerOf(ship, SpaceshipWeaponPowerGroup2) + PowerOf(ship, SpaceshipWeaponPowerGroup3))
 
   elseif (objectiveType == consts.ObjectiveWeaponPowerBallistic)
     return GetWeaponTypePower(ship, SpaceshipBallisticWeapon)
@@ -1072,11 +1101,14 @@ Float Function GetObjectiveValue(spaceshipreference ship, Form objectiveType)
     return ship.GetValue(SpaceshipEngineThrust)
 
   elseif (objectiveType == consts.ObjectiveMobility)
-    Float enginePower = 1.0 / ship.GetValue(SpaceshipBuildableEnginePower)
+    Float enginePower = PowerOf(ship, SpaceshipBuildableEnginePower)
     Float mass = ship.GetValue(SpaceshipMass)
     Float maneuveringThrust = ship.GetValue(SpaceshipManeuveringThrust)
     Float thrust = ship.GetValue(SpaceshipEngineThrust)
     Float thrustPerPower = ship.GetValue(SpaceshipThrustPerPower)
+    if mass <= 0.0 || thrust <= 0.0
+      return 0.0 ; no engine
+    endif
     Float enginePowerPer = (thrustPerPower*enginePower) / thrust
     return Math.Clamp(Math.Round((11.9 * ((maneuveringThrust*enginePowerPer) / mass)) - 47.6), 0.0, 100.0)
 
@@ -1145,15 +1177,27 @@ Float Function GetWeaponTypePower(spaceshipreference ship, Keyword type)
   Weapon group2 = ship.GetWeaponGroupBaseObject(ShipWeaponSystemGroup2Health)
   Weapon group3 = ship.GetWeaponGroupBaseObject(ShipWeaponSystemGroup3Health)
 
+  ; 1.3.5: every group of this type counts, rounded (7 power came out as 6.9999995, and the box showed 6).
+  Float power = 0.0
   if group1 != None && group1.HasKeyword(type)
-    return 1.0 / ship.GetValue(SpaceshipWeaponPowerGroup1)
-  elseif group2 != None && group2.HasKeyword(type)
-    return 1.0 / ship.GetValue(SpaceshipWeaponPowerGroup2)
-  elseif group3 != None && group3.HasKeyword(type)
-    return 1.0 / ship.GetValue(SpaceshipWeaponPowerGroup3)
-  else
-    return 0
+    power += PowerOf(ship, SpaceshipWeaponPowerGroup1)
   endif
+  if group2 != None && group2.HasKeyword(type)
+    power += PowerOf(ship, SpaceshipWeaponPowerGroup2)
+  endif
+  if group3 != None && group3.HasKeyword(type)
+    power += PowerOf(ship, SpaceshipWeaponPowerGroup3)
+  endif
+  return Math.Round(power)
+EndFunction
+
+; 1.3.5: these ship values hold 1 / power, and 0 when the ship has no such part.
+Float Function PowerOf(spaceshipreference ship, ActorValue akPart)
+  Float share = ship.GetValue(akPart)
+  if share <= 0.0
+    return 0.0
+  endif
+  return 1.0 / share
 EndFunction
 
 Astroneer:Pack:Mission Function GenerateMission()

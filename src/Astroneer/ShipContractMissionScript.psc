@@ -86,6 +86,9 @@ Bool Property Bribed = False Auto Conditional
 ; 1.2.5 (B2): the contract ship has been shown on the pad (EnableShip), so it's shown again after a trip to space.
 Bool Property ShipShown = False Auto
 
+; 1.3.5: the ship was changed while the ship builder was open; it goes back on the pad once the builder closes.
+Bool ShowShipOnClose = False
+
 ;-- Functions ---------------------------------------
 
 Event OnQuestStarted()
@@ -111,6 +114,7 @@ Function ClearContractFlags()
   Bribed = False
   ReadyForTurnIn = 0
   ShipShown = False
+  ShowShipOnClose = False
 EndFunction
 
 ; 1.2.5 (A1): called by Dialogue.BribeAria. The stage 100 reward pays the instance value of RewardAmountGlobalActual
@@ -175,6 +179,20 @@ Function MissionFailed()
       endif
     endif
   EndLockGuard
+EndFunction
+
+; 1.3.5: the player rejected the contract in the Missions menu. The same steps as giving it up with Aria
+; (Dialogue.AbandonContract), so a new contract is on the board at once.
+Function HandleOnQuestRejected()
+  Trace("HandleOnQuestRejected")
+  Bool accepted = PlayerAcceptedQuest
+  Parent.HandleOnQuestRejected()
+  if accepted
+    Self.Stop()
+    Self.Reset()
+    AstroneerParent.ResetMissionBoard()
+    AstroneerParent.ShowBoardObjective()
+  endif
 EndFunction
 
 Event OnStageSet(Int stageId, Int itemId)
@@ -349,7 +367,6 @@ Function StageFailed()
   Actor player = Game.GetPlayer()
   Self.UnRegisterForRemoteEvent(player, "OnPlayerModifiedShip")
   Self.UnregisterForMenuOpenCloseEvent("SpaceshipEditorMenu")
-  Self.UnRegisterForRemoteEvent(ContractShip as ObjectReference, "OnUnload")
 
   ; 1.2.2: a stolen ship stays with the player (ParentQuest.StealShip); any other ship waits on the pad, guarded.
   Bool stolen = AstroneerParent.IsStolen(Self.ContractShip)
@@ -398,7 +415,12 @@ EndFunction
 Event Actor.OnPlayerModifiedShip(Actor akActor, spaceshipreference akShip)
   if(akShip == Self.ContractShip)
     Trace("OnPlayerModifiedShip", False)
-    EnableShip(False)
+    if BuilderOpen
+      ; 1.3.5: until 1.3.4 the ship was shown here, on the pad, while the builder still had it open.
+      ShowShipOnClose = True
+    else
+      EnableShip(False)
+    endif
     EvaluateShip()
     ShowRequirements()
     if BuilderOpen
@@ -788,9 +810,9 @@ String Function ObjectiveName(Message objectiveType)
   return "Requirement"
 EndFunction
 
-; OnPlayerModifiedShip only arrives after the conversation with Aria ends, so the quest didn't update
-; while the player was still talking to her (test 20261030a). Checking when the ship builder closes
-; updates it right away; OnPlayerModifiedShip still runs afterwards and gives the same result.
+; OnPlayerModifiedShip can arrive while the ship builder is still open (log 20261202: 4 s before it closed) or only after
+; the conversation with Aria ends (test 20261030a). So the ship is shown and checked when the builder closes; a later
+; OnPlayerModifiedShip gives the same result.
 Event OnMenuOpenCloseEvent(String menuName, Bool open)
   if menuName == "SpaceshipEditorMenu"
     BuilderOpen = open
@@ -802,6 +824,10 @@ Event OnMenuOpenCloseEvent(String menuName, Bool open)
   endif
   if menuName == "SpaceshipEditorMenu" && !open && Self.ContractShip != None
     Trace("Ship builder closed; checking the contract ship")
+    if ShowShipOnClose
+      ShowShipOnClose = False
+      EnableShip(False)
+    endif
     EvaluateShip()
   endif
 EndEvent
@@ -880,6 +906,7 @@ Function CloseBoughtContract()
   (Self.GetAlias(20) as ReferenceAlias).Clear()
   (Self.GetAlias(21) as LocationAlias).Clear()
   (Self.GetAlias(22) as ReferenceAlias).Clear()
+  ClearBoxAliases()
   Self.ContractShip = None
   ClearContractFlags()
   ResetGlobals()
