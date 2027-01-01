@@ -1,13 +1,13 @@
-# Astroneer Reloaded on Nexus Mods (posted 2026-12-02, updated to 1.3.3 on 2026-12-09)
+# Astroneer Reloaded on Nexus Mods (posted 2026-12-02, updated to 1.3.5 on 2027-01-01)
 
 Page: https://www.nexusmods.com/starfield/mods/19004
-The current file is `AstroneerReloaded-1.3.3.zip` (SHA-256 dee3679cea98d43eb78a31ee6e50535714b04cfe860bf792beb9a46cc38acb41). It is the same zip that is attached to the GitHub release v1.3.3.
+The current file is `AstroneerReloaded-1.3.5.zip` (SHA-256 72f476853ca90a20e24cede73651e88a7fac61ccdd088335cf2c87af6684ed53). It is the same zip that is attached to the GitHub release v1.3.5.
 
 ## General
 
 - Mod name: Astroneer Reloaded
 - Category: Ships
-- Mod version: 1.3.3
+- Mod version: 1.3.5
 - Author: taosecurity
 - Language: Any
 - Tags: AI-Generated Content, Gameplay
@@ -48,7 +48,20 @@ Images 7 to 9 were added to the page shortly after it went live on 2026-12-02.
 
 ## Files
 
-- Astroneer Reloaded 1.3.3: category Main, primary file, file version 1.3.3, mod manager download allowed, uploaded as an update of the 1.3.2 file. Changelog (one entry per line): the requirements box and the "Contract requirements met: N of M" line now show on Xbox and PlayStation as well as PC; only one box shows at a time; the box shows whole numbers, and a value that falls short never shows as the target; the cargo row says "Cargo Hall"; the description records codegangsta's public permission of 2026-12-09.
+- Astroneer Reloaded 1.3.5: category Main, primary file, file version 1.3.5, mod manager download allowed, uploaded as an update of the 1.3.4 file. Changelog (one entry per line):
+  - New: the contract's requirements stay on screen while you build. A list at the top of Aria's ship builder shows every requirement. The numbers change when you exit the editor and accept your changes.
+  - You now meet your finished ships in space, and UC security ships follow a theft, also in a game that was started with the mod installed.
+  - A finished ship that still waits on the pad is no longer sent out to meet you in space.
+  - The mod no longer sends one of your finished ships away while yours is docked with it, and a ship that you take in space stays yours.
+  - Weapon power counts every weapon. Two different weapons of the same type now both count.
+  - When you reject a ship contract in the Missions menu, a new one is on the board at once.
+  - The theft warning also appears when a change in the ship builder gave the ship a new pilot seat.
+  - You can no longer buy a ship, or pay Aria to look the other way, in the second after you handed it in.
+  - Aria's unlocked ship parts are added again every time you load a save.
+  - Targeting Systems 1 to 3 show their own pictures, and a few texts are corrected.
+  - Meeting and boarding your ships in space, two weapons of one type, rejecting a contract, and handing a ship in have not been tested in game with this version. Please tell me if something doesn't work.
+- Astroneer Reloaded 1.3.4: archived. Changelog: the five research upgrades should now work.
+- Astroneer Reloaded 1.3.3: archived. Changelog (one entry per line): the requirements box and the "Contract requirements met: N of M" line now show on Xbox and PlayStation as well as PC; only one box shows at a time; the box shows whole numbers, and a value that falls short never shows as the target; the cargo row says "Cargo Hall"; the description records codegangsta's public permission of 2026-12-09.
 - Astroneer Reloaded 1.3.2: archived. Changelog: "Removes Procurement: Trident, which unlocked no ship parts because no part is sold under Trident's vendor keywords. Corrects the research description."
 - Astroneer Reloaded 1.3.1: archived. Changelog: "Initial release." Earlier versions were test builds that were never posted.
 
