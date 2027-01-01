@@ -62,6 +62,8 @@ Group RequirementMessages
   Int Property MarkReactorAlias = 23 Auto Const
   Int Property MarkAlias01 = 24 Auto Const               ; 24-28: the marks for requirements 1-5
   Int Property ReactorClassAlias = 29 Auto Const
+  Message[] Property RequirementTips Auto Const          ; 1.3.5: index requirement rows (0-5), plus 6 with a reactor row
+  GlobalVariable[] Property TipValues Auto Const         ; 1.3.5: the values the tip shows, requirements 1-5
 EndGroup
 
 Astroneer:Pack:Mission Property Mission Auto
@@ -417,14 +419,72 @@ Event Actor.OnPlayerModifiedShip(Actor akActor, spaceshipreference akShip)
     EvaluateShip()
     ShowRequirements()
     if BuilderOpen
+      ShowRequirementsTip() ; before the box, which waits until the player closes it
       ShowBuilderRequirements()
     endif
   endif
 EndEvent
 
-; Test 20261030f: objective pop-ups and notifications aren't drawn while the ship builder is open, so the
-; requirements were only visible after leaving it. While the builder is open, every ship change that alters
-; the list shows it in a message box (unchanged lists aren't shown again).
+; 1.3.5 (user, 2027-01-01): the requirements stay on screen while Aria's builder is open with the contract ship, as a
+; help message without a time limit (MQ101Script shows its tutorials the same way). The numbers change when the player
+; accepts a change: the game reports nothing before that. AtlasWorkshopMode is set only by Dialogue.ModifyContractShip,
+; so other shops and "I'd like to modify my ships" show no tip.
+String TipEvent = "BejASTN_Requirements" Const
+Message ShownTip = None
+
+Function ShowRequirementsTip()
+  if !BuilderOpen || ContractShip == None || !AstroneerParent.AtlasWorkshopMode
+    return
+  endif
+  Message[] types = new Message[5]
+  types[0] = Mission.Objective01
+  types[1] = Mission.Objective02
+  types[2] = Mission.Objective03
+  types[3] = Mission.Objective04
+  types[4] = Mission.Objective05
+  GlobalVariable[] values = new GlobalVariable[5]
+  values[0] = ObjectiveValue_01
+  values[1] = ObjectiveValue_02
+  values[2] = ObjectiveValue_03
+  values[3] = ObjectiveValue_04
+  values[4] = ObjectiveValue_05
+  Int index = 0
+  if UseReactorClass()
+    index = 6
+    SetMark(MarkReactorAlias, ShipObjective_ReactorClass)
+    SetAliasText(ReactorClassAlias, ReactorClassLetter())
+  endif
+  Int rows = 0
+  While rows < types.Length && types[rows] != None
+    SetMark(MarkAlias01 + rows, ShipObjective_01 + rows)
+    TipValues[rows].SetValue(ShownValue(values[rows], types[rows]))
+    UpdateCurrentInstanceGlobal(TipValues[rows])
+    rows += 1
+  EndWhile
+  index += rows
+  HideRequirementsTip()
+  Message tip = RequirementTips[index]
+  ShownTip = tip
+  tip.ShowAsHelpMessage(TipEvent, 0.0, 0.0, 0)
+  Trace("Requirements tip shown: layout " + index, False)
+  ; Filling the texts takes a moment: if the builder closed meanwhile, nothing else would remove the tip.
+  if !BuilderOpen
+    ShownTip = tip
+    HideRequirementsTip()
+  endif
+EndFunction
+
+Function HideRequirementsTip()
+  if ShownTip != None
+    ShownTip.UnshowAsHelpMessage()
+    Message.ResetHelpMessage(TipEvent) ; an event's message shows once until it is reset
+    ShownTip = None
+    Trace("Requirements tip removed", False)
+  endif
+EndFunction
+
+; While the builder is open, every accepted ship change that alters the list shows it in a message box (unchanged
+; lists aren't shown again).
 Bool BuilderOpen = False
 String LastBuilderReport = ""
 
@@ -813,6 +873,9 @@ Event OnMenuOpenCloseEvent(String menuName, Bool open)
     ; 1.3.3: a box can only be open inside the builder, so when it opens no box of ours is showing.
     if open
       ResetBoxFlags()
+      ShowRequirementsTip()
+    else
+      HideRequirementsTip()
     endif
   endif
   if menuName == "SpaceshipEditorMenu" && !open && Self.ContractShip != None

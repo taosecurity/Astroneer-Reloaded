@@ -1324,6 +1324,82 @@ foreach (var (perkId, entryPoint, count) in tabCounts)
         }
 }
 
+// ---- 1.3.5 (2027-01-01) ---------------------------------------------------------------------------
+// The requirements stay on screen in Aria's ship builder as a help message (ShipContractMissionScript.
+// ShowRequirementsTip). ShowAsHelpMessage takes no numbers, so the values come from five globals of their own, which the
+// script rounds the way the box does. 12 layouts: reactor row or not, 0-5 requirement rows. Each is a copy of vanilla
+// COM_PQ_AdvancingQuestWarning, which the game shows as a help message with alias text.
+{
+    var contract = mod.Quests.Single(q => q.EditorID == "ShipContractMission");
+    var script = contract.VirtualMachineAdapter!.Scripts.Single(sc => sc.Name == "Astroneer:ShipContractMissionScript");
+    Message template;
+    using (var sf = StarfieldMod.CreateFromBinaryOverlay(Path.Combine(dataFolder, "Starfield.esm"), StarfieldRelease.Starfield))
+        template = sf.Messages.Single(m => m.EditorID == "COM_PQ_AdvancingQuestWarning").DeepCopy();
+
+    var values = new List<Global>();
+    for (int i = 1; i <= 5; i++)
+    {
+        var editorId = $"BejASTN_TipValue0{i}";
+        var value = mod.Globals.SingleOrDefault(g => g.EditorID == editorId);
+        if (value == null)
+        {
+            value = (Global)mod.Globals.Single(g => g.EditorID == "ObjectiveValue_01").Duplicate(mod.GetNextFormKey());
+            value.EditorID = editorId;
+            value.Data = 0;
+            mod.Globals.Add(value);
+            changes.Add($"added GLOB {editorId} {value.FormKey.ID:X6}");
+        }
+        if (!contract.TextDisplayGlobals.Any(g => g.FormKey == value.FormKey))
+        {
+            contract.TextDisplayGlobals.Add(value.ToLink<IGlobalGetter>());
+            changes.Add($"ShipContractMission: text global {editorId}");
+        }
+        values.Add(value);
+    }
+
+    var tips = new List<Message>();
+    for (int reactor = 0; reactor < 2; reactor++)
+        for (int rows = 0; rows <= 5; rows++)
+        {
+            var editorId = $"BejASTN_Tip_R{reactor}N{rows}";
+            var lines = new List<string>();
+            if (reactor == 1) lines.Add("<Alias=MarkReactor> Reactor class <Alias=ReactorClass>");
+            for (int i = 1; i <= rows; i++)
+                lines.Add($"<Alias=Mark0{i}> <Alias=Objective0{i}>: <Global=BejASTN_TipValue0{i}> / <Global=ObjectiveTotal_0{i}>");
+            if (lines.Count == 0) lines.Add("No requirements");
+            var existing = mod.Messages.SingleOrDefault(m => m.EditorID == editorId);
+            var tip = (Message)template.Duplicate(existing?.FormKey ?? mod.GetNextFormKey());
+            tip.EditorID = editorId;
+            tip.FormVersion = CkFormVersion;
+            tip.Description = string.Join("\r\n", lines);
+            tip.MenuButtons.Clear();
+            tip.OwnerQuest.SetTo(contract.FormKey);
+            if (existing == null)
+            {
+                mod.Messages.Add(tip);
+                changes.Add($"added MESG {editorId} {tip.FormKey.ID:X6} (help message)");
+            }
+            else if (!existing.Equals(tip))
+            {
+                existing.DeepCopyIn(tip);
+                changes.Add($"updated MESG {editorId}");
+            }
+            tips.Add(existing ?? tip);
+        }
+
+    void AddList(string name, IEnumerable<FormKey> targets)
+    {
+        if (script.Properties.Any(p => p.Name == name)) return;
+        var list = new ScriptObjectListProperty { Name = name, Flags = ScriptProperty.Flag.Edited };
+        foreach (var key in targets)
+            list.Objects.Add(new ScriptObjectProperty { Object = new FormLink<IStarfieldMajorRecordGetter>(key) });
+        script.Properties.Add(list);
+        changes.Add($"ShipContractMissionScript: property {name} ({list.Objects.Count})");
+    }
+    AddList("RequirementTips", tips.Select(t => t.FormKey));
+    AddList("TipValues", values.Select(v => v.FormKey));
+}
+
 // BlueprintShips-Starfield.esm was a master, but nothing in the plugin uses it (user request, 2026-10-30).
 var keepMasters = mod.ModHeader.MasterReferences.Select(m => m.Master)
     .Where(m => !m.FileName.String.StartsWith("BlueprintShips", StringComparison.OrdinalIgnoreCase)).ToArray();
