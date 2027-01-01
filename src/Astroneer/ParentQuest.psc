@@ -353,8 +353,7 @@ Function DeleteAbandonedShips()
     spaceshipreference ship = PendingDeletes[i]
     if ship != None && !Game.IsPlayerSpaceshipOwner(ship) && !IsStolen(ship)
       Trace("Deleting abandoned contract ship " + ship + " after its takeoff")
-      ship.Disable(False)
-      ship.Delete()
+      ship.Disable(False) ; the game refuses Delete() on a ship and only disables it
     endif
     i += 1
   EndWhile

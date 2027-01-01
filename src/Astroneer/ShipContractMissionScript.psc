@@ -86,9 +86,6 @@ Bool Property Bribed = False Auto Conditional
 ; 1.2.5 (B2): the contract ship has been shown on the pad (EnableShip), so it's shown again after a trip to space.
 Bool Property ShipShown = False Auto
 
-; 1.3.5: the ship was changed while the ship builder was open; it goes back on the pad once the builder closes.
-Bool ShowShipOnClose = False
-
 ;-- Functions ---------------------------------------
 
 Event OnQuestStarted()
@@ -114,7 +111,6 @@ Function ClearContractFlags()
   Bribed = False
   ReadyForTurnIn = 0
   ShipShown = False
-  ShowShipOnClose = False
 EndFunction
 
 ; 1.2.5 (A1): called by Dialogue.BribeAria. The stage 100 reward pays the instance value of RewardAmountGlobalActual
@@ -415,12 +411,9 @@ EndFunction
 Event Actor.OnPlayerModifiedShip(Actor akActor, spaceshipreference akShip)
   if(akShip == Self.ContractShip)
     Trace("OnPlayerModifiedShip", False)
-    if BuilderOpen
-      ; 1.3.5: until 1.3.4 the ship was shown here, on the pad, while the builder still had it open.
-      ShowShipOnClose = True
-    else
-      EnableShip(False)
-    endif
+    ; Show the ship before counting, also while the builder is open: a changed ship that is still hidden reports no habs
+    ; (log 20270101-151541: 0 storerooms in the box, 2 once it was shown).
+    EnableShip(False)
     EvaluateShip()
     ShowRequirements()
     if BuilderOpen
@@ -811,7 +804,7 @@ String Function ObjectiveName(Message objectiveType)
 EndFunction
 
 ; OnPlayerModifiedShip can arrive while the ship builder is still open (log 20261202: 4 s before it closed) or only after
-; the conversation with Aria ends (test 20261030a). So the ship is shown and checked when the builder closes; a later
+; the conversation with Aria ends (test 20261030a). So the ship is checked again when the builder closes; a later
 ; OnPlayerModifiedShip gives the same result.
 Event OnMenuOpenCloseEvent(String menuName, Bool open)
   if menuName == "SpaceshipEditorMenu"
@@ -824,10 +817,6 @@ Event OnMenuOpenCloseEvent(String menuName, Bool open)
   endif
   if menuName == "SpaceshipEditorMenu" && !open && Self.ContractShip != None
     Trace("Ship builder closed; checking the contract ship")
-    if ShowShipOnClose
-      ShowShipOnClose = False
-      EnableShip(False)
-    endif
     EvaluateShip()
   endif
 EndEvent
