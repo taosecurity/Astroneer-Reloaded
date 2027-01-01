@@ -195,7 +195,7 @@ Float Property TakeoffApproachDistance = 50.0 Auto Const
 Float Property TakeoffMaxWait = 300.0 Auto Const
 {Take off anyway after this many seconds, in case the player never comes near the ship.}
 
-; 1.2.5 (B4): ships from abandoned or failed contracts are deleted this many seconds after they take off (handed-in
+; 1.2.5 (B4): ships from abandoned or failed contracts are disabled this many seconds after they take off (handed-in
 ; ships stay: they come back as space traffic).
 spaceshipreference[] PendingDeletes = None
 Int TakeoffDeleteTimerID = 104
@@ -329,7 +329,7 @@ Function TakeOffPendingShips()
     UnguardShip(PendingTakeoffs[i])
     PendingTakeoffs[i].DisableWithTakeoffOrLandingNoWait()
     TakeHandInReward(PendingTakeoffs[i])
-    ; A ship that wasn't handed in never comes back, so it doesn't stay in the save.
+    ; A ship that wasn't handed in never comes back, so it's disabled for good. The game can't delete ships.
     if CompletedShips.Find(PendingTakeoffs[i]) < 0 && !IsStolen(PendingTakeoffs[i])
       if PendingDeletes == None
         PendingDeletes = new spaceshipreference[0]
@@ -352,7 +352,7 @@ Function DeleteAbandonedShips()
   While i < PendingDeletes.Length
     spaceshipreference ship = PendingDeletes[i]
     if ship != None && !Game.IsPlayerSpaceshipOwner(ship) && !IsStolen(ship)
-      Trace("Deleting abandoned contract ship " + ship + " after its takeoff")
+      Trace("Disabling abandoned contract ship " + ship + " after its takeoff")
       ship.Disable(False) ; the game refuses Delete() on a ship and only disables it
     endif
     i += 1
@@ -397,8 +397,8 @@ Event ObjectReference.OnCellLoad(ObjectReference akRef)
   RestoreContractShip()
 EndEvent
 
-; 1.2.5 (B2): TrafficManager hides the contract ship whenever the player reaches space (upstream fa00f6e, no reason
-; given), and nothing showed it again. When the spaceport loads at the design or hand-in stage, a ship that had been
+; 1.2.5 (B2): the contract ship gets hidden while the player is in space, and nothing showed it again. TrafficManager
+; did that up to 1.3.4. The ship was still hidden after 1.3.5 removed it (log 20270101-151541), so this is needed. When the spaceport loads at the design or hand-in stage, a ship that had been
 ; shown is put back on the pad.
 Function RestoreContractShip()
   Astroneer:ShipContractMissionScript mission = ContractMission as Astroneer:ShipContractMissionScript

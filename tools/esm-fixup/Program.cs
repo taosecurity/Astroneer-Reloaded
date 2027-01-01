@@ -1366,14 +1366,17 @@ foreach (var (perkId, entryPoint, count) in tabCounts)
             if (reactor == 1) lines.Add("<Alias=MarkReactor> Reactor class <Alias=ReactorClass>");
             for (int i = 1; i <= rows; i++)
                 lines.Add($"<Alias=Mark0{i}> <Alias=Objective0{i}>: <Global=BejASTN_TipValue0{i}> / <Global=ObjectiveTotal_0{i}>");
-            // The list can't follow an edit, so its top line says when it changes (user, 2027-01-01). About 29 characters fit on a line.
+            // The list can't follow an edit, so its top line says when it changes (user, 2027-01-01).
             if (lines.Count == 0) lines.Add("No requirements");
             else lines.Insert(0, "Exit and accept to refresh");
             var existing = mod.Messages.SingleOrDefault(m => m.EditorID == editorId);
             var tip = (Message)template.Duplicate(existing?.FormKey ?? mod.GetNextFormKey());
             tip.EditorID = editorId;
             tip.FormVersion = CkFormVersion;
-            tip.Description = string.Join("\r\n", lines);
+            // The help message's text area (hudmessagesmenu.swf, 373 x 146) holds 6 lines of about 29 characters at its own
+            // size, 22, and cuts off the rest (the user's screenshot, 2027-01-01). A contract has 7 lines, and "[ ] Ballistic
+            // Weapon Power: 12 / 16" has 35 characters. At size 17, 7 lines of about 37 fit.
+            tip.Description = $"<font size='17'>{string.Join("\r\n", lines)}</font>";
             tip.MenuButtons.Clear();
             tip.OwnerQuest.SetTo(contract.FormKey);
             if (existing == null)

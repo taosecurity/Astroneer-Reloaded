@@ -48,8 +48,8 @@ Event ReferenceAlias.OnLocationChange(ReferenceAlias source, Location akOldLoc, 
     ResetTimer(5.0, 25.0)
     ; 1.2.2: a stolen contract ship's first trip to space brings UC security ships (once).
     ParentQuest.SpawnSecurityShips(pShip)
-    ; 1.3.5: the contract ship stays on its pad. Hiding it here (with a fade, while the spaceport unloads) had no known
-    ; reason, and it never ran in a game started with the mod installed.
+    ; 1.3.5: the contract ship is no longer hidden here. That had no known reason, and it never ran in a game started
+    ; with the mod installed. Something else still hides it in space; ParentQuest.RestoreContractShip shows it again.
   else
     CancelTimer(CheckStateTimerID)
     if SpawnedShip != None
