@@ -86,6 +86,11 @@ Function SpawnShip(Bool enemy)
   if pShip == None
     return
   endif
+  ; 1.3.5: the player may be aboard the last ship, so it stays while it's docked with theirs.
+  if SpawnedShip != None && SpawnedShip.IsDockedWith(pShip)
+    Trace("The player's ship is docked with " + SpawnedShip + "; no new ship now")
+    return
+  endif
   ; 1.3.5: a ship that still waits on the pad for its takeoff isn't sent out.
   spaceshipreference[] ready = new spaceshipreference[0]
   Int i = ParentQuest.CompletedShips.GetCount() - 1
