@@ -1366,7 +1366,9 @@ foreach (var (perkId, entryPoint, count) in tabCounts)
             if (reactor == 1) lines.Add("<Alias=MarkReactor> Reactor class <Alias=ReactorClass>");
             for (int i = 1; i <= rows; i++)
                 lines.Add($"<Alias=Mark0{i}> <Alias=Objective0{i}>: <Global=BejASTN_TipValue0{i}> / <Global=ObjectiveTotal_0{i}>");
+            // The list can't follow an edit, so its top line says when it changes (user, 2027-01-01). About 29 characters fit on a line.
             if (lines.Count == 0) lines.Add("No requirements");
+            else lines.Insert(0, "Exit and accept to refresh");
             var existing = mod.Messages.SingleOrDefault(m => m.EditorID == editorId);
             var tip = (Message)template.Duplicate(existing?.FormKey ?? mod.GetNextFormKey());
             tip.EditorID = editorId;
